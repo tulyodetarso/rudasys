@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from 'react'
+import { CandlestickSeries, ColorType, createChart, HistogramSeries, LineSeries, LineStyle, type UTCTimestamp } from 'lightweight-charts'
+import { fmt, fmtData, supabase, type Candle, type Sinal } from '../lib/supabase'
+
+// Padrão do gráfico do Rudá (TradingView, Aula 21): fundo claro, candles brancos e pretos,
+// EMA 5 rosa · EMA 10 verde · EMA 20 azul · SMA 50 amarela (cores a confirmar com o layout dele)
+const MEDIAS = [
+  { n: 5, tipo: 'ema', cor: '#E8559A' }, { n: 10, tipo: 'ema', cor: '#43A047' },
+  { n: 20, tipo: 'ema', cor: '#2962FF' }, { n: 50, tipo: 'sma', cor: '#D9C24A' },
+] as const
+
+const ITENS: { chave: keyof Sinal['itens']; titulo: string }[] = [
+  { chave: 'faixa', titulo: 'Faixa clara (topo e fundo por corpo)' },
+  { chave: 'estrutura', titulo: 'Pivô respeitou 50% da caixa' },
+  { chave: 'volume', titulo: 'Volume crescente' },
+  { chave: 'obv', titulo: 'OBV confirmando' },
+  { chave: 'medias', titulo: 'Médias 5 > 10 > 20, perto do preço' },
+  { chave: 'ignicao', titulo: 'Candle de ignição forte' },
+  { chave: 'espaco', titulo: 'Mais de 1R até o 1º obstáculo' },
+]
+
+const t = (d: string) => (Date.parse(d + 'T00:00:00Z') / 1000) as UTCTimestamp
+
+function media(vals: number[], n: number, tipo: 'ema' | 'sma') {
+  const out: (number | null)[] = []
+  let e = vals[0]
+  vals.forEach((v, i) => {
+    if (tipo === 'ema') { e = i === 0 ? v : e + (2 / (n + 1)) * (v - e); out.push(i >= n - 1 ? e : null) }
+    else out.push(i >= n - 1 ? vals.slice(i - n + 1, i + 1).reduce((a, b) => a + b, 0) / n : null)
+  })
+  return out
+}
+
+export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: number | null }) {
+  const caixaGrafico = useRef<HTMLDivElement>(null)
+  const [candles, setCandles] = useState<Candle[]>([])
+  const [sinal, setSinal] = useState<Sinal | null>(null)
+  const [capital, setCapital] = useState(() => Number(localStorageGet('capital')) || 5000)
+
+  useEffect(() => {
+    supabase.from('candles').select('data,open,high,low,close,volume').eq('simbolo', simbolo).order('data')
+      .then(({ data }) => setCandles((data ?? []) as Candle[]))
+    const q = supabase.from('sinais').select('*').eq('simbolo', simbolo)
+    ;(sinalId ? q.eq('id', sinalId) : q.order('data', { ascending: false }).limit(1))
+      .then(({ data }) => setSinal(((data ?? [])[0] as Sinal) ?? null))
+  }, [simbolo, sinalId])
+
+  useEffect(() => {
+    if (!caixaGrafico.current || !candles.length) return
+    const chart = createChart(caixaGrafico.current, {
+      autoSize: true,
+      layout: { background: { type: ColorType.Solid, color: '#F4F4F4' }, textColor: '#333', panes: { separatorColor: '#DDD' } },
+      grid: { vertLines: { color: '#E6E6E6' }, horzLines: { color: '#E6E6E6' } },
+      rightPriceScale: { borderColor: '#CCC' }, timeScale: { borderColor: '#CCC' },
+    })
+    const velas = chart.addSeries(CandlestickSeries, {
+      upColor: '#FFFFFF', downColor: '#111111', borderUpColor: '#111111', borderDownColor: '#111111',
+      wickUpColor: '#111111', wickDownColor: '#111111',
+    })
+    velas.setData(candles.map((c) => ({ time: t(c.data), open: c.open, high: c.high, low: c.low, close: c.close })))
+    const fech = candles.map((c) => c.close)
+    MEDIAS.forEach((m) => {
+      const s = chart.addSeries(LineSeries, { color: m.cor, lineWidth: 1, priceLineVisible: false, lastValueVisible: false })
+      const v = media(fech, m.n, m.tipo)
+      s.setData(candles.flatMap((c, i) => (v[i] == null ? [] : [{ time: t(c.data), value: v[i]! }])))
+    })
+    if (candles.some((c) => c.volume)) {
+      const vol = chart.addSeries(HistogramSeries, { color: '#B5B5B5', priceFormat: { type: 'volume' } }, 1)
+      vol.setData(candles.map((c) => ({ time: t(c.data), value: c.volume ?? 0 })))
+      let obvAcum = 0
+      const obv = chart.addSeries(LineSeries, { color: '#2962FF', lineWidth: 1, priceLineVisible: false }, 2)
+      obv.setData(candles.map((c, i) => {
+        if (i) obvAcum += Math.sign(c.close - candles[i - 1].close) * (c.volume ?? 0)
+        return { time: t(c.data), value: obvAcum }
+      }))
+      chart.panes()[1]?.setHeight(80)
+      chart.panes()[2]?.setHeight(80)
+    }
+    if (sinal) {
+      const linha = (preco: number, cor: string, titulo: string, estilo = LineStyle.Solid) =>
+        velas.createPriceLine({ price: preco, color: cor, lineWidth: 1, lineStyle: estilo, axisLabelVisible: true, title: titulo })
+      linha(sinal.topo, '#333333', 'topo da caixa')
+      linha(sinal.fundo, '#333333', 'fundo')
+      linha(sinal.fundo + (sinal.topo - sinal.fundo) * 0.5, '#555555', '50%', LineStyle.Dashed)
+      linha(sinal.fundo + (sinal.topo - sinal.fundo) * 0.75, '#888888', '50% do 50%', LineStyle.Dashed)
+      linha(sinal.entrada, '#1E4FD8', 'entrada')
+      linha(sinal.stop, '#C62828', 'stop técnico')
+      if (sinal.obstaculo) linha(sinal.obstaculo, '#2E7D32', '1º obstáculo', LineStyle.Dashed)
+    }
+    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, candles.length - 160), to: candles.length + 5 })
+    return () => chart.remove()
+  }, [candles, sinal])
+
+  const riscoPct = sinal?.classe_trade === 'A' ? 0.02 : 0.01
+  const riscoUS = capital * riscoPct
+  const qtd = sinal && sinal.risco_por_acao > 0 ? riscoUS / sinal.risco_por_acao : null
+  const ultimo = candles[candles.length - 1]
+
+  return (
+    <>
+      <header className="topo">
+        <div className="titulo-ativo">
+          <a href="#/">← Painel</a>
+          <h1>{simbolo}</h1>
+          {sinal && <span className={`tag ${sinal.classe_trade}`}>{sinal.classe_trade === 'descartar' ? 'Descartar' : 'Trade ' + sinal.classe_trade}</span>}
+          {sinal && <span className="tag fase-rompendo">Caixote · {sinal.tipo_caixa} · {fmtData(sinal.data)}</span>}
+        </div>
+        {ultimo && <div className="mono sub">Último fechamento {fmt(ultimo.close)} em {fmtData(ultimo.data)}</div>}
+      </header>
+
+      <div className="linha">
+        <section className="cartao largo" aria-label="Gráfico">
+          <div className="legenda">
+            {MEDIAS.map((m) => <span key={m.n}><i style={{ background: m.cor }} />{m.tipo.toUpperCase()} {m.n}</span>)}
+            <span>Painéis de baixo: volume e OBV</span>
+          </div>
+          <div ref={caixaGrafico} className="grafico" />
+          {!candles.length && <p className="vazio">Sem candles deste ativo no banco ainda.</p>}
+        </section>
+
+        <aside className="lateral">
+          {sinal && (
+            <section className="cartao" aria-label="Checklist">
+              <h2>Checklist do caixote · {sinal.nota}/7</h2>
+              {ITENS.map((i) => (
+                <div key={i.chave} className={sinal.itens[i.chave] ? 'check ok' : 'check nao'}>
+                  <span aria-hidden="true">{sinal.itens[i.chave] ? '✓' : '✕'}</span>{i.titulo}
+                </div>
+              ))}
+              {sinal.observacoes && <p className="aviso">{sinal.observacoes}</p>}
+            </section>
+          )}
+          {sinal && (
+            <section className="cartao" aria-label="Plano do trade">
+              <h2>Plano do trade</h2>
+              <div className="grade2">
+                <div className="mini"><div className="rot">Entrada (15:55 NY)</div><div className="mono">{fmt(sinal.entrada)}</div></div>
+                <div className="mini"><div className="rot">Stop técnico</div><div className="mono vermelho">{fmt(sinal.stop)}</div></div>
+                <div className="mini"><div className="rot">Espaço até obstáculo</div><div className="mono verde">{sinal.espaco_r == null ? 'livre' : fmt(sinal.espaco_r, 1) + 'R'}</div></div>
+                <div className="mini"><div className="rot">Stop de pânico</div><div className="mono">2% da conta</div></div>
+              </div>
+              <label htmlFor="capital">Capital da conta (US$)</label>
+              <input id="capital" type="number" min={0} value={capital}
+                onChange={(e) => { setCapital(Number(e.target.value)); localStorageSet('capital', e.target.value) }} />
+              <div className="par"><span>Risco ({sinal.classe_trade === 'A' ? 'trade A, 2%' : 'trade B, 1%'})</span><b>US$ {fmt(riscoUS)}</b></div>
+              <div className="par"><span>Tamanho da posição</span><b>{fmt(qtd, 2)} ações</b></div>
+              <a className="primario" href={`#/diario?novo=${simbolo}&sinal=${sinal.id}&entrada=${sinal.entrada}&stop=${sinal.stop}&qtd=${qtd?.toFixed(2) ?? ''}&classe=${sinal.classe_trade}`}>
+                Registrar entrada no diário
+              </a>
+            </section>
+          )}
+        </aside>
+      </div>
+    </>
+  )
+}
+
+function localStorageGet(k: string) { try { return localStorage.getItem(k) } catch { return null } }
+function localStorageSet(k: string, v: string) { try { localStorage.setItem(k, v) } catch { /* sem armazenamento */ } }
