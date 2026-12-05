@@ -1,0 +1,66 @@
+# Setup: rompimento de caixote — regras do Rudá em formato de máquina.
+# fixo      = veio das aulas/apostila, NÃO se calibra
+# calibrar  = o Rudá não deu número; será ajustado até o detector marcar
+#             os mesmos caixotes dos exemplos ouro (fidelidade, não lucro)
+# Fonte completa de cada regra: Claude Doc, aba Engenharia v2 > Regras consolidadas.
+
+caixote:
+  traçado: corpo            # fixo: caixa por aberturas/fechamentos; pavio = tolerância (Aulas 08/09/20)
+  toques_minimos: 2         # fixo: 2 a 3 testes bastam (Aula 08)
+  caixinha:
+    candles_por_perna: [1, 2]   # fixo: vai de S a R em 1–2 candles (Aula 27)
+    candles_minimos: 3          # fixo (Aulas 09/21)
+  caixona:
+    candles_por_perna_min: 5    # fixo: 5–6 candles do fundo ao topo (Aulas 10/27)
+  amplitude_max_atr: {calibrar: true, inicial: 8.0}
+  tolerancia_toque_atr: {calibrar: true, inicial: 0.5}
+
+estrutura_pre_rompimento:
+  pivo_no_50: true           # fixo: pivô respeita 50% da caixa (checklist item 2)
+  pivo_no_50_do_50: true     # fixo: depois 50% do 50% (75% da altura), medido no fechamento
+  sem_50_do_50: so_pullback  # fixo: do 50% direto ao rompimento = esticado, só no pullback (Aulas 12/27)
+
+volume:
+  crescente_dias: {calibrar: true, inicial: 3}  # checklist item 3
+  so_em: [acao]              # fixo: sem volume/OBV em forex, commodities, intraday
+
+obv:
+  janela_topo: 20            # fixo: OBV rompendo máxima de 20 (screener do Túlio, Aula 23)
+  papel: portao_para_A       # decisão: OBV junto = obrigatório p/ trade A; sem volume = trade B (Aulas 08/20)
+
+medias:
+  alinhadas: [ema5, ema10, ema20]        # fixo: checklist item 5
+  distancia_max_atr: {calibrar: true, inicial: 1.5}
+  esticado:                               # fixo (Aulas 14/21)
+    acima_sma200_max: 0.80
+    acima_ema50_max: 0.10
+    acima_ema20_max: 0.13
+
+candle_ignicao:
+  corpo_rel_min: {calibrar: true, inicial: 0.60}   # Rudá não deu número (Aulas 04/26)
+  corpo_x_mediana20: {calibrar: true, inicial: 1.8}
+
+entrada:
+  acao: fechamento_15h55_ny    # fixo: 5 min antes do fechamento, se o rompimento se confirma
+  forex_cripto: superacao_maxima_ignicao  # fixo
+  horario_proibido: [abertura, vespera_evento, vespera_balanco]
+
+stop:
+  tecnico: menor_entre[50pct_caixa, extremo_candle_ignicao]   # fixo
+  real: fechamento_abaixo_nivel_critico                       # fixo
+  panico_pct_conta: 0.02                                       # decisão do Tulyo (05/12/2026)
+
+saida:
+  zero_a_zero_r: {intraday: 1.0, swing: 2.0, obrigatorio_ate: 3.0}  # decisão a confirmar
+  trailing: ema5                       # fixo; perda da EMA5 = alerta se segura a 20 (hierarquia 5→10→20)
+  parcial: nao                         # fixo (Aula 09); exceção: alvo de 100% da figura
+  nao_devolver_mais_de: 0.5            # fixo (Aulas 06/09/14/20)
+
+espaco_ate_obstaculo_min_r: 1.0        # fixo: precisa caber > 1R até o 1º obstáculo
+payoff_alvo_min_r: 3.0                 # fixo: payoff 3–6R (Aula 03)
+
+risco:
+  teto_trade_A: 0.02                   # decisão do Tulyo
+  teto_trade_B: 0.01
+  setups_secundarios: 0.002            # Aula 20
+  rampa_inicial: [0.005, 0.015, 0.02]  # Aula 19 (subir conforme meses positivos)

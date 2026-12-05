@@ -1,21 +1,13 @@
-# React + TypeScript + Vite
+# rudasys — Sistema do Método Rudá
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Reproduz o método de trading do Rudá: encontra os setups, explica cada sinal pelo
+checklist dele e registra os trades. Referência completa: Claude Doc
+"Sistema de Trading — Método Rudá".
 
-While this project uses React, Vite supports many popular JS frameworks. [See all the supported frameworks](https://vitejs.dev/guide/#scaffolding-your-first-vite-project).
+| Pasta | O que é | Onde roda |
+|---|---|---|
+| `motor/` | Python: dados, indicadores, primitivas, detector de caixote, backtest | GitHub Actions (automático) e no seu PC |
+| raiz (`src/`, `index.html`…) | Painel web (React + Vite) | Vercel |
+| banco | Sinais, trades e histórico | Supabase (próxima etapa) |
 
-## Deploy Your Own
-
-Deploy your own Vite project with Vercel.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel/vercel/tree/main/examples/vite-react&template=vite-react)
-
-_Live Example: https://vite-react-example.vercel.app_
-
-### Deploying From Your Terminal
-
-You can deploy your new Vite project with a single command from your terminal using [Vercel CLI](https://vercel.com/download):
-
-```shell
-$ vercel
-```
+Detalhes do motor e como rodar no Windows: [`motor/README.md`](motor/README.md).
