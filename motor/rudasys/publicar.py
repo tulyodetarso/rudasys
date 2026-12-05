@@ -19,7 +19,10 @@ import requests
 class Supabase:
     def __init__(self, url: str | None = None, chave: str | None = None):
         self.url = (url or os.environ["SUPABASE_URL"]).rstrip("/")
-        chave = chave or os.environ["SUPABASE_SECRET_KEY"]
+        chave = (chave or os.environ["SUPABASE_SECRET_KEY"]).strip()
+        tipo = ("secreta" if chave.startswith("sb_secret_") else "publicável (errada para o motor)"
+                if chave.startswith("sb_publishable_") else "JWT antiga" if chave.startswith("eyJ") else "desconhecida")
+        print(f"chave do Supabase: {tipo}, {len(chave)} caracteres")
         # chaves novas (sb_secret_...) não são JWT: vão só no cabeçalho apikey; as antigas (eyJ...) também no Bearer
         self.h = {"apikey": chave, "Content-Type": "application/json"}
         if chave.startswith("eyJ"):
@@ -39,7 +42,8 @@ class Supabase:
     def inserir(self, tabela: str, linha: dict) -> dict:
         h = {**self.h, "Prefer": "return=representation"}
         r = requests.post(f"{self.url}/rest/v1/{tabela}", headers=h, data=json.dumps(linha, default=_json), timeout=60)
-        r.raise_for_status()
+        if r.status_code >= 300:
+            raise RuntimeError(f"{tabela}: {r.status_code} {r.text[:300]}")
         return r.json()[0]
 
     def atualizar(self, tabela: str, filtro: dict, valores: dict) -> None:
