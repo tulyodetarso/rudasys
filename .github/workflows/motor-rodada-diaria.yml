@@ -1,0 +1,44 @@
+name: Motor — rodada diária
+
+on:
+  schedule:
+    # 22:30 UTC de seg a sex = depois do fechamento de NY (16h) no horário de inverno e de verão
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Procurar rompimentos nos últimos N dias"
+        default: "10"
+
+concurrency: rodada-diaria
+
+jobs:
+  rodada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: motor
+    env:
+      SUPABASE_URL: https://sctixbtukmndevmgzwia.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -e .
+      # histórico guardado entre rodadas: só baixa os dias novos
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-${{ github.run_id }}
+          restore-keys: dados-
+      - run: python scripts/rodada_diaria.py --lista universo/exemplos_ouro.csv --dias ${{ inputs.dias || '10' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: motor/dados
+          key: dados-${{ github.run_id }}

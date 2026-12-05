@@ -1,0 +1,82 @@
+"""Rodada diária do motor (roda sozinha no GitHub Actions depois do fechamento de NY).
+
+1. Atualiza os candles diários da lista de ativos (Yahoo, grátis).
+2. Procura rompimentos de caixote nos últimos dias.
+3. Publica no Supabase: ativos, últimos 300 candles de cada um e os sinais.
+
+    python scripts/rodada_diaria.py --lista universo/exemplos_ouro.csv --dias 10
+Sem SUPABASE_URL/SUPABASE_SECRET_KEY, só calcula e salva localmente (modo ensaio).
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from rudasys.data.quality import checar  # noqa: E402
+from rudasys.data.store import Armazem  # noqa: E402
+from rudasys.data.yahoo import Yahoo  # noqa: E402
+from rudasys.setups.caixote import varrer  # noqa: E402
+from rudasys.universe import carregar  # noqa: E402
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lista", default="universo/exemplos_ouro.csv")
+    ap.add_argument("--dias", type=int, default=10, help="procura rompimentos nos últimos N dias")
+    ap.add_argument("--desde", default="2005-01-01", help="início do histórico no primeiro download")
+    ap.add_argument("--dados", default="dados")
+    a = ap.parse_args()
+
+    publicar = bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SECRET_KEY"))
+    sb = None
+    if publicar:
+        from rudasys.publicar import Supabase, linhas_candles, linhas_sinais
+        sb = Supabase()
+        execucao = sb.inserir("execucoes", {"tarefa": "rodada_diaria"})
+
+    fonte, arm = Yahoo(), Armazem(a.dados)
+    hoje = date.today()
+    corte = pd.Timestamp(hoje - timedelta(days=a.dias))
+    resumo = {"ativos": 0, "sinais": 0, "erros": []}
+
+    for ativo in carregar(a.lista):
+        try:
+            atual = arm.ler(ativo)
+            inicio = (atual.index.max() - pd.Timedelta(days=10)).date() if len(atual) else date.fromisoformat(a.desde)
+            novo = fonte.historico_diario(ativo, inicio, hoje)
+            df = arm.salvar(ativo, novo, fonte.nome) if not novo.empty else atual
+            if len(df) < 60:
+                resumo["erros"].append(f"{ativo.simbolo}: poucos candles")
+                continue
+            graves = checar(df.tail(300), ativo.classe)
+            graves = graves[graves["tipo"].isin(["ohlc_incoerente", "preco_nao_positivo", "preco_faltando"])]
+            sinais = varrer(df[["open", "high", "low", "close", "volume"]], usa_volume=ativo.classe.usa_volume,
+                            desde=corte)
+            resumo["ativos"] += 1
+            resumo["sinais"] += len(sinais)
+            print(f"  {ativo.simbolo:8s} {df.index.max().date()}  sinais: {len(sinais)}  alertas graves: {len(graves)}")
+            if sb:
+                sb.upsert("ativos", [{"simbolo": ativo.simbolo, "classe": ativo.classe.value}], "simbolo")
+                sb.upsert("candles", linhas_candles(ativo.simbolo, df), "simbolo,data")
+                sb.upsert("sinais", linhas_sinais(ativo.simbolo, sinais), "simbolo,setup,data")
+        except Exception as e:  # um ativo com problema não derruba a rodada
+            resumo["erros"].append(f"{ativo.simbolo}: {type(e).__name__}: {e}"[:200])
+            print(f"  !! {ativo.simbolo}: {e}")
+
+    print(f"\nativos: {resumo['ativos']}  sinais: {resumo['sinais']}  erros: {len(resumo['erros'])}")
+    if sb:
+        sb.atualizar("execucoes", {"id": execucao["id"]},
+                     {"fim": pd.Timestamp.utcnow().isoformat(), "ok": not resumo["erros"], "resumo": resumo})
+    else:
+        print("(modo ensaio: SUPABASE_URL/SUPABASE_SECRET_KEY não definidos, nada publicado)")
+
+
+if __name__ == "__main__":
+    main()
