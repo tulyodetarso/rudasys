@@ -20,7 +20,10 @@ class Supabase:
     def __init__(self, url: str | None = None, chave: str | None = None):
         self.url = (url or os.environ["SUPABASE_URL"]).rstrip("/")
         chave = chave or os.environ["SUPABASE_SECRET_KEY"]
-        self.h = {"apikey": chave, "Authorization": f"Bearer {chave}", "Content-Type": "application/json"}
+        # chaves novas (sb_secret_...) não são JWT: vão só no cabeçalho apikey; as antigas (eyJ...) também no Bearer
+        self.h = {"apikey": chave, "Content-Type": "application/json"}
+        if chave.startswith("eyJ"):
+            self.h["Authorization"] = f"Bearer {chave}"
 
     def upsert(self, tabela: str, linhas: list[dict], conflito: str, lote: int = 500) -> int:
         if not linhas:
