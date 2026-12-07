@@ -17,6 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 mt5 = ["MetaTrader5>=5.0.45"]   # só Windows
 dev = ["pytest>=8"]
+ml = ["scikit-learn>=1.4", "lightgbm>=4.3", "scipy>=1.11"]
 
 [tool.setuptools.packages.find]
 include = ["rudasys*"]
