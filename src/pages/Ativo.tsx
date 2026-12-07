@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { CandlestickSeries, ColorType, createChart, HistogramSeries, LineSeries, LineStyle, type UTCTimestamp } from 'lightweight-charts'
 import { fmt, fmtData, supabase, type Candle, type Sinal } from '../lib/supabase'
+import { CamadaDesenho, Ferramentas, type Ferramenta, type Forma } from '../components/Desenho'
+import type { IChartApi, ISeriesApi, SeriesType } from 'lightweight-charts'
 
 // Padrão do gráfico do Rudá (TradingView, Aula 21): fundo claro, candles brancos e pretos,
 // EMA 5 rosa · EMA 10 verde · EMA 20 azul · SMA 50 amarela (cores a confirmar com o layout dele)
@@ -36,6 +38,29 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
   const [candles, setCandles] = useState<Candle[]>([])
   const [sinal, setSinal] = useState<Sinal | null>(null)
   const [capital, setCapital] = useState(() => Number(localStorageGet('capital')) || 5000)
+  const [api, setApi] = useState<{ chart: IChartApi; serie: ISeriesApi<SeriesType> } | null>(null)
+  const [ferramenta, setFerramenta] = useState<Ferramenta>('nenhuma')
+  const chaveDesenho = 'desenhos:' + simbolo
+  // desenhos ficam salvos neste navegador por DATA (o banco guarda só os últimos 300 candles, que andam a cada dia)
+  const [formas, setFormasEstado] = useState<Forma[]>([])
+  const datas = candles.map((c) => c.data)
+  const paraData = (l: number) => datas[Math.max(0, Math.min(datas.length - 1, l))] ?? ''
+  const paraIndice = (d: string) => { const i = datas.indexOf(d); return i >= 0 ? i : datas.findIndex((x) => x > d) }
+  const setFormas = (f: Forma[]) => {
+    setFormasEstado(f)
+    const pt = (x: { l: number; p: number }) => ({ d: paraData(x.l), p: x.p })
+    localStorageSet(chaveDesenho, JSON.stringify(f.map((x) => x.tipo === 'posicao'
+      ? { ...x, entrada: pt(x.entrada) } : { ...x, a: pt(x.a), b: pt(x.b) })))
+  }
+  useEffect(() => {
+    if (!candles.length) return
+    try {
+      const salvos = JSON.parse(localStorageGet(chaveDesenho) ?? '[]') as any[]
+      const pt = (x: { d: string; p: number }) => ({ l: paraIndice(x.d), p: x.p })
+      setFormasEstado(salvos.map((x) => x.tipo === 'posicao' ? { ...x, entrada: pt(x.entrada) } : { ...x, a: pt(x.a), b: pt(x.b) }))
+    } catch { setFormasEstado([]) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [candles, chaveDesenho])
 
   useEffect(() => {
     supabase.from('candles').select('data,open,high,low,close,volume').eq('simbolo', simbolo).order('data')
@@ -88,7 +113,8 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
       if (sinal.obstaculo) linha(sinal.obstaculo, '#2E7D32', '1º obstáculo', LineStyle.Dashed)
     }
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, candles.length - 160), to: candles.length + 5 })
-    return () => chart.remove()
+    setApi({ chart, serie: velas as ISeriesApi<SeriesType> })
+    return () => { setApi(null); chart.remove() }
   }, [candles, sinal])
 
   const riscoPct = sinal?.classe_trade === 'A' ? 0.02 : 0.01
@@ -114,7 +140,13 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
             {MEDIAS.map((m) => <span key={m.n}><i style={{ background: m.cor }} />{m.tipo.toUpperCase()} {m.n}</span>)}
             <span>Painéis de baixo: volume e OBV</span>
           </div>
-          <div ref={caixaGrafico} className="grafico" />
+          <Ferramentas atual={ferramenta} escolher={setFerramenta} qtd={formas.length}
+            desfazer={() => setFormas(formas.slice(0, -1))} limpar={() => setFormas([])} />
+          <div className="grafico-wrap">
+            <div ref={caixaGrafico} className="grafico" />
+            <CamadaDesenho chart={api?.chart ?? null} serie={api?.serie ?? null} formas={formas} setFormas={setFormas}
+              ferramenta={ferramenta} setFerramenta={setFerramenta} />
+          </div>
           {!candles.length && <p className="vazio">Sem candles deste ativo no banco ainda.</p>}
         </section>
 

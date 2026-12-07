@@ -4,6 +4,8 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts'
 import { fmt, fmtData, supabase } from '../lib/supabase'
+import { CamadaDesenho, Ferramentas, type Ferramenta, type Forma } from '../components/Desenho'
+import type { IChartApi, ISeriesApi, SeriesType } from 'lightweight-charts'
 
 // Rotulagem para o Modelo Olho: você vê a caixa só até o dia do rompimento (sem o futuro),
 // dá o seu veredito como o Rudá daria, e só depois o sistema mostra o que aconteceu.
@@ -41,8 +43,10 @@ function media(vals: number[], n: number, sma = false) {
   })
 }
 
-function Grafico({ cand, revelar }: { cand: Candidato; revelar: boolean }) {
+function Grafico({ cand, revelar, formas, setFormas }: { cand: Candidato; revelar: boolean; formas: Forma[]; setFormas: (f: Forma[]) => void }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [api, setApi] = useState<{ chart: IChartApi; serie: ISeriesApi<SeriesType> } | null>(null)
+  const [ferramenta, setFerramenta] = useState<Ferramenta>('nenhuma')
   useEffect(() => {
     if (!ref.current) return
     const v = cand.velas
@@ -94,9 +98,28 @@ function Grafico({ cand, revelar }: { cand: Candidato; revelar: boolean }) {
       { time: ts(v.d[v.i_rompe]), position: 'aboveBar' as const, color: '#1E4FD8', shape: 'arrowDown' as const, text: 'rompimento' },
     ])
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, v.i_rompe - cand.candles_caixa - Math.max(25, cand.candles_caixa)), to: Math.max(fim, v.i_rompe + 8) + 2 })
-    return () => chart.remove()
+    setApi({ chart, serie: velas as ISeriesApi<SeriesType> })
+    return () => { setApi(null); chart.remove() }
   }, [cand, revelar])
-  return <div ref={ref} className="grafico" />
+  return (
+    <>
+      <Ferramentas atual={ferramenta} escolher={setFerramenta} qtd={formas.length}
+        desfazer={() => setFormas(formas.slice(0, -1))} limpar={() => setFormas([])} />
+      <div className="grafico-wrap">
+        <div ref={ref} className="grafico" />
+        <CamadaDesenho chart={api?.chart ?? null} serie={api?.serie ?? null} formas={formas} setFormas={setFormas}
+          ferramenta={ferramenta} setFerramenta={setFerramenta} />
+      </div>
+    </>
+  )
+}
+
+// guarda os desenhos com a data de cada ponto (o índice sozinho só vale para esta janela de velas)
+function comDatas(formas: Forma[], d: string[]) {
+  const dt = (l: number) => d[Math.max(0, Math.min(d.length - 1, l))]
+  return formas.map((f) => f.tipo === 'posicao'
+    ? { ...f, entrada: { ...f.entrada, data: dt(f.entrada.l) } }
+    : { ...f, a: { ...f.a, data: dt(f.a.l) }, b: { ...f.b, data: dt(f.b.l) } })
 }
 
 export default function Rotular() {
@@ -105,12 +128,13 @@ export default function Rotular() {
   const [total, setTotal] = useState(0)
   const [motivos, setMotivos] = useState<string[]>([])
   const [setup, setSetup] = useState('')
+  const [formas, setFormas] = useState<Forma[]>([])
   const [dado, setDado] = useState<Veredito | null>(null)
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
   const proxima = useCallback(async () => {
-    setCarregando(true); setErro(''); setDado(null); setMotivos([]); setSetup('')
+    setCarregando(true); setErro(''); setDado(null); setMotivos([]); setSetup(''); setFormas([])
     const { data: rs } = await supabase.from('rotulos').select('candidato_id,veredito,candidatos(classe_regra)')
     const lista = (rs ?? []).map((r: any) => ({ candidato_id: r.candidato_id, veredito: r.veredito, classe_regra: r.candidatos?.classe_regra }))
     setFeitos(lista)
@@ -128,7 +152,7 @@ export default function Rotular() {
 
   async function responder(v: Veredito) {
     if (!cand) return
-    const { error } = await supabase.from('rotulos').insert({ candidato_id: cand.id, veredito: v, motivos, setup: setup || null })
+    const { error } = await supabase.from('rotulos').insert({ candidato_id: cand.id, veredito: v, motivos, setup: setup || null, desenhos: comDatas(formas, cand.velas.d) })
     if (error) { setErro(error.message); return }
     setDado(v)
     setFeitos((f) => [...f, { candidato_id: cand.id, veredito: v, classe_regra: cand.classe_regra }])
@@ -162,7 +186,7 @@ export default function Rotular() {
               <span><b>{cand.simbolo}</b> · rompimento em {fmtData(cand.data)} · caixa de {cand.candles_caixa} candles</span>
               {MEDIAS.map((m) => <span key={m.n}><i style={{ background: m.cor }} />{m.sma ? 'SMA' : 'EMA'} {m.n}</span>)}
             </div>
-            <Grafico cand={cand} revelar={!!dado} />
+            <Grafico cand={cand} revelar={!!dado} formas={formas} setFormas={setFormas} />
           </section>
 
           <aside className="lateral">

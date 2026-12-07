@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/lib/supabase.ts","./src/pages/Ativo.tsx","./src/pages/Diario.tsx","./src/pages/Login.tsx","./src/pages/Painel.tsx","./src/pages/Rotular.tsx"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/Desenho.tsx","./src/lib/supabase.ts","./src/pages/Ativo.tsx","./src/pages/Diario.tsx","./src/pages/Login.tsx","./src/pages/Painel.tsx","./src/pages/Rotular.tsx"],"version":"5.9.3"}
