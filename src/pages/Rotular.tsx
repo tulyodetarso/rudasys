@@ -31,6 +31,7 @@ const MOTIVOS = [
 const TIPO_SAIDA: Record<string, string> = {
   alvo: 'bateu o alvo de 100%', stop: 'stopou', stop_gap: 'stopou no gap', invalidou: 'voltou para dentro da caixa (saída)',
   tempo: 'saiu por tempo (60 candles)', em_aberto: 'ainda em aberto',
+  esticado_alem_do_alvo: 'rompeu já além do alvo de 100% (esticado: o Rudá não entra)',
 }
 const MEDIAS = [{ n: 5, cor: '#E8559A' }, { n: 10, cor: '#43A047' }, { n: 20, cor: '#2962FF' }, { n: 50, cor: '#D9C24A', sma: true }]
 const ts = (d: string) => (Date.parse(d + 'T00:00:00Z') / 1000) as UTCTimestamp
@@ -90,7 +91,8 @@ function Grafico({ cand, revelar, formas, setFormas }: { cand: Candidato; revela
     linha(cand.fundo + alt * 0.75, '#999', '50% do 50%', LineStyle.Dotted)
     if (revelar) {
       linha(cand.stop, '#C62828', 'stop')
-      linha(cand.topo + alt, '#2E7D32', 'alvo 100%', LineStyle.Dashed)
+      const alvo = cand.topo + alt
+      linha(alvo, '#2E7D32', alvo <= cand.entrada ? 'alvo 100% (já passou: esticado)' : 'alvo 100%', LineStyle.Dashed)
     }
     const iIni = v.d.indexOf(cand.inicio_caixa)
     createSeriesMarkers(velas, [

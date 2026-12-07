@@ -32,6 +32,9 @@ def resultado(df: pd.DataFrame, t: int, entrada: float, stop: float, topo: float
     if not (risco > 0):
         return {"tipo_saida": "sem_risco", "r": np.nan}
     alvo = topo + (topo - fundo) * p.alvo_mult
+    if alvo <= entrada:
+        # o próprio candle de rompimento já passou do alvo de 100%: rompimento esticado, o Rudá não entra
+        return {"tipo_saida": "esticado_alem_do_alvo", "r": np.nan, "alvo": float(alvo)}
     o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
     mfe = mae = 0.0
     saida, tipo, dias = None, "tempo", 0
