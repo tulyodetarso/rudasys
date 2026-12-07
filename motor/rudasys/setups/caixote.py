@@ -46,6 +46,7 @@ class ParamsCaixote:
     obstaculo_k_atr: float = 2.0      # calibrar: só topos de swing de pelo menos k ATR contam como obstáculo
     estrutura_modo: str = "ultimo"    # "ultimo": o último pivô antes do rompimento segura 50%; "todos": todos seguram
     medias_modo: str = "acima"        # "acima": preço acima de 5/10/20 e 5 > 20; "estrito": 5 > 10 > 20
+    risco_min_atr: float = 0.25       # premissa: distância mínima do stop (ruído)
     rompe_max_atr: float = 1.5        # calibrar: fechamento longe demais do topo = rompimento esticado
     portao_topo_historico: bool = True  # Aula 09: topo histórico só com 50%/50% do 50% e MM50 embaixo
     candle: ParamsCandle = field(default_factory=ParamsCandle)
@@ -198,6 +199,8 @@ def avaliar_dia(df: pd.DataFrame, t: int, p: ParamsCaixote, usa_volume: bool,
     # 7) entrada, stop técnico (o mais curto entre 50% da caixa e mínima da ignição) e espaço
     entrada = float(row["close"])
     stop = max(meio, float(row["low"]))
+    # piso de ruído: stop a menos de 0,25 ATR da entrada é engolido pelo spread/gap (premissa nossa, não do Rudá)
+    stop = min(stop, entrada - p.risco_min_atr * atr)
     risco = entrada - stop
     # obstáculo: topo de swing relevante ANTES da caixa, acima de toda a zona da caixa (pavios incluídos)
     teto_caixa = float(df["high"].iloc[t - L:t + 1].max())
