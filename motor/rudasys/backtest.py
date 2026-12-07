@@ -112,3 +112,106 @@ def monte_carlo(r: np.ndarray, risco_pct: float, trades_por_ano: int, anos: int 
             "retorno_mediano": q(ret, 50), "retorno_p5": q(ret, 5), "retorno_p95": q(ret, 95),
             "dd_mediano": q(dd, 50), "dd_p95": q(dd, 5), "prob_perder_ano": float((ret < 0).mean()),
             "seq_perdas_p95": q(seq, 95)}
+
+
+# ---------------------------------------------------------------------------
+# Gestão do Rudá (regras das aulas, aba Aulas > "Para o sistema"):
+#  - sem parciais ("parcial reduz muito o resultado": 62 x 97 x 160 no mesmo trade);
+#  - invalidação: fechou de volta dentro da caixa antes do trade andar = sai;
+#  - stop no 0x0 é obrigatório quando o trade paga 3:1;
+#  - trailing só depois que o movimento começa, pelos pivôs (fundos confirmados) e
+#    o stop só se move em área positiva;
+#  - limite de devolução: de 6:1 aceita sair no 4:1 (devolve no máximo 1/3 do ganho);
+#  - saída por estagnação (o Rudá não deu número: premissa de 15 candles sem máxima nova abaixo de 1R);
+#  - piramidação: +50% da mão no rompimento de cada nova caixinha, só se o novo preço médio
+#    permite stop no 0x0 (nunca transformar trade positivo em negativo); no máximo 2 adições.
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ParamsGestao:
+    horizonte: int = 250
+    zero_a_zero_r: float = 3.0
+    devolucao_max: float = 1 / 3
+    devolucao_a_partir_r: float = 3.0
+    estagnacao_candles: int = 15
+    estagnacao_abaixo_r: float = 1.0
+    piramidar: bool = False
+    adicao: float = 0.5
+    max_adicoes: int = 2
+    caixinha_min: int = 3
+    caixinha_max: int = 10
+    caixinha_altura_atr: float = 1.5
+    custo_pct: float = 0.0005
+
+
+def gestao(df: pd.DataFrame, t: int, entrada: float, stop: float, topo: float,
+           fundos_pivo: np.ndarray, conf_pivo: np.ndarray, p: ParamsGestao = ParamsGestao()) -> dict:
+    """Conduz o trade dia a dia como o Rudá. fundos_pivo/conf_pivo: preço e índice de confirmação
+    dos fundos de pivô (zigzag), para o trailing não olhar o futuro."""
+    r0 = entrada - stop
+    if not (r0 > 0):
+        return {"g_tipo": "sem_risco", "g_r": np.nan}
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    atr = df["atr14"].to_numpy()
+    corpo_a = np.maximum(o, c)
+    corpo_b = np.minimum(o, c)
+    unidades = [(entrada, 1.0)]
+    stp, pico, dia_pico, movido, adicoes = stop, entrada, t, False, 0
+    fim = min(len(df) - 1, t + p.horizonte)
+    saida, tipo, dias = None, "tempo", 0
+    for i in range(t + 1, fim + 1):
+        dias = i - t
+        if o[i] <= stp:
+            saida, tipo = o[i], "stop_gap"
+        elif l[i] <= stp:
+            saida, tipo = stp, ("stop" if not movido else "trailing")
+        if saida is not None:
+            break
+        if h[i] > pico:
+            pico, dia_pico = h[i], i
+        ganho_pico_r = (pico - entrada) / r0
+        # invalidação (antes de proteger): fechou de volta dentro da caixa
+        if not movido and c[i] < topo:
+            saida, tipo = c[i], "invalidou"
+            break
+        # estagnação
+        if i - dia_pico >= p.estagnacao_candles and (c[i] - entrada) / r0 < p.estagnacao_abaixo_r:
+            saida, tipo = c[i], "estagnou"
+            break
+        novo = stp
+        if ganho_pico_r >= p.zero_a_zero_r:
+            novo = max(novo, entrada)                                   # 0x0 obrigatório no 3:1
+            novo = max(novo, entrada + (pico - entrada) * (1 - p.devolucao_max))  # devolve no máx 1/3
+        if novo >= entrada or movido:
+            # trailing pelo último fundo de pivô já confirmado (só em área positiva)
+            ok = conf_pivo < i
+            if ok.any():
+                ultimo = fundos_pivo[ok][-1]
+                if ultimo > max(novo, entrada) and ultimo < c[i]:
+                    novo = ultimo
+        if novo > stp:
+            stp, movido = novo, movido or novo >= entrada
+        # piramidação: rompimento de nova caixinha, com stop da posição toda no 0x0 ou acima
+        if p.piramidar and movido and adicoes < p.max_adicoes and i - t > p.caixinha_min:
+            for n in range(p.caixinha_min, p.caixinha_max + 1):
+                if i - n <= t:
+                    break
+                cx_a, cx_b = corpo_a[i - n:i].max(), corpo_b[i - n:i].min()
+                if cx_a - cx_b > p.caixinha_altura_atr * atr[i - 1]:
+                    break
+                if c[i] > cx_a + 0.1 * atr[i - 1] and c[i - 1] <= cx_a:
+                    novas = unidades + [(c[i], p.adicao)]
+                    qtd = sum(q for _, q in novas)
+                    medio = sum(px * q for px, q in novas) / qtd
+                    novo_stop = max(stp, cx_b)
+                    if novo_stop >= medio:   # posição inteira protegida no 0x0
+                        unidades, stp, adicoes = novas, novo_stop, adicoes + 1
+                    break
+    if saida is None:
+        saida = c[fim]
+        if fim < t + p.horizonte:
+            tipo = "em_aberto"
+    bruto = sum((saida - px) * q for px, q in unidades) / r0
+    custo = sum((px + saida) * q for px, q in unidades) * p.custo_pct / r0
+    return {"g_tipo": tipo, "g_r": float(bruto - custo), "g_dias": dias, "g_pico_r": float((pico - entrada) / r0),
+            "g_adicoes": adicoes}

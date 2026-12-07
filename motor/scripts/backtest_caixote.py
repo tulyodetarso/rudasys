@@ -24,13 +24,27 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rudasys.backtest import ParamsSaida, monte_carlo, resultado, resumo  # noqa: E402
+from rudasys.backtest import ParamsGestao, ParamsSaida, gestao, monte_carlo, resultado, resumo  # noqa: E402
+from rudasys.data.base import Ativo, Classe  # noqa: E402
+from rudasys.indicators import adicionar_padrao  # noqa: E402
+from rudasys.primitives.pivots import zigzag  # noqa: E402
 from rudasys.data.store import Armazem  # noqa: E402
 from rudasys.setups.caixote import ParamsCaixote, varrer  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
 
 REGRA = ParamsCaixote()  # parâmetros oficiais (calibrados) — decidem a classe A/B
 GENEROSO = replace(REGRA, amplitude_max_atr=20.0, tolerancia_toque_atr=0.75, janela_max=250)
+def _mercado() -> dict:
+    spx = Armazem("dados").ler(Ativo(simbolo="SPX", classe=Classe.INDICE))
+    if spx.empty:
+        return {}
+    c = spx["close"]
+    m200, m50 = c.rolling(200).mean(), c.rolling(50).mean()
+    ok = (c > m200) & (m50 > m50.shift(10))
+    return ok.to_dict()
+
+
+MERCADO = _mercado()
 CUSTO = {"acao": 0.0005, "forex": 0.0001, "commodity": 0.0003, "indice": 0.0002, "cripto": 0.001}
 
 
@@ -49,7 +63,22 @@ def processar(args) -> pd.DataFrame:
     ps = ParamsSaida(custo_pct=CUSTO[ativo.classe.value])
     pos = {d: i for i, d in enumerate(df.index)}
     res = [resultado(df, pos[r.date], r.entrada, r.stop, r.topo, r.fundo, ps) for r in s.itertuples()]
-    out = pd.concat([s.reset_index(drop=True), pd.DataFrame(res)], axis=1)
+    # gestão do Rudá (sem e com piramidação)
+    dfi = adicionar_padrao(df)
+    zz = zigzag(dfi, k=1.5)
+    zz = zz[zz["tipo"] == "fundo"]
+    fp = zz["preco"].to_numpy(dtype=float)
+    cp = np.array([pos[d] for d in zz["confirmado_em"]], dtype=float)
+    g1 = ParamsGestao(custo_pct=ps.custo_pct)
+    g2 = replace(g1, piramidar=True)
+    ges = []
+    for r in s.itertuples():
+        a = gestao(dfi, pos[r.date], r.entrada, r.stop, r.topo, fp, cp, g1)
+        b = gestao(dfi, pos[r.date], r.entrada, r.stop, r.topo, fp, cp, g2)
+        ges.append({**a, **{"gp_" + k[2:]: v for k, v in b.items()}})
+    out = pd.concat([s.reset_index(drop=True), pd.DataFrame(res), pd.DataFrame(ges)], axis=1)
+    # mercado a favor: S&P 500 acima da média de 200 e média de 50 subindo (no dia do sinal)
+    out["mercado_favor"] = out["date"].map(MERCADO).astype(float)
     out.insert(0, "classe_ativo", ativo.classe.value)
     out.insert(0, "simbolo", ativo.simbolo)
     return out
@@ -107,16 +136,40 @@ def relatorio(base: pd.DataFrame, raiz: str) -> None:
           "## Por ano (trades A e B)", "",
           resumo(fechados[fechados["classe_regra"].isin(["A", "B"])].assign(ano=lambda d: d["date"].dt.year), "ano")
           .to_markdown(floatfmt=".2f"), ""]
+    # ---- gestão do Rudá vs alvo fixo, e filtro de mercado ----
+    if "g_r" in base:
+        ok = base["r"].notna() & base["g_r"].notna() & ~base["g_tipo"].isin(["em_aberto"]) & (base["tipo_saida"] != "em_aberto")
+        b2 = base[ok]
+        linhas = []
+        for (classe, merc), g in b2.groupby(["classe_regra", "mercado_favor"], dropna=False):
+            for nome, col in (("alvo fixo 100%", "r"), ("gestão Rudá", "g_r"), ("gestão + piramidação", "gp_r")):
+                linhas.append({"classe": classe, "mercado": {1.0: "a favor", 0.0: "contra"}.get(merc, "?"),
+                               "saída": nome, "trades": len(g), "acerto": (g[col] > 0).mean(),
+                               "expectativa_R": g[col].mean(), "mediana_R": g[col].median(),
+                               "fator_lucro": g.loc[g[col] > 0, col].sum() / -g.loc[g[col] <= 0, col].sum()})
+        tab = pd.DataFrame(linhas)
+        md += ["## Gestão do Rudá × alvo fixo (com e sem filtro de mercado)", "",
+               "Mercado a favor = S&P 500 acima da média de 200 e média de 50 subindo no dia do sinal.", "",
+               tab[tab["classe"].isin(["A", "B"])].to_markdown(index=False, floatfmt=".3f"), "",
+               "### Como os trades com gestão terminaram (A e B)", "",
+               b2[b2["classe_regra"].isin(["A", "B"])].groupby("g_tipo")["g_r"].agg(["count", "mean"]).to_markdown(floatfmt=".2f"), ""]
     anos = max(1.0, (base["date"].max() - base["date"].min()).days / 365.25)
     md += ["## Monte Carlo (1 ano, 5.000 caminhos)", ""]
     linhas = []
-    for classe, risco in (("A", 0.02), ("B", 0.01)):
-        r = fechados.loc[fechados["classe_regra"] == classe, "r"].to_numpy()
+    cenarios = [("A · alvo fixo", "A", "r", False, 0.02), ("B · alvo fixo", "B", "r", False, 0.01)]
+    if "g_r" in fechados:
+        cenarios += [("A · gestão Rudá", "A", "g_r", False, 0.02), ("A · gestão + pirâmide", "A", "gp_r", False, 0.02),
+                     ("A · gestão + pirâmide · mercado a favor", "A", "gp_r", True, 0.02)]
+    for nome, classe, col, filtro, risco in cenarios:
+        sel = fechados["classe_regra"] == classe
+        if filtro:
+            sel &= fechados["mercado_favor"] == 1
+        r = fechados.loc[sel, col].to_numpy()
         tpa = int(round(len(r) / anos))
         if tpa >= 1:
             mc = monte_carlo(r, risco, tpa)
             if mc:
-                linhas.append({"classe": classe, **mc})
+                linhas.append({"cenário": nome, "expectativa_R": float(np.nanmean(r)), **mc})
     if linhas:
         md += [pd.DataFrame(linhas).to_markdown(index=False, floatfmt=".3f"), "",
                "Leitura: trades_por_ano conta TODOS os sinais do universo; na vida real você filtra e opera menos.", ""]
