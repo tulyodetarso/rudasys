@@ -88,7 +88,7 @@ function Grafico({ cand, revelar }: { cand: Candidato; revelar: boolean }) {
       ...(iIni >= 0 ? [{ time: ts(v.d[iIni]), position: 'belowBar' as const, color: '#555', shape: 'arrowUp' as const, text: 'início da caixa' }] : []),
       { time: ts(v.d[v.i_rompe]), position: 'aboveBar' as const, color: '#1E4FD8', shape: 'arrowDown' as const, text: 'rompimento' },
     ])
-    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, v.i_rompe - cand.candles_caixa - 60), to: fim + 3 })
+    chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, v.i_rompe - cand.candles_caixa - Math.max(25, cand.candles_caixa)), to: Math.max(fim, v.i_rompe + 8) + 2 })
     return () => chart.remove()
   }, [cand, revelar])
   return <div ref={ref} className="grafico" />
