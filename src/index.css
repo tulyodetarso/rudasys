@@ -54,3 +54,5 @@ textarea { min-height: 70px; padding: 10px 12px; }
 .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .login-cartao { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 6px; } .login-cartao .primario { margin-top: 14px; } .login-cartao .link { margin-top: 10px; text-align: center; }
 @media (max-width: 700px) { .conteudo { padding: 20px 16px; } .menu { max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; } .rodape-menu { margin: 0; } }
+.lateral .botoes { margin: 10px 0; }
+.chip.on { border-color: var(--azul); }

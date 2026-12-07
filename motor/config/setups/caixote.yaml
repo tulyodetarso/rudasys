@@ -12,8 +12,16 @@ caixote:
     candles_minimos: 3          # fixo (Aulas 09/21)
   caixona:
     candles_por_perna_min: 5    # fixo: 5–6 candles do fundo ao topo (Aulas 10/27)
-  amplitude_max_atr: {calibrar: true, inicial: 8.0}
-  tolerancia_toque_atr: {calibrar: true, inicial: 0.5}
+  amplitude_max_atr: {calibrar: true, inicial: 8.0, calibrado: 15.0}
+  tolerancia_toque_atr: {calibrar: true, inicial: 0.5, calibrado: 0.5}
+  janela_max_candles: {calibrar: true, inicial: 120, calibrado: 250}
+  obstaculo_swing_atr: {calibrar: true, calibrado: 2.0}   # topo de swing >= 2 ATR antes da caixa
+  rompimento_esticado_atr: {calibrar: true, calibrado: 1.5}  # fechou > 1,5 ATR acima do topo = esperar pullback
+
+# Calibração (07/12/2026, scripts/calibrar_caixote.py): 32 exemplos das aulas/homework.
+# Melhor combinação: 15/25 positivos e 5/7 negativos (acurácia equilibrada 66%).
+# Regras adicionadas da apostila/aulas: OBV rompeu a congestão OU em alta; volume gradativo;
+# obstáculo = topo de swing antes da caixa; topo histórico só com MM50 sustentando os 50% (Aula 09).
 
 estrutura_pre_rompimento:
   pivo_no_50: true           # fixo: pivô respeita 50% da caixa (checklist item 2)
@@ -25,7 +33,7 @@ volume:
   so_em: [acao]              # fixo: sem volume/OBV em forex, commodities, intraday
 
 obv:
-  janela_topo: 20            # fixo: OBV rompendo máxima de 20 (screener do Túlio, Aula 23)
+  regra: rompeu_topo_da_congestao_ou_em_alta   # apostila p. ~203–221 (era: máxima de 20)
   papel: portao_para_A       # decisão: OBV junto = obrigatório p/ trade A; sem volume = trade B (Aulas 08/20)
 
 medias:

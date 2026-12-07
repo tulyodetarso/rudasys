@@ -1,0 +1,48 @@
+name: Motor — backtest e candidatos para rotular
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidatos:
+        description: "Quantos candidatos publicar para rotulagem"
+        default: "600"
+
+concurrency: backtest
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: motor
+    env:
+      SUPABASE_URL: https://sctixbtukmndevmgzwia.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -e .
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-full-${{ github.run_id }}
+          restore-keys: dados-full-
+      - run: python scripts/backtest_caixote.py --listas universo/sp500.csv universo/exemplos_ouro.csv universo/calibracao_caixote.csv
+      - run: python scripts/publicar_candidatos.py --n ${{ inputs.candidatos || '600' }}
+        continue-on-error: true
+      - name: Publicar resultados no branch 'resultados'
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp dados/_base_caixote.parquet dados/_backtest.md /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          git init -q -b resultados && git add -A
+          git -c user.name="rudasys-bot" -c user.email="bot@rudasys.local" commit -q -m "backtest $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" resultados

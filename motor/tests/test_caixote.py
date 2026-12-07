@@ -8,7 +8,7 @@ def caixote_com_rompimento():
     sobe = np.linspace(80, 100, 40)
     lat = 105 + 5 * np.sin(np.linspace(0, 6 * np.pi, 60))
     lat[-15:] = 108 + 2 * np.sin(np.linspace(0, 3 * np.pi, 15))
-    rompe = np.array([113.5, 116, 118, 121, 124])
+    rompe = np.array([111.4, 114, 116, 119, 122])
     df = serie(np.concatenate([sobe, lat, rompe]))
     v = np.full(len(df), 1e6)
     v[95:100] = np.linspace(1.3e6, 2e6, 5)

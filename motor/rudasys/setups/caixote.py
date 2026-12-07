@@ -26,21 +26,28 @@ import pandas as pd
 
 from ..indicators import adicionar_padrao
 from ..primitives.candles import ParamsCandle, anatomia, ignicao
+from ..primitives.pivots import zigzag
 
 
 @dataclass(frozen=True)
 class ParamsCaixote:
     janela_min: int = 10            # candles mínimos da caixa
-    janela_max: int = 120
-    amplitude_max_atr: float = 8.0  # calibrar
+    janela_max: int = 250          # calibrado (dez/2026)
+    amplitude_max_atr: float = 15.0  # calibrado (dez/2026)
     tolerancia_toque_atr: float = 0.5  # calibrar
     toques_minimos: int = 2         # fixo (Aula 08)
     espaco_toques: int = 3          # toques separados por pelo menos N candles
     rompimento_min_atr: float = 0.1  # fechamento acima do topo por pelo menos isso
     volume_dias: int = 3            # calibrar
+    volume_x_media: float = 1.3     # calibrar: volume do rompimento vs média da caixa
     medias_dist_max_atr: float = 1.5  # calibrar
     espaco_min_r: float = 1.0       # fixo
     esticado_ema20_max: float = 0.13  # fixo (Aulas 14/21)
+    obstaculo_k_atr: float = 2.0      # calibrar: só topos de swing de pelo menos k ATR contam como obstáculo
+    estrutura_modo: str = "ultimo"    # "ultimo": o último pivô antes do rompimento segura 50%; "todos": todos seguram
+    medias_modo: str = "acima"        # "acima": preço acima de 5/10/20 e 5 > 20; "estrito": 5 > 10 > 20
+    rompe_max_atr: float = 1.5        # calibrar: fechamento longe demais do topo = rompimento esticado
+    portao_topo_historico: bool = True  # Aula 09: topo histórico só com 50%/50% do 50% e MM50 embaixo
     candle: ParamsCandle = field(default_factory=ParamsCandle)
 
 
@@ -61,11 +68,13 @@ class Sinal:
     obstaculo: float | None
     espaco_r: float | None
     observacoes: list[str]
+    feats: dict[str, float] = field(default_factory=dict)   # a caixa descrita em números (para os modelos)
 
     def como_dict(self) -> dict:
         d = asdict(self)
         d.update({f"item_{k}": v for k, v in self.itens.items()})
-        del d["itens"]
+        d.update({f"f_{k}": v for k, v in self.feats.items()})
+        del d["itens"], d["feats"]
         d["observacoes"] = "; ".join(self.observacoes)
         return d
 
@@ -142,12 +151,15 @@ def avaliar_dia(df: pd.DataFrame, t: int, p: ParamsCaixote, usa_volume: bool,
     ult_fundo = int(np.where(np.abs(baixo - fundo) <= cx["tol"])[0].max())
     volta = np.where(alto_c[ult_fundo + 1:] >= topo - cx["tol"])[0]
     pivo_50 = pivo_50_50 = False
+    fundos: list = []
     if volta.size:
         seg = fech[ult_fundo + 1 + volta[0]:]
         fundos = [seg[i] for i in range(1, len(seg) - 1) if seg[i] <= seg[i - 1] and seg[i] <= seg[i + 1]]
-        if len(seg) >= 1:
+        if p.estrutura_modo == "todos":
             pivo_50 = (min(fundos) if fundos else seg.min()) >= meio
-            pivo_50_50 = pivo_50 and bool(fundos) and fundos[-1] >= q3 - cx["tol"]
+        else:  # Rudá: o pivô de pré-rompimento (o último) não pode perder os 50%
+            pivo_50 = (fundos[-1] if fundos else seg.min()) >= meio
+        pivo_50_50 = pivo_50 and bool(fundos) and fundos[-1] >= q3 - cx["tol"]
     if not volta.size:
         obs.append("sem pivô: saiu do fundo direto para o rompimento")
     if pivo_50 and not pivo_50_50:
@@ -158,16 +170,24 @@ def avaliar_dia(df: pd.DataFrame, t: int, p: ParamsCaixote, usa_volume: bool,
         v = df["volume"].to_numpy()
         recente = v[t - p.volume_dias:t + 1].mean()
         caixa_media = v[t - L:t].mean()
-        vol_ok = bool(recente > caixa_media and v[t] > caixa_media)
-        # 4) OBV na máxima de 20 dias (inclui hoje)
-        obv_ok = bool(df["obv"].iat[t] >= df["obv"].iloc[max(0, t - 19):t + 1].max() - 1e-9)
+        # apostila: aumento gradativo nos dias anteriores, não só no candle do rompimento
+        vol_ok = bool(recente > caixa_media or v[t] > p.volume_x_media * caixa_media)
+        # 4) OBV (apostila): já rompeu o topo da congestão OU está em tendência de alta
+        obv = df["obv"]
+        rompeu = obv.iat[t] >= obv.iloc[t - L:t].max() - 1e-9
+        em_alta = obv.iat[t] > obv.iloc[max(0, t - 20):t + 1].mean() and obv.iat[t] > obv.iat[max(0, t - 20)]
+        obv_ok = bool(rompeu or em_alta)
     else:
         vol_ok = obv_ok = True
         obs.append("forex/commodity: volume e OBV não se aplicam (regra do Rudá)")
 
     # 5) médias alinhadas e próximas
     e5, e10, e20 = row["ema5"], row["ema10"], row["ema20"]
-    medias_ok = bool(e5 > e10 > e20 and abs(row["close"] - e20) <= p.medias_dist_max_atr * atr)
+    if p.medias_modo == "estrito":
+        medias_ok = bool(e5 > e10 > e20 and abs(row["close"] - e20) <= p.medias_dist_max_atr * atr)
+    else:  # médias curtas por baixo do preço, apontando para cima, e perto (medido na véspera, antes da ignição)
+        perto = abs(df["close"].iat[t - 1] - df["ema20"].iat[t - 1]) <= p.medias_dist_max_atr * atr
+        medias_ok = bool(row["close"] > max(e5, e10, e20) and e5 > e20 and perto)
     if np.isfinite(e20) and row["close"] > e20 * (1 + p.esticado_ema20_max):
         medias_ok = False
         obs.append("esticado: mais de 13% acima da EMA20")
@@ -179,7 +199,12 @@ def avaliar_dia(df: pd.DataFrame, t: int, p: ParamsCaixote, usa_volume: bool,
     entrada = float(row["close"])
     stop = max(meio, float(row["low"]))
     risco = entrada - stop
-    acima = obstaculos[obstaculos > entrada * 1.001]
+    # obstáculo: topo de swing relevante ANTES da caixa, acima de toda a zona da caixa (pavios incluídos)
+    teto_caixa = float(df["high"].iloc[t - L:t + 1].max())
+    precos = obstaculos[:, 1] if obstaculos.size else obstaculos
+    if obstaculos.size:
+        precos = precos[(obstaculos[:, 0] < t - L) & (precos > max(entrada * 1.001, teto_caixa))]
+    acima = precos
     obstaculo = float(acima.min()) if acima.size else None
     espaco_r = (obstaculo - entrada) / risco if (obstaculo and risco > 0) else None
     espaco_ok = espaco_r is None or espaco_r > p.espaco_min_r
@@ -189,7 +214,17 @@ def avaliar_dia(df: pd.DataFrame, t: int, p: ParamsCaixote, usa_volume: bool,
     itens = {"faixa": True, "estrutura": pivo_50, "volume": vol_ok, "obv": obv_ok,
              "medias": medias_ok, "ignicao": ign_ok, "espaco": bool(espaco_ok and risco > 0)}
     nota = sum(itens.values())
-    if not itens["espaco"] or not pivo_50:
+    # MM50 sustentando os 50% da caixa (checklist da caixinha validado pelo Rudá)
+    mm50 = row["sma50"]
+    mm50_ok = bool(np.isfinite(mm50) and mm50 <= meio + atr and row["close"] > mm50)
+    esticado_rompe = (row["close"] - topo) / atr > p.rompe_max_atr
+    if esticado_rompe:
+        obs.append("rompimento esticado: fechou longe demais do topo, esperar pullback")
+    topo_hist = obstaculo is None
+    portao_th = (not p.portao_topo_historico) or (not topo_hist) or mm50_ok
+    if topo_hist and not portao_th:
+        obs.append("topo histórico sem a MM50 sustentando os 50%: não é setup (Aula 09)")
+    if not itens["espaco"] or not pivo_50 or esticado_rompe or not portao_th:
         classe = "descartar"
     elif nota == 7 and pivo_50_50 and (obv_ok or not usa_volume):
         classe = "A"     # OBV junto é portão do trade A (Aulas 08/20)
@@ -200,9 +235,78 @@ def avaliar_dia(df: pd.DataFrame, t: int, p: ParamsCaixote, usa_volume: bool,
     perna = cx["perna"]
     tipo = "caixinha" if np.isfinite(perna) and perna <= 2.5 else "caixona"
 
+    feats = descrever(df, t, cx, usa_volume, fundos, ult_fundo, volta, ign, obstaculo, espaco_r, risco)
+    feats.update({"pivo_50": float(pivo_50), "pivo_50_50": float(pivo_50_50), "nota": float(nota),
+                  "mm50_sustenta": float(mm50_ok), "topo_historico": float(topo_hist)})
     return Sinal(date=df.index[t], topo=topo, fundo=fundo, inicio_caixa=df.index[t - L], candles_caixa=L,
                  tipo_caixa=tipo, itens=itens, nota=nota, classe_trade=classe, entrada=entrada, stop=stop,
-                 risco_por_acao=risco, obstaculo=obstaculo, espaco_r=espaco_r, observacoes=obs)
+                 risco_por_acao=risco, obstaculo=obstaculo, espaco_r=espaco_r, observacoes=obs, feats=feats)
+
+
+def _incl(serie: pd.Series, t: int, n: int) -> float:
+    """Inclinação relativa da série nos últimos n candles (variação % por candle)."""
+    a, b = serie.iat[t - n], serie.iat[t]
+    return float((b / a - 1) / n) if np.isfinite(a) and a else float("nan")
+
+
+def descrever(df: pd.DataFrame, t: int, cx: dict, usa_volume: bool, fundos: list, ult_fundo: int,
+              volta: np.ndarray, ign: pd.Series, obstaculo: float | None, espaco_r: float | None,
+              risco: float) -> dict[str, float]:
+    """A caixa em números. Só usa dados até o fechamento de t (o dia do rompimento)."""
+    row, atr = df.iloc[t], df["atr14"].iat[t - 1]
+    topo, fundo, L = cx["topo"], cx["fundo"], cx["L"]
+    alt = topo - fundo
+    c = float(row["close"])
+    nan = float("nan")
+    f: dict[str, float] = {
+        "candles": float(L), "altura_atr": alt / atr, "altura_pct": alt / c,
+        "perna_media": cx["perna"], "rompe_atr": (c - topo) / atr,
+        "risco_pct": risco / c if c else nan, "risco_atr": risco / atr,
+        "espaco_r": espaco_r if espaco_r is not None else nan,
+        "obstaculo_atr": (obstaculo - c) / atr if obstaculo else nan,
+        "sem_obstaculo": float(obstaculo is None),
+        "atr_pct": atr / c,
+        "ifr14": float(row["ifr14"]),
+        "dist_ema20_pct": c / row["ema20"] - 1, "dist_sma50_pct": c / row["sma50"] - 1,
+        "dist_sma200_pct": c / row["sma200"] - 1, "dist_ema400_pct": c / row["ema400"] - 1,
+        "incl_ema20": _incl(df["ema20"], t, 10), "incl_sma50": _incl(df["sma50"], t, 20),
+        "incl_sma200": _incl(df["sma200"], t, 40),
+        "medias_alinhadas": float(row["ema5"] > row["ema10"] > row["ema20"]),
+        "acima_200": float(c > row["sma200"]) if np.isfinite(row["sma200"]) else nan,
+        "ret_60d": c / df["close"].iat[max(0, t - 60)] - 1, "ret_120d": c / df["close"].iat[max(0, t - 120)] - 1,
+        "dist_max_252": c / df["high"].iloc[max(0, t - 252):t].max() - 1,
+        "ignicao": float(ign.iat[t]),
+        "gap_atr": (row["open"] - df["close"].iat[t - 1]) / atr,
+        "ret_1d_atr": (c - df["close"].iat[t - 1]) / atr,
+    }
+    amp = row["high"] - row["low"]
+    f["corpo_rel"] = abs(c - row["open"]) / amp if amp > 0 else nan
+    f["fecha_no_alto"] = (c - row["low"]) / amp if amp > 0 else nan
+    # estrutura: onde ficaram os pullbacks dentro da caixa (0 = fundo, 1 = topo)
+    f["pullback_min_pos"] = (min(fundos) - fundo) / alt if fundos and alt > 0 else nan
+    f["pullback_ult_pos"] = (fundos[-1] - fundo) / alt if fundos and alt > 0 else nan
+    f["n_pullbacks"] = float(len(fundos))
+    # velocidade da travessia do último fundo até o rompimento (parabólico = rápido demais)
+    f["candles_desde_fundo"] = float(L - ult_fundo)
+    f["travessia_atr_por_candle"] = alt / atr / max(1, L - ult_fundo)
+    f["sem_pivo"] = float(not volta.size)
+    # posição da caixa no contexto (perto da EMA400 = área de fundo)
+    if usa_volume:
+        v = df["volume"].to_numpy()
+        cm = v[t - L:t].mean()
+        f["vol_hoje_x_caixa"] = v[t] / cm if cm > 0 else nan
+        f["vol_3d_x_caixa"] = v[t - 3:t + 1].mean() / cm if cm > 0 else nan
+        ini = v[t - L:t - L // 2].mean()
+        f["vol_tendencia_caixa"] = v[t - L // 2:t].mean() / ini - 1 if ini > 0 else nan
+        obv = df["obv"]
+        f["obv_rompeu_caixa"] = float(obv.iat[t] >= obv.iloc[t - L:t].max())
+        f["obv_rompeu_antes"] = float(obv.iloc[t - 5:t].max() >= obv.iloc[t - L:t - 5].max())
+        f["obv_incl_caixa"] = float((obv.iat[t - 1] - obv.iat[t - L]) / (df["volume"].iloc[t - L:t].sum() or 1))
+    else:
+        for k in ("vol_hoje_x_caixa", "vol_3d_x_caixa", "vol_tendencia_caixa", "obv_rompeu_caixa",
+                  "obv_rompeu_antes", "obv_incl_caixa"):
+            f[k] = nan
+    return {k: float(v) for k, v in f.items()}
 
 
 def varrer(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsCaixote = ParamsCaixote(),
@@ -210,16 +314,28 @@ def varrer(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsCaixote = P
     """Varre o histórico e devolve um sinal por dia de rompimento encontrado."""
     df = adicionar_padrao(df_bruto)
     ign = ignicao(df, p.candle)
-    topos_hist = df["high"].rolling(5, center=True).max().eq(df["high"])  # máximas locais
+    zz = zigzag(df, k=p.obstaculo_k_atr)
+    zz = zz[zz["tipo"] == "topo"]
+    pos = {d: i for i, d in enumerate(df.index)}
+    zz_pos = np.array([pos[d] for d in zz["date"]], dtype=float)
+    zz_conf = np.array([pos[d] for d in zz["confirmado_em"]], dtype=float)
+    zz_preco = zz["preco"].to_numpy(dtype=float)
     sinais = []
     inicio = max(p.janela_min + 20, 0)
+    # filtro rápido (condição necessária): o fechamento precisa passar do maior corpo dos
+    # últimos janela_min candles, porque o topo de qualquer caixa válida é pelo menos isso
+    corpo_alto = df[["open", "close"]].max(axis=1)
+    piso = (corpo_alto.rolling(p.janela_min).max().shift() + p.rompimento_min_atr * df["atr14"].shift()).to_numpy()
+    fech = df["close"].to_numpy()
     for t in range(inicio, len(df)):
         if desde is not None and df.index[t] < desde:
             continue
+        if not fech[t] >= piso[t]:
+            continue
         # obstáculos: máximas locais confirmadas até t-3 (sem futuro), últimos ~2 anos
-        lim = t - 3
-        janela = topos_hist.iloc[max(0, lim - 500):lim]
-        obst = df["high"].iloc[max(0, lim - 500):lim][janela].to_numpy()
+        # só topos já confirmados até ontem (sem olhar o futuro), dos últimos ~2 anos
+        m = (zz_conf < t) & (zz_pos >= t - 500)
+        obst = np.column_stack([zz_pos[m], zz_preco[m]]) if m.any() else np.empty((0, 2))
         s = avaliar_dia(df, t, p, usa_volume, ign, obst)
         if s is not None:
             sinais.append(s.como_dict())

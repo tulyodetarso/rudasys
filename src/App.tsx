@@ -5,6 +5,7 @@ import Login from './pages/Login'
 import Painel from './pages/Painel'
 import Ativo from './pages/Ativo'
 import Diario from './pages/Diario'
+import Rotular from './pages/Rotular'
 
 // Rotas simples por hash: #/ · #/ativo/NVDA?sinal=12 · #/diario
 function useRota() {
@@ -35,6 +36,7 @@ export default function App() {
   const menu = [
     { href: '#/', rotulo: 'Painel da semana', ativo: pagina === '' },
     { href: '#/diario', rotulo: 'Diário e desempenho', ativo: pagina === 'diario' },
+    { href: '#/rotular', rotulo: 'Treinar o olho', ativo: pagina === 'rotular' },
   ]
 
   return (
@@ -53,6 +55,7 @@ export default function App() {
         {pagina === '' && <Painel />}
         {pagina === 'ativo' && partes[1] && <Ativo simbolo={partes[1]} sinalId={Number(params.get('sinal')) || null} />}
         {pagina === 'diario' && <Diario novo={params} />}
+        {pagina === 'rotular' && <Rotular />}
       </main>
     </div>
   )

@@ -31,11 +31,20 @@ from rudasys.setups.caixote import ParamsCaixote, varrer  # noqa: E402
 
 FOLGA_ANTES = pd.Timedelta(days=21)   # o rompimento pode vir um pouco antes da data lida no print
 GRADE = {
-    "amplitude_max_atr": [6.0, 8.0, 11.0, 15.0],
-    "tolerancia_toque_atr": [0.3, 0.5, 0.75],
-    "janela_max": [120, 250],
-    "medias_dist_max_atr": [1.5, 2.5],
+    "amplitude_max_atr": [11.0, 15.0, 20.0],
+    "tolerancia_toque_atr": [0.5, 0.75],
+    "obstaculo_k_atr": [2.0, 3.0, 4.0],
+    "medias_modo": ["acima", "estrito"],
+    "volume_x_media": [1.3, 1.6],
+    "rompe_max_atr": [1.5, 99.0],
 }
+FIXOS = {"janela_max": 250}
+INTEIROS = {"janela_max"}
+
+
+def _rodar(args):
+    conj, dados, p, combo = args
+    return {**combo, **pontuar(avaliar(conj, dados, p))}
 
 
 def carregar_dados(conj: pd.DataFrame, arm: Armazem) -> dict[str, pd.DataFrame]:
@@ -113,10 +122,14 @@ def main() -> None:
 
     grade = []
     if not a.sem_grade:
+        from concurrent.futures import ProcessPoolExecutor
         chaves = list(GRADE)
+        tarefas = []
         for valores in itertools.product(*GRADE.values()):
-            p = replace(atual, **dict(zip(chaves, valores)))
-            grade.append({**dict(zip(chaves, valores)), **pontuar(avaliar(conj, dados, p))})
+            combo = dict(zip(chaves, valores))
+            tarefas.append((conj, dados, replace(atual, **FIXOS, **combo), combo))
+        with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
+            grade = list(ex.map(_rodar, tarefas, chunksize=2))
         grade = pd.DataFrame(grade).sort_values(["equilibrada", "sensibilidade"], ascending=False)
 
     md = ["# Calibração do caixote contra os exemplos do Rudá", "",
@@ -130,7 +143,7 @@ def main() -> None:
     if len(grade):
         md += ["## Melhores combinações da grade", "", grade.head(10).to_markdown(index=False, floatfmt=".2f"), ""]
         melhor = grade.iloc[0]
-        pm = replace(atual, **{k: (int(melhor[k]) if k == "janela_max" else float(melhor[k])) for k in GRADE})
+        pm = replace(atual, **FIXOS, **{k: (melhor[k] if isinstance(GRADE[k][0], str) else float(melhor[k])) for k in GRADE})
         rm = avaliar(conj, dados, pm)
         md += ["## Detalhe com a melhor combinação", "", rm.fillna("").to_markdown(index=False), ""]
     texto = "\n".join(md)
