@@ -1,4 +1,4 @@
-"""Modelo Resultado (versão 1): dado um rompimento, qual a chance de dar lucro?
+"""Modelo Resultado (versão 1): dado um rompimento, quanto ele deve render em R (expectativa)?
 
     python scripts/treinar_resultado.py            (cofre fechado: só valida no período de desenvolvimento)
     python scripts/treinar_resultado.py --abrir-cofre   (UMA vez, no fim: avalia nos últimos 2 anos)
@@ -33,7 +33,7 @@ def preparar(base: pd.DataFrame):
     b = base[base["r"].notna() & ~base["tipo_saida"].isin(["em_aberto", "sem_risco", "sem_futuro"])].copy()
     b = b.sort_values("date").reset_index(drop=True)
     feats = [c for c in b.columns if c.startswith("f_")]
-    b["y"] = (b["r"] > 0).astype(int)
+    b["y"] = b["r"].clip(-3, 10)   # alvo: R realizado (cortado nos extremos para um gap raro não dominar)
     for c in ("acao", "commodity", "forex", "indice", "cripto"):
         b[f"f_classe_{c}"] = (b["classe_ativo"] == c).astype(float)
     feats += [f"f_classe_{c}" for c in ("acao", "commodity", "forex", "indice", "cripto")]
@@ -42,17 +42,16 @@ def preparar(base: pd.DataFrame):
 
 
 def modelos():
-    from lightgbm import LGBMClassifier
+    from lightgbm import LGBMRegressor
     from sklearn.impute import SimpleImputer
-    from sklearn.linear_model import LogisticRegression
+    from sklearn.linear_model import Ridge
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
     return {
-        "logistica": lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
-                                           LogisticRegression(C=0.1, max_iter=2000)),
-        "lightgbm": lambda: LGBMClassifier(n_estimators=300, learning_rate=0.03, num_leaves=15,
-                                           min_child_samples=80, subsample=0.8, subsample_freq=1,
-                                           colsample_bytree=0.7, reg_lambda=5.0, verbose=-1),
+        "linear (baseline)": lambda: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), Ridge(alpha=50.0)),
+        "lightgbm": lambda: LGBMRegressor(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=100,
+                                          subsample=0.8, subsample_freq=1, colsample_bytree=0.7, reg_lambda=5.0,
+                                          objective="huber", alpha=2.0, verbose=-1),
     }
 
 
@@ -67,19 +66,14 @@ def walk_forward(b, X, fabrica, anos):
             continue
         m = fabrica()
         m.fit(X[treino], b.loc[treino, "y"])
-        pred[teste] = m.predict_proba(X[teste])[:, 1]
+        pred[teste] = m.predict(X[teste])
     return pred
 
 
-def auc(y, p):
-    from sklearn.metrics import roc_auc_score
+def ic(y, p):
+    """Correlação de postos entre o previsto e o R realizado (0 = nada; 0,05+ já é útil em trading)."""
     ok = p.notna()
-    return float(roc_auc_score(y[ok], p[ok])) if ok.sum() > 50 and y[ok].nunique() == 2 else float("nan")
-
-
-def brier(y, p):
-    ok = p.notna()
-    return float(np.mean((p[ok] - y[ok]) ** 2))
+    return float(pd.Series(p[ok]).corr(pd.Series(y[ok]), method="spearman")) if ok.sum() > 50 else float("nan")
 
 
 def economico(b, p, frac=0.3):
@@ -111,20 +105,21 @@ def sharpe_deflacionado(r: np.ndarray, n_tentativas: int, sr_tentativas_var: flo
 
 def permutacao(b, X, fabrica, anos, n=30, semente=3):
     rng = np.random.default_rng(semente)
-    reais = auc(b["y"], walk_forward(b, X, fabrica, anos))
+    reais = ic(b["y"], walk_forward(b, X, fabrica, anos))
     falsos = []
     for _ in range(n):
         bp = b.copy()
         bp["y"] = rng.permutation(bp["y"].to_numpy())
-        falsos.append(auc(bp["y"], walk_forward(bp, X, fabrica, anos)))
+        falsos.append(ic(bp["y"], walk_forward(bp, X, fabrica, anos)))
     falsos = np.array(falsos)
     return reais, float(np.mean(falsos)), float((np.sum(falsos >= reais) + 1) / (n + 1))
 
 
-def calibracao(y, p, faixas=10):
-    d = pd.DataFrame({"y": y, "p": p}).dropna()
+def calibracao(r, p, faixas=10):
+    d = pd.DataFrame({"r": r, "p": p}).dropna()
     d["faixa"] = pd.qcut(d["p"], faixas, labels=False, duplicates="drop")
-    return d.groupby("faixa").agg(prob_prevista=("p", "mean"), acerto_real=("y", "mean"), trades=("y", "size"))
+    return d.groupby("faixa").agg(r_previsto=("p", "mean"), r_real=("r", "mean"), acerto=("r", lambda x: (x > 0).mean()),
+                                  trades=("r", "size"))
 
 
 def main() -> None:
@@ -142,7 +137,7 @@ def main() -> None:
     bd, Xd = b[dev].reset_index(drop=True), X[dev].reset_index(drop=True)
 
     md = ["# Modelo Resultado — versão 1", "",
-          f"{len(b)} rompimentos com resultado ({b['y'].mean():.0%} deram lucro). Rótulo: R > 0 após custos.",
+          f"{len(b)} rompimentos com resultado ({(b['r'] > 0).mean():.0%} deram lucro). Rótulo: R realizado após custos.",
           f"Desenvolvimento: até {(cofre_ini - EMBARGO).date()}. Cofre (trancado): {cofre_ini.date()} → {fim_dados.date()}.",
           f"Validação: walk-forward anual {anos[0]}–{anos[-1]}, embargo de 90 dias.", "",
           "## Comparação fora da amostra", ""]
@@ -152,25 +147,25 @@ def main() -> None:
         p = walk_forward(bd, Xd, fab, anos)
         preds[nome] = p
         e = economico(bd, p)
-        linhas.append({"modelo": nome, "AUC": auc(bd["y"], p), "Brier": brier(bd["y"], p),
+        linhas.append({"modelo": nome, "IC": ic(bd["y"], p),
                        "expectativa_todos_R": e["exp_todos"], "expectativa_top30_R": e["exp_top"],
                        "acerto_top30": e["acerto_top"], "trades_top30": e["n_top"]})
     # a regra pura do Rudá como "modelo": A/B = sim
     regra = bd["classe_regra"].isin(["A", "B"])
     avaliados = bd["date"].dt.year.isin(anos)
-    linhas.append({"modelo": "regra do Rudá (A/B)", "AUC": float("nan"), "Brier": float("nan"),
+    linhas.append({"modelo": "regra do Rudá (A/B)", "IC": float("nan"),
                    "expectativa_todos_R": bd.loc[avaliados, "r"].mean(),
                    "expectativa_top30_R": bd.loc[avaliados & regra, "r"].mean(),
                    "acerto_top30": (bd.loc[avaliados & regra, "r"] > 0).mean(),
                    "trades_top30": int((avaliados & regra).sum())})
     md += [pd.DataFrame(linhas).to_markdown(index=False, floatfmt=".3f"), "",
-           "Leitura: AUC 0,5 = moeda; acima de ~0,55 já ajuda. 'top30' = os 30% de rompimentos de que o modelo mais gosta "
+           "Leitura: IC 0 = o modelo não ordena nada; 0,05+ já ajuda. 'top30' = os 30% de rompimentos de que o modelo mais gosta "
            "(na linha da regra: os que ela classifica como A ou B).", ""]
 
     # permutação (na logística, que é rápida)
-    real, falso, pval = permutacao(bd, Xd, fabs["logistica"], anos, n=a.permutacoes)
-    md += ["## Teste de permutação (logística)", "",
-           f"AUC real {real:.3f} · AUC com rótulos embaralhados {falso:.3f} · p-valor {pval:.3f} "
+    real, falso, pval = permutacao(bd, Xd, fabs["linear (baseline)"], anos, n=a.permutacoes)
+    md += ["## Teste de permutação (modelo linear)", "",
+           f"IC real {real:.3f} · IC com rótulos embaralhados {falso:.3f} · p-valor {pval:.3f} "
            f"({'sinal real' if pval < 0.05 else 'não dá para descartar sorte'})", ""]
 
     # Sharpe deflacionado do melhor top30
@@ -186,8 +181,8 @@ def main() -> None:
 
     # calibração e SHAP do LightGBM treinado em todo o desenvolvimento
     md += ["## Calibração (LightGBM, fora da amostra)", "",
-           calibracao(bd["y"], preds["lightgbm"]).to_markdown(floatfmt=".3f"), "",
-           "Se 'acerto_real' acompanha 'prob_prevista', a probabilidade do modelo pode ser lida ao pé da letra.", ""]
+           calibracao(bd["r"], preds["lightgbm"]).to_markdown(floatfmt=".3f"), "",
+           "Se 'r_real' sobe junto com 'r_previsto', o modelo ordena bem; se os valores batem, dá para ler ao pé da letra.", ""]
     m = fabs["lightgbm"]()
     m.fit(Xd, bd["y"])
     contrib = m.booster_.predict(Xd, pred_contrib=True)[:, :-1]
@@ -201,10 +196,10 @@ def main() -> None:
 
     if a.abrir_cofre:
         bc, Xc = b[b["date"] >= cofre_ini], X[b["date"] >= cofre_ini]
-        pc = pd.Series(m.predict_proba(Xc)[:, 1], index=bc.index)
+        pc = pd.Series(m.predict(Xc), index=bc.index)
         e = economico(bc, pc)
         md += ["## COFRE ABERTO (avaliação final, não repetir)", "",
-               f"AUC {auc(bc['y'], pc):.3f} · expectativa todos {e['exp_todos']:.3f}R · top30 {e['exp_top']:.3f}R", ""]
+               f"IC {ic(bc['y'], pc):.3f} · expectativa todos {e['exp_todos']:.3f}R · top30 {e['exp_top']:.3f}R", ""]
     else:
         md += ["Cofre continua trancado.", ""]
 
