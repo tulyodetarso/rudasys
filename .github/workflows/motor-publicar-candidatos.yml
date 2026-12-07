@@ -1,0 +1,37 @@
+name: Motor — publicar candidatos para rotular
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidatos:
+        description: "Quantos candidatos publicar"
+        default: "600"
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: motor
+    env:
+      SUPABASE_URL: https://sctixbtukmndevmgzwia.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -e .
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-full-${{ github.run_id }}
+          restore-keys: dados-full-
+      - name: Buscar a base do último backtest
+        run: |
+          git fetch -q --depth 1 origin resultados
+          git show origin/resultados:_base_caixote.parquet > dados/_base_caixote.parquet
+      - run: python scripts/publicar_candidatos.py --n ${{ inputs.candidatos || '600' }}

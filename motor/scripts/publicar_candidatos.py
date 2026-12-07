@@ -51,7 +51,7 @@ def amostrar(base: pd.DataFrame, n: int, semente: int = 11) -> pd.DataFrame:
     for g in grupos.values():
         if len(g):
             # no máximo 3 por ativo em cada grupo, para variar
-            g = g.groupby("simbolo", group_keys=False).apply(lambda x: x.sample(min(3, len(x)), random_state=semente))
+            g = g.sample(frac=1, random_state=semente).groupby("simbolo").head(3)
             partes.append(g.sample(min(len(g), n // 3), random_state=semente))
     return pd.concat(partes)
 
