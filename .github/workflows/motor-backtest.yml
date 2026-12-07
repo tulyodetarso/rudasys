@@ -6,6 +6,9 @@ on:
       candidatos:
         description: "Quantos candidatos publicar para rotulagem"
         default: "600"
+      setup:
+        description: "caixote ou ltb"
+        default: "caixote"
 
 concurrency: backtest
 
@@ -35,11 +38,11 @@ jobs:
           path: motor/dados
           key: dados-full-${{ github.run_id }}
           restore-keys: dados-full-
-      - run: python scripts/backtest_caixote.py --listas universo/sp500.csv universo/exemplos_ouro.csv universo/calibracao_caixote.csv --parte ${{ matrix.parte }} --de 10
+      - run: python scripts/backtest_caixote.py --listas universo/sp500.csv universo/exemplos_ouro.csv universo/calibracao_caixote.csv --parte ${{ matrix.parte }} --de 10 --setup ${{ inputs.setup || 'caixote' }}
       - uses: actions/upload-artifact@v4
         with:
           name: parte-${{ matrix.parte }}
-          path: motor/dados/_base_parte_${{ matrix.parte }}.parquet
+          path: motor/dados/_base_${{ inputs.setup || 'caixote' }}_parte_${{ matrix.parte }}.parquet
 
   juntar:
     needs: varrer
@@ -68,16 +71,19 @@ jobs:
         with:
           pattern: parte-*
           path: motor/partes
-      - run: python scripts/backtest_caixote.py --listas x --juntar partes
+      - run: python scripts/backtest_caixote.py --listas x --juntar partes --setup ${{ inputs.setup || 'caixote' }}
       - run: python scripts/treinar_resultado.py
+        if: ${{ (inputs.setup || 'caixote') == 'caixote' }}
         continue-on-error: true
       - run: python scripts/publicar_candidatos.py --n ${{ inputs.candidatos || '600' }}
+        if: ${{ (inputs.setup || 'caixote') == 'caixote' }}
         continue-on-error: true
       - name: Publicar resultados no branch 'resultados'
         if: always()
         run: |
-          mkdir -p /tmp/res && for f in _base_caixote.parquet _backtest.md _modelo.md; do cp dados/$f /tmp/res/ 2>/dev/null || true; done
-          cd /tmp/res
-          git init -q -b resultados && git add -A
-          git -c user.name="rudasys-bot" -c user.email="bot@rudasys.local" commit -q -m "backtest $(date -u +%F)"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" resultados
+          git clone -q --depth 1 -b resultados "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/res || (mkdir -p /tmp/res && cd /tmp/res && git init -q -b resultados)
+          for f in dados/_base_*.parquet dados/_backtest*.md dados/_modelo.md; do [ -f "$f" ] && cp "$f" /tmp/res/; done
+          rm -f /tmp/res/_base_*_parte_*.parquet
+          cd /tmp/res && git add -A
+          git -c user.name="rudasys-bot" -c user.email="bot@rudasys.local" commit -q -m "backtest $(date -u +%F)" || true
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:resultados

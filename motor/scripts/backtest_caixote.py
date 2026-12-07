@@ -30,6 +30,7 @@ from rudasys.indicators import adicionar_padrao  # noqa: E402
 from rudasys.primitives.pivots import zigzag  # noqa: E402
 from rudasys.data.store import Armazem  # noqa: E402
 from rudasys.setups.caixote import ParamsCaixote, varrer  # noqa: E402
+from rudasys.setups.ltb import varrer_ltb  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
 
 REGRA = ParamsCaixote()  # parâmetros oficiais (calibrados) — decidem a classe A/B
@@ -49,17 +50,23 @@ CUSTO = {"acao": 0.0005, "forex": 0.0001, "commodity": 0.0003, "indice": 0.0002,
 
 
 def processar(args) -> pd.DataFrame:
-    ativo, raiz, desde = args
+    ativo, raiz, desde, setup = (*args, "caixote")[:4] if len(args) == 3 else args
     df = Armazem(raiz).ler(ativo)
     if len(df) < 300:
         return pd.DataFrame()
     df = df[~df.index.duplicated()].sort_index()
-    s = varrer(df, usa_volume=ativo.classe.usa_volume, p=GENEROSO, desde=pd.Timestamp(desde))
-    if s.empty:
-        return s
-    # a classe oficial vem da regra calibrada: só vale se a caixa também passa nos limites da regra
-    dentro_regra = (s["candles_caixa"] <= REGRA.janela_max) & (s["f_altura_atr"] <= REGRA.amplitude_max_atr)
-    s["classe_regra"] = np.where(dentro_regra, s["classe_trade"], "fora_da_regra")
+    if setup == "ltb":
+        s = varrer_ltb(df, usa_volume=ativo.classe.usa_volume, desde=pd.Timestamp(desde))
+        if s.empty:
+            return s
+        s["classe_regra"] = s["classe_trade"]
+    else:
+        s = varrer(df, usa_volume=ativo.classe.usa_volume, p=GENEROSO, desde=pd.Timestamp(desde))
+        if s.empty:
+            return s
+        # a classe oficial vem da regra calibrada: só vale se a caixa também passa nos limites da regra
+        dentro_regra = (s["candles_caixa"] <= REGRA.janela_max) & (s["f_altura_atr"] <= REGRA.amplitude_max_atr)
+        s["classe_regra"] = np.where(dentro_regra, s["classe_trade"], "fora_da_regra")
     ps = ParamsSaida(custo_pct=CUSTO[ativo.classe.value])
     pos = {d: i for i, d in enumerate(df.index)}
     res = [resultado(df, pos[r.date], r.entrada, r.stop, r.topo, r.fundo, ps) for r in s.itertuples()]
@@ -92,13 +99,14 @@ def main() -> None:
     ap.add_argument("--parte", type=int, default=None, help="processa só a fatia i de --de (para rodar em paralelo)")
     ap.add_argument("--de", type=int, default=1)
     ap.add_argument("--juntar", default=None, help="pasta com _base_parte_*.parquet: junta e gera o relatório")
+    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb"])
     a = ap.parse_args()
     if a.juntar:
-        partes = sorted(Path(a.juntar).rglob("_base_parte_*.parquet"))
+        partes = sorted(Path(a.juntar).rglob(f"_base_{a.setup}_parte_*.parquet")) or sorted(Path(a.juntar).rglob("_base_parte_*.parquet"))
         base = pd.concat([pd.read_parquet(f) for f in partes], ignore_index=True).sort_values("date")
         print(f"{len(partes)} partes juntadas")
-        base.to_parquet(Path(a.dados) / "_base_caixote.parquet")
-        relatorio(base, a.dados)
+        base.to_parquet(Path(a.dados) / f"_base_{a.setup}.parquet")
+        relatorio(base, a.dados, a.setup)
         return
     ativos, vistos = [], set()
     for lista in a.listas:
@@ -111,23 +119,23 @@ def main() -> None:
     print(f"{len(ativos)} ativos")
     partes = []
     with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
-        for i, out in enumerate(ex.map(processar, [(at, a.dados, a.desde) for at in ativos], chunksize=4)):
+        for i, out in enumerate(ex.map(processar, [(at, a.dados, a.desde, a.setup) for at in ativos], chunksize=4)):
             if not out.empty:
                 partes.append(out)
             if i % 50 == 0:
                 print(f"  {i}/{len(ativos)}")
     base = pd.concat(partes, ignore_index=True).sort_values("date")
     if a.parte is not None:
-        base.to_parquet(Path(a.dados) / f"_base_parte_{a.parte}.parquet")
+        base.to_parquet(Path(a.dados) / f"_base_{a.setup}_parte_{a.parte}.parquet")
         return
-    base.to_parquet(Path(a.dados) / "_base_caixote.parquet")
-    relatorio(base, a.dados)
+    base.to_parquet(Path(a.dados) / f"_base_{a.setup}.parquet")
+    relatorio(base, a.dados, a.setup)
 
 
-def relatorio(base: pd.DataFrame, raiz: str) -> None:
+def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
 
     fechados = base[base["r"].notna() & (base["tipo_saida"] != "em_aberto")]
-    md = ["# Backtest do caixote", "",
+    md = [f"# Backtest do {'rompimento de LTB' if setup == 'ltb' else 'caixote'}", "",
           f"{len(base)} rompimentos em {base['simbolo'].nunique()} ativos, {base['date'].min().date()} → {base['date'].max().date()}.",
           "Entrada no fechamento do rompimento; saída por stop, alvo 100%, invalidação ou 60 candles. Custos incluídos.",
           "Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive).", "",
@@ -174,7 +182,7 @@ def relatorio(base: pd.DataFrame, raiz: str) -> None:
         md += [pd.DataFrame(linhas).to_markdown(index=False, floatfmt=".3f"), "",
                "Leitura: trades_por_ano conta TODOS os sinais do universo; na vida real você filtra e opera menos.", ""]
     texto = "\n".join(md)
-    Path(raiz, "_backtest.md").write_text(texto)
+    Path(raiz, "_backtest.md" if setup == "caixote" else f"_backtest_{setup}.md").write_text(texto)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(texto)
     print(texto)
