@@ -199,6 +199,11 @@ def avaliar_dia(df: pd.DataFrame, t: int, p: ParamsCaixote, usa_volume: bool,
     # 7) entrada, stop técnico (o mais curto entre 50% da caixa e mínima da ignição) e espaço
     entrada = float(row["close"])
     stop = max(meio, float(row["low"]))
+    # gap de alta no rompimento: o gap é área de suporte, o stop vai para FORA dele (abaixo da máxima
+    # de ontem), não dentro (Aulas: "proteger stop fora do gap"; "gap é área de suporte")
+    if row["open"] > df["high"].iat[t - 1]:
+        stop = min(stop, float(df["high"].iat[t - 1]))
+        obs.append("rompeu com gap: stop abaixo do gap")
     # piso de ruído: stop a menos de 0,25 ATR da entrada é engolido pelo spread/gap (premissa nossa, não do Rudá)
     stop = min(stop, entrada - p.risco_min_atr * atr)
     risco = entrada - stop

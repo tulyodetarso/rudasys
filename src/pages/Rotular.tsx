@@ -15,11 +15,16 @@ type Candidato = {
   itens: Record<string, boolean>; resultado: { r: number | null; tipo_saida: string; dias: number; mfe_r: number | null }
   velas: Velas
 }
-type Veredito = 'A' | 'B' | 'nao'
+type Veredito = 'A' | 'B' | 'nao' | 'pular'
 
+const SETUPS = [
+  'Caixote / caixinha', 'Rompimento de LTB', 'Rompimento de canal', 'Triângulo', 'Bandeira / flâmula',
+  'Pullback (saída de)', 'OCO / topo duplo', 'Nenhum setup',
+]
 const MOTIVOS = [
   'Caixa mal definida', 'Estrutura fraca (perdeu 50%)', 'Esticado', 'Parabólico até o topo',
   'Sem volume / OBV', 'Obstáculo perto', 'Médias contra', 'Contexto ruim (tendência de baixa)', 'Caixa perfeita',
+  'Stop curto demais (Rudá poria abaixo do gap / candle anterior)', 'Eu teria entrado antes',
 ]
 const TIPO_SAIDA: Record<string, string> = {
   alvo: 'bateu o alvo de 100%', stop: 'stopou', stop_gap: 'stopou no gap', invalidou: 'voltou para dentro da caixa (saída)',
@@ -99,12 +104,13 @@ export default function Rotular() {
   const [feitos, setFeitos] = useState<{ candidato_id: number; veredito: Veredito; classe_regra?: string }[]>([])
   const [total, setTotal] = useState(0)
   const [motivos, setMotivos] = useState<string[]>([])
+  const [setup, setSetup] = useState('')
   const [dado, setDado] = useState<Veredito | null>(null)
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
 
   const proxima = useCallback(async () => {
-    setCarregando(true); setErro(''); setDado(null); setMotivos([])
+    setCarregando(true); setErro(''); setDado(null); setMotivos([]); setSetup('')
     const { data: rs } = await supabase.from('rotulos').select('candidato_id,veredito,candidatos(classe_regra)')
     const lista = (rs ?? []).map((r: any) => ({ candidato_id: r.candidato_id, veredito: r.veredito, classe_regra: r.candidatos?.classe_regra }))
     setFeitos(lista)
@@ -122,14 +128,14 @@ export default function Rotular() {
 
   async function responder(v: Veredito) {
     if (!cand) return
-    const { error } = await supabase.from('rotulos').insert({ candidato_id: cand.id, veredito: v, motivos })
+    const { error } = await supabase.from('rotulos').insert({ candidato_id: cand.id, veredito: v, motivos, setup: setup || null })
     if (error) { setErro(error.message); return }
     setDado(v)
     setFeitos((f) => [...f, { candidato_id: cand.id, veredito: v, classe_regra: cand.classe_regra }])
   }
 
   const aprovouRegra = (c?: string) => c === 'A' || c === 'B'
-  const comparaveis = feitos.filter((f) => f.classe_regra)
+  const comparaveis = feitos.filter((f) => f.classe_regra && f.veredito !== 'pular')
   const concorda = comparaveis.filter((f) => (f.veredito !== 'nao') === aprovouRegra(f.classe_regra)).length
   const r = cand?.resultado?.r
 
@@ -163,7 +169,13 @@ export default function Rotular() {
             {!dado ? (
               <section className="cartao" aria-label="Seu veredito">
                 <h2>O que o Rudá faria?</h2>
-                <p className="sub">Motivos (opcional, ajuda o modelo a aprender o porquê):</p>
+                <p className="sub">1. Que setup você enxerga aqui?</p>
+                <div className="botoes">
+                  {SETUPS.map((m) => (
+                    <button key={m} className={setup === m ? 'chip on' : 'chip'} onClick={() => setSetup(setup === m ? '' : m)}>{m}</button>
+                  ))}
+                </div>
+                <p className="sub">2. Motivos (opcional, ajuda o modelo a aprender o porquê):</p>
                 <div className="botoes">
                   {MOTIVOS.map((m) => (
                     <button key={m} className={motivos.includes(m) ? 'chip on' : 'chip'}
@@ -174,14 +186,15 @@ export default function Rotular() {
                   <button className="primario" onClick={() => responder('A')}>Trade A (2%)</button>
                   <button className="primario" onClick={() => responder('B')}>Trade B (1%)</button>
                   <button className="link" onClick={() => responder('nao')}>Não vale</button>
+                  <button className="link" onClick={() => responder('pular')}>Não sei / pular</button>
                 </div>
               </section>
             ) : (
               <section className="cartao" aria-label="O que aconteceu">
-                <h2>Você disse: {dado === 'nao' ? 'não vale' : 'Trade ' + dado}</h2>
+                <h2>Você disse: {dado === 'nao' ? 'não vale' : dado === 'pular' ? 'pulou' : 'Trade ' + dado}{setup ? ' · ' + setup : ''}</h2>
                 <div className="par"><span>A regra do sistema disse</span>
                   <b>{cand.classe_regra === 'fora_da_regra' ? 'fora dos limites' : cand.classe_regra === 'descartar' ? 'descartar' : 'Trade ' + cand.classe_regra} ({cand.nota}/7)</b></div>
-                <div className="par"><span>O que aconteceu</span><b>{TIPO_SAIDA[cand.resultado?.tipo_saida] ?? cand.resultado?.tipo_saida}</b></div>
+                <div className="par"><span>O que aconteceu (regras do caixote)</span><b>{TIPO_SAIDA[cand.resultado?.tipo_saida] ?? cand.resultado?.tipo_saida}</b></div>
                 <div className="par"><span>Resultado</span>
                   <b className={r != null && r > 0 ? 'verde' : 'vermelho'}>{r == null ? '—' : (r > 0 ? '+' : '') + fmt(r, 2) + 'R'}</b></div>
                 <div className="par"><span>Melhor ponto antes de sair</span><b>{cand.resultado?.mfe_r == null ? '—' : fmt(cand.resultado.mfe_r, 1) + 'R'}</b></div>
