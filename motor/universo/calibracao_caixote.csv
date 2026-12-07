@@ -1,0 +1,38 @@
+# Conjunto de calibração do caixote (compra no diário), tirado da aba "Conjunto de referência".
+# Origem: prints das aulas do Rudá (ouro) e da pasta Homework dos alunos (prata).
+# Datas e faixas foram lidas dos gráficos: são aproximadas. O script procura o rompimento entre caixa_ini e rompe_ate.
+# esperado: 1 = o sistema deveria dar sinal válido (A ou B); 0 = não deveria (descarte do Rudá).
+# faixa_min/faixa_max: preço como aparecia no print (antes de splits posteriores). Só para conferência.
+id,simbolo,classe,simbolo_fonte,caixa_ini,caixa_fim,rompe_ate,faixa_min,faixa_max,esperado,peso,fonte,nota
+o01,NVDA,acao,,2023-06-01,2024-01-05,2024-01-31,41.5,50.5,1,ouro,Aula 07 e 12,caixote com OBV rompendo antes; rompeu 08/01/2024
+o02,BA,acao,,2023-10-01,2023-11-30,2023-12-31,,,1,ouro,Aula 08,caixa com 50% e 50% do 50% + LTB
+o03,NU,acao,,2024-12-01,2025-01-20,2025-02-28,,,1,ouro,Aula 09 e 25,caixinha + LTB em área de fundo
+o04,WTI,commodity,,2024-12-01,2025-06-05,2025-06-20,62,64,1,ouro,Aula 06 e 07,caixote; gatilho 06/06/2025
+o05,BTCUSD,cripto,,2024-03-01,2024-10-28,2024-11-15,52000,73000,1,ouro,Aula 06,rompe 29/10/2024
+o06,TSLA,acao,,2025-03-01,2025-04-23,2025-05-05,215,290,1,ouro,Aula 04,rompe ~24-25/04/2025 com gap e volume
+o07,DIS,acao,,2024-04-01,2024-10-25,2024-11-30,,,1,ouro,Aula 04,rompimento colado no suporte
+o08,NVDA,acao,,2024-02-15,2024-05-15,2024-06-15,,,1,ouro,Aula 05,harami no fundo + rompimento do lateral
+o09,MDT,acao,,2024-08-01,2025-01-31,2025-02-28,,,1,ouro,Aula 25,caixinha + LTB + OBV rompendo
+o10,AAPL,acao,,2025-05-27,2025-06-10,2025-06-10,,,0,ouro,Aula 07,caixa estreita sob LTB sem rompimento
+o11,KO,acao,,2023-12-01,2024-04-15,2024-04-30,,,0,ouro,Aula 12,rompimento dentro de purgatório (stop)
+o12,AMD,acao,,2022-10-01,2022-11-30,2022-11-30,,,0,ouro,Aula 11,rompimento esticado após 5-6 candles
+o13,NDX,indice,,2025-05-15,2025-06-30,2025-06-30,,,0,ouro,Aula 09,topo histórico sem estrutura
+o14,XAGUSD,commodity,,2024-01-01,2024-02-29,2024-02-29,,,0,ouro,Aula 14,primeira caixinha vinda do fundo 10% acima da EMA50
+o15,JP225,indice,,2025-07-15,2025-08-31,2025-08-31,,,0,ouro,Aula 20,candle de ignição esticado
+p01,NVDA,acao,,2016-11-01,2017-05-01,2017-05-31,2.35,3.00,1,prata,Homework David,rompendo cunha interna
+p02,TSLA,acao,,2025-03-01,2025-04-30,2025-05-31,215,290,1,prata,Homework David,
+p03,WTI,commodity,,2015-02-01,2015-03-31,2015-04-30,44.5,54,1,prata,Homework Leonardo,pagou 1:5.5
+p04,WTI,commodity,,2014-03-01,2014-06-01,2014-06-30,98,105,1,prata,Homework Leonardo,compra stopada (sinal válido que falhou)
+p05,WTI,commodity,,2013-05-01,2013-06-30,2013-07-31,91.5,98.5,1,prata,Homework Leonardo,
+p06,XAUUSD,commodity,,2020-04-01,2020-06-15,2020-07-10,1670,1750,1,prata,Homework Leonardo,range curto
+p07,SOLUSD,cripto,SOL-USD,2025-04-01,2025-07-02,2025-07-02,102,164,0,prata,Homework Renato,caixa ainda sem rompimento
+p08,COIN,acao,,2025-05-01,2025-06-17,2025-06-25,232,282,1,prata,Homework Renato,candle de +16% em 18/06/2025
+p09,NFLX,acao,,2024-10-15,2024-11-15,2024-12-10,760,800,1,prata,Homework Renato,2ª caixa
+p10,LMT,acao,,2024-04-01,2024-07-16,2024-07-25,452,478,1,prata,Homework Renato,R/R 12
+p11,META,acao,,2024-09-17,2025-01-28,2025-02-07,520,630,1,prata,Homework Renato,
+p12,SOFI,acao,,2024-03-01,2024-10-08,2024-10-18,6.0,8.6,1,prata,Homework Renato,R/R 22
+p13,GT,acao,,2024-08-01,2024-11-10,2024-12-15,7.5,9.4,1,prata,Homework Mauricio,entrada no pullback
+p14,DVN,acao,,2025-02-01,2025-09-15,2025-09-30,,,1,prata,Aula 27,caixa + pullback
+p15,AAPL,acao,,2009-02-01,2009-05-15,2009-06-15,,,1,prata,Aula 08 (Léo),trade B
+p16,BRK.B,acao,,2023-08-01,2024-02-15,2024-03-31,,,1,prata,Aula 09 (Diego),50% e 50% do 50%
+p17,AMZN,acao,,2023-09-01,2023-10-31,2023-11-15,,,1,prata,Aula 15 (Túlio),caixa + LTB
