@@ -1,0 +1,50 @@
+name: Motor — baixar histórico completo
+
+on:
+  workflow_dispatch:
+
+concurrency: dados
+
+permissions:
+  contents: write
+
+jobs:
+  dados:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -e .
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-full-${{ github.run_id }}
+          restore-keys: |
+            dados-full-
+            dados-calib-
+            dados-
+      - run: python scripts/montar_universo_sp500.py
+      - run: python scripts/baixar_historico.py --lista universo/exemplos_ouro.csv
+      - run: python scripts/baixar_historico.py --lista universo/calibracao_caixote.csv
+      - run: python scripts/baixar_historico.py --lista universo/sp500.csv
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: motor/dados
+          key: dados-full-${{ github.run_id }}
+      # publica os dados num branch separado (sobrescrito a cada vez) para análise fora do Actions
+      - name: Publicar no branch 'dados'
+        run: |
+          mkdir -p /tmp/pub && cp -r dados universo/sp500.csv /tmp/pub/
+          cd /tmp/pub
+          git init -q -b dados && git add -A
+          git -c user.name="rudasys-bot" -c user.email="bot@rudasys.local" commit -q -m "dados $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dados
