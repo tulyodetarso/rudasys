@@ -60,13 +60,25 @@ def main() -> None:
     ap.add_argument("--listas", nargs="+", required=True)
     ap.add_argument("--desde", default="2007-01-01")
     ap.add_argument("--dados", default="dados")
+    ap.add_argument("--parte", type=int, default=None, help="processa só a fatia i de --de (para rodar em paralelo)")
+    ap.add_argument("--de", type=int, default=1)
+    ap.add_argument("--juntar", default=None, help="pasta com _base_parte_*.parquet: junta e gera o relatório")
     a = ap.parse_args()
+    if a.juntar:
+        partes = sorted(Path(a.juntar).rglob("_base_parte_*.parquet"))
+        base = pd.concat([pd.read_parquet(f) for f in partes], ignore_index=True).sort_values("date")
+        print(f"{len(partes)} partes juntadas")
+        base.to_parquet(Path(a.dados) / "_base_caixote.parquet")
+        relatorio(base, a.dados)
+        return
     ativos, vistos = [], set()
     for lista in a.listas:
         for at in carregar(lista):
             if at.simbolo not in vistos:
                 vistos.add(at.simbolo)
                 ativos.append(at)
+    if a.parte is not None:
+        ativos = ativos[a.parte::a.de]
     print(f"{len(ativos)} ativos")
     partes = []
     with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
@@ -76,7 +88,14 @@ def main() -> None:
             if i % 50 == 0:
                 print(f"  {i}/{len(ativos)}")
     base = pd.concat(partes, ignore_index=True).sort_values("date")
+    if a.parte is not None:
+        base.to_parquet(Path(a.dados) / f"_base_parte_{a.parte}.parquet")
+        return
     base.to_parquet(Path(a.dados) / "_base_caixote.parquet")
+    relatorio(base, a.dados)
+
+
+def relatorio(base: pd.DataFrame, raiz: str) -> None:
 
     fechados = base[base["r"].notna() & (base["tipo_saida"] != "em_aberto")]
     md = ["# Backtest do caixote", "",
@@ -102,7 +121,7 @@ def main() -> None:
         md += [pd.DataFrame(linhas).to_markdown(index=False, floatfmt=".3f"), "",
                "Leitura: trades_por_ano conta TODOS os sinais do universo; na vida real você filtra e opera menos.", ""]
     texto = "\n".join(md)
-    Path(a.dados, "_backtest.md").write_text(texto)
+    Path(raiz, "_backtest.md").write_text(texto)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(texto)
     print(texto)
