@@ -1,6 +1,6 @@
 # Backtest do caixote
 
-121455 rompimentos em 523 ativos, 2007-01-02 → 2026-12-07.
+121454 rompimentos em 523 ativos, 2007-01-02 → 2026-12-07.
 Entrada no fechamento do rompimento; saída por stop, alvo 100%, invalidação ou 60 candles. Custos incluídos.
 Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive).
 
@@ -9,8 +9,8 @@ Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive)
 | classe_regra   |   trades |   acerto |   expectativa_r |   mediana_r |   payoff |   fator_lucro |   pior_r |   melhor_r |   dias_medio |
 |:---------------|---------:|---------:|----------------:|------------:|---------:|--------------:|---------:|-----------:|-------------:|
 | A              |  2327.00 |     0.31 |            0.04 |       -0.74 |     2.39 |          1.06 |    -4.80 |      11.12 |         7.15 |
-| B              | 45713.00 |     0.23 |           -0.00 |       -1.04 |     3.28 |          1.00 |   -37.15 |      41.22 |         5.68 |
-| descartar      | 71238.00 |     0.28 |           -0.03 |       -1.02 |     2.52 |          0.96 |  -101.52 |      43.48 |         6.14 |
+| B              | 45712.00 |     0.23 |           -0.00 |       -1.04 |     3.28 |          1.00 |   -37.15 |      41.22 |         5.68 |
+| descartar      | 71246.00 |     0.28 |           -0.03 |       -1.02 |     2.52 |          0.96 |  -101.52 |      43.48 |         6.14 |
 | fora_da_regra  |   313.00 |     0.17 |            0.83 |       -1.04 |     9.43 |          1.97 |    -3.48 |      58.60 |        14.84 |
 
 ## Por tipo de saída
@@ -18,8 +18,8 @@ Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive)
 | tipo_saida   |    count |   mean |
 |:-------------|---------:|-------:|
 | alvo         | 30096.00 |   2.82 |
-| invalidou    | 22979.00 |  -0.60 |
-| stop         | 56802.00 |  -1.08 |
+| invalidou    | 22980.00 |  -0.60 |
+| stop         | 56808.00 |  -1.08 |
 | stop_gap     |  8517.00 |  -1.96 |
 | tempo        |  1197.00 |   4.33 |
 
@@ -46,51 +46,58 @@ Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive)
 |  2023 |  2188.00 |     0.26 |            0.23 |       -1.04 |     3.71 |          1.29 |   -15.22 |      26.69 |         6.53 |
 |  2024 |  2731.00 |     0.26 |            0.10 |       -1.04 |     3.13 |          1.12 |   -23.47 |      19.42 |         5.47 |
 |  2025 |  2464.00 |     0.23 |           -0.02 |       -1.04 |     3.31 |          0.98 |   -10.45 |      21.34 |         5.07 |
-|  2026 |  2032.00 |     0.23 |           -0.11 |       -1.03 |     2.97 |          0.88 |   -22.16 |      19.48 |         4.48 |
+|  2026 |  2031.00 |     0.23 |           -0.11 |       -1.03 |     2.97 |          0.88 |   -22.16 |      19.48 |         4.48 |
 
 ## Gestão do Rudá × alvo fixo (com e sem filtro de mercado)
 
 Mercado a favor = S&P 500 acima da média de 200 e média de 50 subindo no dia do sinal.
 
-| classe   | mercado   | saída                |   trades |   acerto |   expectativa_R |   mediana_R |   fator_lucro |
-|:---------|:----------|:---------------------|---------:|---------:|----------------:|------------:|--------------:|
-| A        | contra    | alvo fixo 100%       |      510 |    0.263 |          -0.055 |      -0.784 |         0.916 |
-| A        | contra    | gestão Rudá          |      510 |    0.237 |          -0.027 |      -0.814 |         0.960 |
-| A        | contra    | gestão + piramidação |      510 |    0.237 |          -0.056 |      -0.814 |         0.915 |
-| A        | a favor   | alvo fixo 100%       |     1811 |    0.319 |           0.061 |      -0.736 |         1.097 |
-| A        | a favor   | gestão Rudá          |     1811 |    0.253 |          -0.005 |      -0.855 |         0.992 |
-| A        | a favor   | gestão + piramidação |     1811 |    0.253 |          -0.008 |      -0.857 |         0.989 |
-| A        | ?         | alvo fixo 100%       |        6 |    0.500 |           0.776 |       0.488 |         2.466 |
-| A        | ?         | gestão Rudá          |        6 |    0.500 |           5.998 |       0.457 |        12.332 |
-| A        | ?         | gestão + piramidação |        6 |    0.500 |           5.637 |       0.225 |        11.648 |
-| B        | contra    | alvo fixo 100%       |    11460 |    0.227 |           0.028 |      -1.034 |         1.034 |
-| B        | contra    | gestão Rudá          |    11460 |    0.253 |          -0.028 |      -1.029 |         0.964 |
-| B        | contra    | gestão + piramidação |    11460 |    0.252 |          -0.031 |      -1.029 |         0.961 |
-| B        | a favor   | alvo fixo 100%       |    34160 |    0.235 |          -0.013 |      -1.046 |         0.984 |
-| B        | a favor   | gestão Rudá          |    34160 |    0.247 |          -0.071 |      -1.042 |         0.911 |
-| B        | a favor   | gestão + piramidação |    34160 |    0.246 |          -0.084 |      -1.042 |         0.896 |
-| B        | ?         | alvo fixo 100%       |       85 |    0.329 |           1.029 |      -1.035 |         2.472 |
-| B        | ?         | gestão Rudá          |       85 |    0.400 |           1.185 |      -1.022 |         2.902 |
-| B        | ?         | gestão + piramidação |       85 |    0.400 |           1.415 |      -1.022 |         3.271 |
+| classe   | mercado   | saída                         |   trades |   acerto |   expectativa_R |   mediana_R |   fator_lucro |
+|:---------|:----------|:------------------------------|---------:|---------:|----------------:|------------:|--------------:|
+| A        | contra    | alvo fixo 100%                |      509 |    0.261 |          -0.060 |      -0.786 |         0.907 |
+| A        | contra    | gestão antiga (stop intraday) |      509 |    0.236 |          -0.038 |      -0.820 |         0.943 |
+| A        | contra    | gestão Rudá 2 camadas         |      509 |    0.263 |          -0.166 |      -0.615 |         0.751 |
+| A        | contra    | 2 camadas + piramidação       |      509 |    0.259 |          -0.223 |      -0.615 |         0.669 |
+| A        | a favor   | alvo fixo 100%                |     1811 |    0.319 |           0.061 |      -0.736 |         1.097 |
+| A        | a favor   | gestão antiga (stop intraday) |     1811 |    0.253 |          -0.005 |      -0.855 |         0.992 |
+| A        | a favor   | gestão Rudá 2 camadas         |     1811 |    0.292 |           0.023 |      -0.625 |         1.033 |
+| A        | a favor   | 2 camadas + piramidação       |     1811 |    0.287 |           0.006 |      -0.625 |         1.008 |
+| A        | ?         | alvo fixo 100%                |        6 |    0.500 |           0.776 |       0.488 |         2.466 |
+| A        | ?         | gestão antiga (stop intraday) |        6 |    0.500 |           5.998 |       0.457 |        12.332 |
+| A        | ?         | gestão Rudá 2 camadas         |        6 |    0.500 |           5.077 |       0.845 |         8.984 |
+| A        | ?         | 2 camadas + piramidação       |        6 |    0.500 |           5.045 |       0.029 |         8.933 |
+| B        | contra    | alvo fixo 100%                |    11459 |    0.227 |           0.028 |      -1.034 |         1.034 |
+| B        | contra    | gestão antiga (stop intraday) |    11459 |    0.253 |          -0.028 |      -1.029 |         0.965 |
+| B        | contra    | gestão Rudá 2 camadas         |    11459 |    0.293 |          -0.021 |      -0.761 |         0.977 |
+| B        | contra    | 2 camadas + piramidação       |    11459 |    0.285 |          -0.030 |      -0.770 |         0.967 |
+| B        | a favor   | alvo fixo 100%                |    34161 |    0.235 |          -0.013 |      -1.046 |         0.984 |
+| B        | a favor   | gestão antiga (stop intraday) |    34161 |    0.247 |          -0.071 |      -1.042 |         0.911 |
+| B        | a favor   | gestão Rudá 2 camadas         |    34161 |    0.293 |          -0.052 |      -0.783 |         0.943 |
+| B        | a favor   | 2 camadas + piramidação       |    34161 |    0.281 |          -0.091 |      -0.790 |         0.900 |
+| B        | ?         | alvo fixo 100%                |       85 |    0.329 |           1.029 |      -1.035 |         2.472 |
+| B        | ?         | gestão antiga (stop intraday) |       85 |    0.400 |           1.185 |      -1.022 |         2.902 |
+| B        | ?         | gestão Rudá 2 camadas         |       85 |    0.424 |           1.815 |      -0.610 |         3.227 |
+| B        | ?         | 2 camadas + piramidação       |       85 |    0.447 |           2.592 |      -0.579 |         4.152 |
 
 ### Como os trades com gestão terminaram (A e B)
 
-| g_tipo    |    count |   mean |
-|:----------|---------:|-------:|
-| estagnou  |   715.00 |   0.35 |
-| invalidou |  8114.00 |  -0.61 |
-| stop      | 24066.00 |  -1.08 |
-| stop_gap  |  6790.00 |  -0.02 |
-| trailing  |  8347.00 |   3.37 |
+| g_tipo        |    count |   mean |
+|:--------------|---------:|-------:|
+| estagnou      |   294.00 |  -0.24 |
+| fechou_dentro | 20232.00 |  -0.94 |
+| panico        | 12567.00 |  -0.67 |
+| panico_gap    |  1831.00 |  -1.95 |
+| tela          |  2055.00 |  -0.76 |
+| trailing      | 11052.00 |   2.79 |
 
 ## Monte Carlo (1 ano, 5.000 caminhos)
 
 | cenário                                 |   expectativa_R |   risco_pct |   trades_por_ano |   retorno_mediano |   retorno_p5 |   retorno_p95 |   dd_mediano |   dd_p95 |   prob_perder_ano |   seq_perdas_p95 |
 |:----------------------------------------|----------------:|------------:|-----------------:|------------------:|-------------:|--------------:|-------------:|---------:|------------------:|-----------------:|
-| A · alvo fixo                           |           0.038 |       0.020 |              117 |             0.022 |       -0.411 |         0.932 |       -0.300 |   -0.502 |             0.477 |           17.000 |
-| B · alvo fixo                           |          -0.001 |       0.010 |             2294 |            -0.511 |       -0.929 |         2.677 |       -0.814 |   -0.957 |             0.727 |           34.000 |
-| A · gestão Rudá                         |           0.005 |       0.020 |              117 |            -0.073 |       -0.492 |         0.877 |       -0.356 |   -0.568 |             0.576 |           21.000 |
-| A · gestão + pirâmide                   |          -0.004 |       0.020 |              117 |            -0.117 |       -0.529 |         0.978 |       -0.377 |   -0.589 |             0.609 |           21.000 |
-| A · gestão + pirâmide · mercado a favor |          -0.008 |       0.020 |               91 |            -0.127 |       -0.491 |         0.789 |       -0.344 |   -0.542 |             0.627 |           20.000 |
+| A · alvo fixo                           |           0.038 |       0.020 |              117 |             0.018 |       -0.424 |         0.897 |       -0.303 |   -0.508 |             0.482 |           17.000 |
+| B · alvo fixo                           |          -0.001 |       0.010 |             2294 |            -0.516 |       -0.926 |         2.556 |       -0.808 |   -0.955 |             0.725 |           34.000 |
+| A · gestão Rudá                         |          -0.003 |       0.020 |              117 |            -0.101 |       -0.539 |         0.904 |       -0.374 |   -0.602 |             0.601 |           18.000 |
+| A · gestão + pirâmide                   |          -0.029 |       0.020 |              117 |            -0.188 |       -0.601 |         0.976 |       -0.422 |   -0.641 |             0.664 |           19.000 |
+| A · gestão + pirâmide · mercado a favor |           0.006 |       0.020 |               91 |            -0.125 |       -0.525 |         0.955 |       -0.366 |   -0.571 |             0.624 |           17.000 |
 
 Leitura: trades_por_ano conta TODOS os sinais do universo; na vida real você filtra e opera menos.
