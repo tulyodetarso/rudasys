@@ -47,7 +47,8 @@ def setor_ok(arm: Armazem, etfs: list[str]) -> dict[str, pd.Series]:
 
 
 def simular(sinais: pd.DataFrame, col_r: str, max_pos: int = 5, mme5: bool = True) -> dict:
-    s = sinais.sort_values(["date", "prioridade"]).reset_index(drop=True)
+    # R vazio = não entraria (ex.: abriu esticado além do alvo); sem isso o NaN contamina a curva
+    s = sinais[sinais[col_r].notna()].sort_values(["date", "prioridade"]).reset_index(drop=True)
     capital, curva, resultados = 1.0, [1.0], []
     abertas: list[dict] = []        # {saida, setor, simbolo, risco_valor, r}
     for d, grupo in s.groupby("date", sort=True):
