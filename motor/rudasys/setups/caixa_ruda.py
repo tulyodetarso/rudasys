@@ -202,8 +202,15 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     obv = df["obv"].to_numpy()
     obv_alta = obv[t] > obv[max(0, t - 10)]
     ini = max(0, t - max(L + nn, 10))
+    # OBV e volume exatamente como no screener da pasta do curso (Screener_OBV_Price_action.ipynb):
+    # "rompimento" = valor de hoje acima da MÁXIMA dos 20 pregões anteriores (preço pelo fechamento, OBV idem)
+    v = df["volume"].to_numpy()
+    obv20 = bool(obv[t] > np.nanmax(obv[t - 20:t]))                      # OBV rompe junto com o preço
+    obv_lider = any(obv[k] > np.nanmax(obv[k - 20:k]) and c[k] <= np.nanmax(c[k - 20:k])
+                    for k in range(max(21, t - 5), t))                   # OBV rompeu ANTES (advanced breakout)
+    vol_x = float(v[t] / max(1.0, np.nanmean(v[t - 20:t])))              # volume do rompimento x média de 20
     obv_rompeu = obv[t] >= np.nanmax(obv[ini:t])                          # OBV no topo da acumulação
-    obv_antes = np.nanmax(obv[max(0, t - 5):t]) >= np.nanmax(obv[ini:max(ini + 1, t - 5)])  # advanced
+    obv_antes = obv_lider or np.nanmax(obv[max(0, t - 5):t]) >= np.nanmax(obv[ini:max(ini + 1, t - 5)])
     mm50_ok = bool(row["sma50"] <= meio + a14 and entrada > row["sma50"])
     vis = (zc < t) & (zt >= t - 500) & (zt < ini)
     acima = zp[vis][zp[vis] > max(entrada * 1.001, float(h[ini:t + 1].max()))]
@@ -231,7 +238,16 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     if not (entrada > row["sma200"]) and np.isfinite(row["sma200"]):
         obs.append("abaixo da 200")
     estrutura_5050 = cx_b >= q3 - 0.25 * a14
-    advanced = (obv_rompeu or obv_antes) if usa_volume else True
+    # A08 21:39: OBV que não rompe topo = meia mão; A08 21–23: OBV rompendo junto e SEM volume = fraco (1%);
+    # OBV rompendo antes = advanced breakout = mais força. Volume é acelerador (A22).
+    advanced = (obv_lider or (obv20 and vol_x >= 1.5) or obv_rompeu) if usa_volume else True
+    if usa_volume:
+        if obv_lider:
+            obs.append("OBV rompeu a máxima de 20 antes do preço (advanced breakout)")
+        elif obv20:
+            obs.append("OBV rompe junto" + (" com volume alto" if vol_x >= 1.5 else ", sem volume (fraco)"))
+        else:
+            obs.append("OBV não rompeu a máxima de 20 (meia mão)")
     if recusas:
         classe = "descartar"
     elif estrutura_5050 and mm50_ok and advanced and entrada_tipo in ("rompimento", "caixinha+LTB"):
@@ -250,6 +266,8 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
         "f_dist_mm50": float(dist_m50), "f_dist_ema20": float(dist_e20), "f_seguidos": float(seguidos),
         "f_risco_pct": float(risco / entrada), "f_risco_atr": float(risco / a14), "f_acima_200": float(entrada > row["sma200"]),
         "f_pullback": float(entrada_tipo == "pullback"), "f_earnings": float(earn),
+        "f_obv20": float(obv20) if usa_volume else np.nan, "f_obv_lider": float(obv_lider) if usa_volume else np.nan,
+        "f_vol_x": vol_x if usa_volume else np.nan,
     }
     if extra:
         d.update(extra)
@@ -290,7 +308,8 @@ def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda 
         return None
     row = df.iloc[-1]
     obv = df["obv"].to_numpy()
-    obv_lider = bool(obv[-1] >= np.nanmax(obv[-20:])) if usa_volume else True
+    # screener do curso: OBV acima da máxima dos 20 anteriores com o preço AINDA abaixo da sua (advanced)
+    obv_lider = bool(obv[-1] > np.nanmax(obv[-21:-1]) and c[-1] <= np.nanmax(c[-21:-1])) if usa_volume else True
     obv_alta = bool(obv[-1] > obv[-10]) if usa_volume else True
     mm50_ok = bool(row["sma50"] <= meio + a14 and c[-1] > row["sma50"])
     estrutura_5050 = cx_b >= q3 - 0.25 * a14
@@ -300,8 +319,8 @@ def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda 
     tela_prevista = float(l[-1] - 0.1 * a14)        # vai virar a mínima do candle de rompimento
     panico = float(cx_b + 0.5 * (cx_a - cx_b))
     obs = []
-    if obv_lider and c[-1] < topo:
-        obs.append("OBV na máxima antes do preço (advanced breakout)")
+    if obv_lider and usa_volume:
+        obs.append("OBV na máxima antes do preço (advanced breakout, screener do curso)")
     if not obv_alta:
         obs.append("OBV não aponta para cima")
     return {
