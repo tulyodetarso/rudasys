@@ -32,6 +32,8 @@ from rudasys.primitives.pivots import zigzag  # noqa: E402
 from rudasys.data.store import Armazem  # noqa: E402
 from rudasys.setups.caixote import ParamsCaixote, varrer  # noqa: E402
 from rudasys.setups.ltb import varrer_ltb  # noqa: E402
+from rudasys.setups.caixa_ruda import varrer_ruda  # noqa: E402
+from rudasys.backtest import ParamsGestao3, gestao3  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
 
 REGRA = ParamsCaixote()  # parâmetros oficiais (calibrados) — decidem a classe A/B
@@ -47,6 +49,17 @@ def _mercado() -> dict:
 
 
 MERCADO = _mercado()
+
+
+def _earnings() -> dict:
+    f = Path("dados") / "_earnings.parquet"
+    if not f.exists():
+        return {}
+    e = pd.read_parquet(f)
+    return {k: np.sort(g["data"].to_numpy()) for k, g in e.groupby("simbolo")}
+
+
+EARNINGS = _earnings()
 CUSTO = {"acao": 0.0005, "forex": 0.0001, "commodity": 0.0003, "indice": 0.0002, "cripto": 0.001}
 
 
@@ -56,6 +69,36 @@ def processar(args) -> pd.DataFrame:
     if len(df) < 300:
         return pd.DataFrame()
     df = df[~df.index.duplicated()].sort_index()
+    if setup == "ruda":
+        earn = EARNINGS.get(ativo.simbolo)
+        s = varrer_ruda(df, usa_volume=ativo.classe.usa_volume, desde=pd.Timestamp(desde), earnings=earn)
+        if s.empty:
+            return s
+        s["classe_regra"] = s["classe_trade"]
+        dfi = adicionar_padrao(df)
+        pos = {d: i for i, d in enumerate(dfi.index)}
+        zf = zigzag(dfi, k=1.0)
+        zf = zf[zf["tipo"] == "fundo"]
+        fp2 = zf["preco"].to_numpy(dtype=float)
+        cp2 = np.array([pos[d] for d in zf["confirmado_em"]], dtype=float)
+        custo = CUSTO[ativo.classe.value]
+        ps = ParamsSaida(custo_pct=custo)
+        linhas = []
+        for r in s.itertuples():
+            ti = pos[r.date]
+            fixo = resultado(df, ti, r.entrada, r.stop, r.topo, r.fundo, ps)
+            v = {}
+            for nome, prm in (("g", ParamsGestao3(trailing="ema5", custo_pct=custo)),
+                              ("gi", ParamsGestao3(trailing="pivo", custo_pct=custo)),
+                              ("gp", ParamsGestao3(trailing="ema5", piramidar=True, custo_pct=custo))):
+                gg = gestao3(dfi, ti, r.entrada, r.stop, r.panico, fp2, cp2, earn, prm)
+                v[f"{nome}_r"], v[f"{nome}_tipo"], v[f"{nome}_dias"] = gg["g3_r"], gg["g3_tipo"], gg.get("g3_dias")
+            linhas.append({**fixo, **v})
+        out = pd.concat([s.reset_index(drop=True), pd.DataFrame(linhas)], axis=1)
+        out["mercado_favor"] = out["date"].map(MERCADO).astype(float)
+        out.insert(0, "classe_ativo", ativo.classe.value)
+        out.insert(0, "simbolo", ativo.simbolo)
+        return out
     if setup == "ltb":
         s = varrer_ltb(df, usa_volume=ativo.classe.usa_volume, desde=pd.Timestamp(desde))
         if s.empty:
@@ -110,7 +153,7 @@ def main() -> None:
     ap.add_argument("--parte", type=int, default=None, help="processa só a fatia i de --de (para rodar em paralelo)")
     ap.add_argument("--de", type=int, default=1)
     ap.add_argument("--juntar", default=None, help="pasta com _base_parte_*.parquet: junta e gera o relatório")
-    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb"])
+    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb", "ruda"])
     a = ap.parse_args()
     if a.juntar:
         partes = sorted(Path(a.juntar).rglob(f"_base_{a.setup}_parte_*.parquet")) or sorted(Path(a.juntar).rglob("_base_parte_*.parquet"))
@@ -146,7 +189,7 @@ def main() -> None:
 def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
 
     fechados = base[base["r"].notna() & (base["tipo_saida"] != "em_aberto")]
-    md = [f"# Backtest do {'rompimento de LTB' if setup == 'ltb' else 'caixote'}", "",
+    md = [f"# Backtest do {dict(ltb='rompimento de LTB', ruda='caixa do Rudá v3 (replays)').get(setup, 'caixote')}", "",
           f"{len(base)} rompimentos em {base['simbolo'].nunique()} ativos, {base['date'].min().date()} → {base['date'].max().date()}.",
           "Entrada no fechamento do rompimento; saída por stop, alvo 100%, invalidação ou 60 candles. Custos incluídos.",
           "Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive).", "",
@@ -157,12 +200,15 @@ def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
           .to_markdown(floatfmt=".2f"), ""]
     # ---- gestão do Rudá vs alvo fixo, e filtro de mercado ----
     if "g_r" in base:
-        ok = base["r"].notna() & base["g_r"].notna() & ~base["g_tipo"].isin(["em_aberto"]) & (base["tipo_saida"] != "em_aberto")
+        ok = base["g_r"].notna() & ~base["g_tipo"].isin(["em_aberto"])
         b2 = base[ok]
         linhas = []
         for (classe, merc), g in b2.groupby(["classe_regra", "mercado_favor"], dropna=False):
-            for nome, col in (("alvo fixo 100%", "r"), ("gestão antiga (stop intraday)", "gi_r"),
-                              ("gestão Rudá 2 camadas", "g_r"), ("2 camadas + piramidação", "gp_r")):
+            nomes = ((("alvo fixo 100%", "r"), ("trailing pivô", "gi_r"), ("trailing EMA5 (replays)", "g_r"),
+                      ("EMA5 + piramidação", "gp_r")) if setup == "ruda" else
+                     (("alvo fixo 100%", "r"), ("gestão antiga (stop intraday)", "gi_r"),
+                      ("gestão Rudá 2 camadas", "g_r"), ("2 camadas + piramidação", "gp_r")))
+            for nome, col in nomes:
                 linhas.append({"classe": classe, "mercado": {1.0: "a favor", 0.0: "contra"}.get(merc, "?"),
                                "saída": nome, "trades": len(g), "acerto": (g[col] > 0).mean(),
                                "expectativa_R": g[col].mean(), "mediana_R": g[col].median(),

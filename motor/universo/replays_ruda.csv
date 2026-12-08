@@ -1,0 +1,107 @@
+aula,minuto,ativo,timeframe,quem,setup,decisao,data_inicio_caixa,data_fim_caixa,data_rompimento,topo,fundo,entrada,stop_tela,stop_panico,resultado,obs
+8,0:09:17-0:15:45,AAPL,1D,Léo/Rudá,outro,nao_entra,2008-10,2009-01,,3.40,3.25,,,,,estrutura de baixa e cunha; caixa desenhada só em 15:45 (deriva rompida e pullback); preços aprox. (sem ajuste de split)
+8,0:19:21-0:30:42,AAPL,1D,Léo/Rudá,caixote,entra,2008-11,2009-03,2009-03,3.40,3.20,,abaixo do candle,,~3:1 (18.07% em 36 barras),rompimento sem volume e OBV não na frente -> risco 1%; alvo = expansão 1:1 do retângulo; 1o toque na MA400 = trava
+8,0:30:59-0:56:10,AAPL,1D,Léo/Rudá,caixote,entra,2008-11,2009-03,2009-03,3.40,3.20,~3.30,abaixo do candle (~US$10),abaixo da zona de reteste,11:1 (~US$109 em conta 1K),"caixinha + LTB, estrutura pivô; 60 ações +30 no rompimento +15 meia mão; saída após 5 candles sem romper"
+8,0:55:12-0:56:10,BA,1D,Rudá,outro,entra,,,2025-06,,,,,abaixo do pivô,zerou na abertura (gap),comprou topo/pivô; gap de baixa saltou o stop -> zera na abertura
+8,0:56:24-2:10:53,BTCUSD,1D,William/Rudá,caixote,entra,2024-02,2024-11,2024-11-06,,,superação da máxima,dentro do caixote (fechar dentro = sai),abaixo do candle de ignição,~3.5-4:1,OBV não rompe no gráfico do aluno = meia mão; na Binance rompe = mão cheia; gráfico contínuo; preços não legíveis
+8,2:23:23-2:27:08,CCL,1D,Maurício/Rudá,caixote,nao_entra,2023-12,2024-09,,~19,~14,,,,,candle parecia romper mas não fechou acima da linha -> sem entrada
+8,2:33:36-2:56:20,CCL,1D,Maurício/Rudá,caixote,entra,2023-12,2024-09,2024-10-09,~19,~14,~20 (aprox.),abaixo do candle de ignição (~1.20/ação),embaixo (tela),7:1,OBV não rompeu = não é mão cheia; candle sem média; +50% da mão no gap; não adiciona por falta de momentum; data de rompimento pouco legível
+8,3:09:26-3:10:43,PFE,1D,Davi/Rudá,caixote,pullback,2018-05,2018-07,2018-07,~34.9,~34.0,,,,,sem ajuste de dividendos; rompimento não convenceu -> esperar pullback; segunda caixinha deu stop
+8,3:15:42-3:17:26,PFE,1D,Rudá,caixote,entra,2018-06,2018-07,2018-07,~34.9,~34.0,,,,,entrada do Rudá: micro caixinha + rompimento de cunha com 1:1 até a resistência
+8,3:19:04-3:33:04,PFE,1D,Davi/Rudá,caixote,entra,2018-02,2018-07,2018-07-20,25.84,~24.0,~25.9,abaixo do candle,~2% abaixo,11.5:1 (US$114),ajustado; 50% do 50%; MA50 embaixo; OBV forte; stopado 1x (+6) e recompra quando 'fechou acima de tudo'; condução pela MA5
+8,3:41:59-4:10:27,JP225,1D,João/Rudá,caixote,entra,2023-06,2024-01,2024-01,~33760,~30640,superação da máxima,abaixo do gap,abaixo do candle de ignição,10:1 com reentradas,caixinha no 50% do 50%; OBV sem advanced breakout e candle sem volume = não é mão cheia; stop no 50% da barra grande
+8,4:14:54-4:21:56,CCL,60m,Rudá,caixote,entra,2023-11,2023-11,2023-11,~14.9,~14.1,,no candle,,~10:1,mesma técnica em 60 min; risco 0.5%; OBV não usado; preços aprox.
+8,4:22:21-4:27:40,AAPL,1D,Léo/Rudá,ltb,nao_entra,2025-05,2025-07,,,,,,,,"caixinha + LTB na cara do alvo/média -> só scalp, intra-60 ou esperar; earnings em ~1 mês"
+8,4:27:43-4:31:48,BA,1D,Rudá,caixote,entra,2023-09,2023-11,2023-11,~197,~177,~193 (aprox.),abaixo da barra com espaço,mais abaixo,~25:1 (450 com adições),50 do 50 segurou; LTB rompida; 1a confirmação de pivô; saída no candle negro após 42 candles
+8,4:37:07-4:43:49,WIN1!,1D,Amadeu/Rudá,caixote,entra,2020-08,2020-11,2020-11,,,,,,stopado/pequeno,50% não respeitado; candle de rompimento ruim e OBV fraco -> dá mas ruim; depois recusa ('gráfico pobre')
+8,4:44:21-4:48:19,WDO1!,1D,Rudá,caixote,nao_entra,2023-10,2024-01,,,,,,,R$330 em 3 meses nas reentradas,"fechou acima com volume, mas na cara da MA200 sem espaço gráfico -> não pega; depois várias entradas ruins"
+8,4:59:25-5:02:30,GOLD,60m,aluno/Rudá,caixote,entra,2025-04-10,2025-04-15,2025-04-15,,,,,,stop apertado/zerou,50% e 50 do 50 no olho; entrada e stop; preços não legíveis
+8,5:02:35-5:04:31,CMG,1D,aluno/Rudá,ltb,nao_entra,,,,,,,,,,sem range; cunha p/ cima rompe p/ baixo; tendência de baixa; briga no 2o fundo; OBV fraco
+9,0:05:39-0:29:36,NDX,15m,Rudá,outro,entra,2025-06-27,2025-06-27,2025-06-27,~22578,~22562,~22548 (venda),acima da caixinha,,~15:1 (alvo fibo/gap),venda: perda da LTA + caixinha de 3 candles + pivô; OCO diário com alvo 61% atingido
+9,0:32:48-0:44:00,WTI,1D,Rudá/João,caixote,nao_entra,,,,,,,,,,subida reta sem estrutura -> não comprar o topo; deixar romper e esperar pullback/segurar no topo
+9,0:52:04-0:56:43,AAPL,1D,Vinícius/Rudá,caixote,pullback,,,,,,,,,~15%,caixa de gap (earnings) mal traçada; rompeu sem estrutura -> entrada no pullback / ativação de pivô
+9,0:56:43-1:06:16,INTC,1D,Vinícius/Rudá,caixote,entra,,,2025-06,,,,abaixo da M5 (trailing),mais abaixo,~15-20% em aberto,caixinha dentro da caixona no 50% (alvo) -> mandatório proteger
+9,1:06:32-1:08:30,META,1D,Vinícius/Rudá,caixote,entra,,,,,,fechamento (venda),acima do candle,,,rompimento para baixo com candle de força e estrutura -> entra direto sem pullback
+9,1:08:43-1:43:47,BNTX,1D,Túlio/Rudá,caixote,entra,2020-11,2021-04,2021-04,~108,~83,,abaixo do candle,,14:1 (sem parcial); 62/97/160/138 no replay,OBV advanced breakout; LT com média 200; rompimento esticado -> pullback; replay de 4 versões contra parciais
+9,2:57:19-3:36:56,INTC,1D,Jessé/Rudá,caixote,entra,1994-04,1995-01,1995-01,~2.40,~2.00,fundo da caixa (~2.0x) + adições,abaixo do fundo da caixa,fora da caixa,9:1 (9% em 2 meses),compra no fundo da caixona com IFR ~37 e divergência; alvo 50% da caixinha; adição de +50 no rompimento e na caixinha; preços ajustados aprox.
+9,3:48:07-4:06:21,NU,1D,Rudá,ltb,entra,2024-12,2025-01,2025-01,,,10.63,10.22,,7:1 (+US$143),LTB rompida em área de suporte; caixinha anterior não comprada (LT na cara); compra no fechamento (gap); saída antes dos earnings
+9,4:16:12-4:31:22,AMD/NDX,1D,Rudá/Vinícius,ltb,entra,,,,,,,,,,LT só com estrutura (fundo mais alto escondido); recusa stop de 23%; 3 LTs = mudança de tendência
+9,4:34:04-5:11:18,BRK.B,1D,Diego/Rudá,caixote,entra,2023-09,2024-01,2024-01,~371,~331,~376.59,abaixo do candle de rompimento,,~8:1 (+US$68.62; 9.82% em 22 dias),cup and handle; caixa deveria ser por abertura/fechamento (rompeu um candle antes); stops em 2 opções; estrela cadente + earnings
+9,5:13:33-5:24:18,BRK.B,1D,Diego/Rudá,ltb,nao_entra,2023-09,2023-10,2023-10-20,,,,,,,"falso rompimento da LTB; correção ABC; não vende sem espaço gráfico; espera OBV mostrar dinheiro entrando (depois pegou, ~10% em 2 meses)"
+12,0:02:52-0:17:04,EURUSD,1D,Anielson/Rudá,caixote,entra,2024-11,2025-02,2025-03,,,~1.0626,abaixo do candle (~1.0471),,stopado no ganho,caixa por pavios (zona); rompimento claro; alvo 200/OCO; travas à esquerda não marcadas
+12,0:26:00-0:35:43,BTCUSDT,1D,Anielson/Rudá,caixote,entra,2025-05,2025-07,2025-07,~112000,~100000,superação da máxima (~112000),abaixo da mínima (~108324),,andou,'É a falha': opera lateral pela falha; OBV confirma; sem gap
+12,0:36:33-0:37:37,NVDA,1D,Anielson/Rudá,caixote,pullback,2023-05,2023-06,2023-06,,,,,,,"primeiro rompimento sem estrutura -> não opera, espera pullback; voltou -> atualiza caixa"
+12,0:37:45-0:52:52,NVDA,1D,Anielson/Rudá,caixote,entra,2023-06,2024-01,2024-01-08,~50.5,~40,52.25 (fechamento),abaixo do candle (~49.48),,andou,"pivô de pré-rompimento: estrutura no 50% do 50%, MA50 embaixo, costura e segurada, volume crescente, OBV rompendo; preços ajustados aprox."
+12,1:03:45-1:05:41,KO,1D,Rudá,caixote,entra,2023-12,2024-01,2024-02-01,,,,abaixo do candle,,stop,rompimento dentro do 'purgatório' (faixa dos topos de 2023); OBV e médias OK; 'provavelmente ia pegar' e deu stop
+12,1:05:50-1:08:14,KO,1D,Anielson/Rudá,caixote,nao_entra,2023-12,2024-03,,,,,,,,"foi direto do 50 do 50 ao rompimento (esticado); depois candle sem rompimento, OBV e volume; candle híbrido não serve"
+12,1:11:05-1:14:05,KO,1D,Anielson/Rudá,ltb,pullback,2023-12,2024-04,2024-05,,,fechamento do candle que rompe a LTB do pullback (~2024-05-31),abaixo do candle,,andou,rompimento válido mas esticado -> espera pullback na região da caixa; entrada no rompimento da LTB do pullback
+7,2:15:00-2:20:00,WTI,1D,Rudá,caixote,entra,2025-04-08,2025-06-09,2025-06-10,64.09,55.0,,,,"subiu a ~73-75 (13/06) e devolveu -8,46% em 8 barras",sem transcrição; caixa + LTB; volume cai na caixa e sobe no rompimento; não dá para saber se houve ordem
+7,2:47:00-2:53:00,AAPL,1D,Rudá,caixote,nao_entra,2025-05-27,2025-06-06,,203.5,199.2,,,,sem trade,replay; caixa estreita sob LTB descendente sem fechamento acima; IFR 47; sem áudio
+7,2:30:00,MNQ1!,15m,Rudá,caixote,,2025-06,2025-06,,22170.0,22128.0,,,,"P&L 0,00",replay; ordens de compra abaixo da caixa (~22120/22111); preço caiu para fora; decisão não audível
+7,3:35:00,WTI,15m,Rudá,ltb,entra,,,2020-09-02,,,41.96,,,"preço caiu a ~41,4",perda de LTA (bandeira de baixa); 2 vendas de 1 contrato; sem áudio
+7,3:50:00-4:00:00,NVDA,1D,Rudá,caixote,entra,2023-05,2024-01,2024-01,50.5,40.5,52.23,,,"+634,90 USD no replay; NVDA a ~72,8 em fev/2024","OBV rompe linha antes do preço; 35 ações @52,23 + 35 @53,42 (adição); stop não legível"
+13,0:18:35-0:22:50,NQ1!,1D,Maurício (aluno),caixote,entra,2021-11-22,2021-12-31,2021-12-31,16600.0,15600.0,,,,"stop (P&L replay -6.776,69 USD)","venda no rompimento da caixa/canal SEM estrutura, só como estudo; 'para mim já falhou'"
+13,0:24:29-0:30:35,NQ1!,1D,Maurício (aluno),caixote,entra,2021-11-22,2022-01-05,2022-01-05,16600.0,15580.0,15490.0,15796.0,,alvo atingido no canal duplicado/400 (13/01/2022),venda no candle de ignição da caixinha atualizada (pivô de pré-rompimento); +1 contrato; stop no zero quando pagou o risco
+13,0:34:34-0:36:52,NQ1!,1D,Maurício (aluno),outro,entra,,,2022-01,,,,,,saída no positivo no 50% do canal duplicado,revenda; martelo = sinal comprador em área de alvo; não aceita sair negativo
+13,0:42:30-0:48:49,NQ1!,1D,Maurício (aluno),outro,pullback,,,2022-01-21,,,,,,stop no zero e depois no topo (estrutura); lucro,venda no pullback 38-61% (Fibo da última pernada) após perda de fundo; stop na máxima + espaço
+13,0:49:20-0:52:54,NQ1!,1D,Maurício (aluno),caixote,entra,,,2022-02,,,,,,"P&L acumulado +20.720,60 USD",nova venda no rompimento; candle fecha de volta na caixinha: 'índice é mais complicado'
+13,1:07:34-1:17:36,NQ1!,1D/15m,Maurício (aluno),caixote,entra,2021-12-23,2022-01-04,2022-01-05,,,,,,stop trazido ao zero após novo rompimento,"caixinha apertada de 5 candles no diário; intraday 1-2 dias após rompimento, só gatilhos de venda"
+13,2:52:00-3:04:10,AMD,1D/15m,Vinícius (aluno),ltb,entra,,,2025-06,,,,,,"+866,05 USD no replay (win rate 100%)",LT reconstruída como era no dia; compra no fechamento com stop mínimo; risco 50; adição pelo rompimento no 15m
+13,3:06:17-3:08:00,NAT.GAS,1D,Rudá,outro,entra,,,2025-06-03,,,,,,"4:1 em ~5 dias (saída ~4,01)",trade real; canal; saída na projeção de Fibo 4 + LT
+13,3:11:55-3:14:21,AMD,15m,Vinícius (aluno),caixote,entra,2025-06-26,2025-06-26,2025-06-26,147.9,147.0,,,,quase 5:1 até a 20 de 1h,venda intraday na perda da mínima da caixinha; 'compra swing e vende intraday'
+22,0:15:10-1:03:20,BBAS3,1D,William (aluno)/Rudá,caixote,entra,2024-11-22,2025-01-13,2025-01-14,23.35,22.75,23.64,23.17,,"+746 BRL (~7,9R); saída antes do earnings ~2025-01-31",caixinha + LTB + 400 embaixo + OBV rompendo antes; 200 ações; stop no zero após gap; +100 no pivô de pré-rompimento; trailing pela 5
+22,1:29:00-1:41:59,MNQ1!,15m/1h/3m,Rudá,outro,entra,,,,,,,,,~20:1 (declarado),trade real; pullback em suporte; stop em 50% do candle no 1h
+22,3:26:17-3:26:57,BLDR,1D,Vinícius (aluno)/Rudá,caixote,nao_entra,,,,135.0,127.0,,,,monitorar,"caixona após LTB rompida; 'não é para amanhã, mas traz para perto'"
+22,3:47:01-3:51:44,NVDA,1D,Rudá,outro,pullback,,,2024-08,,,115.5,,,1º: stop; 2º: 'tá pago o stop',replay IFR 40 em tendência de alta; admitiu que antecipou sem o filtro do OBV
+22,4:36:47-4:41:29,BBAS3,1W/1D,Jessé (aluno),ltb,entra,,,2023-01,,,12.65,11.87,,"3,5:1 (chegou a 4,5:1)","replay; compra de risco no fundo semanal (IFR 40/400) antes de romper; depois LTB rompida, stop no último fundo"
+22,4:48:23-4:51:31,AMD,1D,Rudá,outro,pullback,,,2025-06-11,,,116.2,114.4,,3:1 no dia,"divergência oculta (IFR perde fundo, preço não); entrada 1-2 centavos acima da máxima"
+22,5:03:05-5:04:14,TDOC,1D,Rudá,caixote,nao_entra,,2025-07,,,,,,,sem trade,'tá montando uma caixinha'; sem tendência; só com rompimento + OBV rompendo (trade de risco)
+22,5:16:07-5:16:21,MNQ1!,15m,Rudá,caixote,nao_entra,,2025-08-08,2025-08-08,23580.0,23500.0,,,,não usado (estudo só de IFR),'podia ter pego o rompimento da caixinha… mas não ainda'
+22,5:37:05-5:40:51,INTC,1D,Rudá,ltb,pullback,,,2023-12,,,,,,5:1 líquido (6:1 menos 1 stop),"replay 2023-12→2024-02; rompeu LT, confirmou pivô; divergência oculta; R:R 6,67 na ferramenta"
+25,2:43:02-2:44:15,TSLA,1D,Rudá,caixote,outro,2024-11,2025-08,,,,,,,'saiu pelo fechamento' (deu ruim),exemplo de trailing por fechamento abaixo do suporte do range
+25,2:52:36-2:54:24,AMZN,15m,Rudá,caixote,entra,2025-05-23,2025-06-02,,208.5,202.0,,,,stopado duas vezes,trailing em time frame curto; 50% da caixinha e 50 do 50; 'tá em frame curto é uma bosta'
+25,3:15:23-3:21:21,MDT,1D,Rudá,caixote,entra,2024-12,2025-01,2025-01-21,79.8,77.8,81.35,78.92,,+320 USD = 3:1 (saída por perda da EMA5),replay; caixinha + LTB + IFR 20→40 + OBV rompendo + MACD com divergência; 40 ações; risco ~100; stop BE após gap
+25,3:23:27-3:26:41,MDT,1D,Rudá,outro,entra,,,2025-02,,,85.6,83.6,,total ~6:1 (~+600 USD),recompra (piercing) em região de alvo; saída por estrela cadente + OBV perdendo fundo
+25,3:39:59-3:49:54,NU,1D/4h,Rudá,caixote,entra,2024-12-18,2025-01-08,2025-01-09,10.45,10.25,10.97,10.7,,"+1.189,80 USD = 12:1 (preço 7:1 + piramidação)",replay; caixinha + LTB + IFR 20 + MACD com divergência + 400 semanal; 330→420→520 ações; trailing pela EMA5
+10,0:09:00,GOLD,1D,Amadeu,caixote,nao_entra,2022-05,2022-06,2022-06,1870,1815,,,,,"caixinha pequena rompida p/ baixo; stop grande demais p/ gerenciamento; Rudá: 'gatilho, não contexto'"
+10,0:18:20,GOLD,1D,Amadeu/Rudá,caixote,pullback,2016-05,2019-06,2019-06,1365,1123,1355,,,ganho (não estopou),caixona ~20%; entrada na superação da máxima após pullback; níveis 1312 e 1252 (50% e 50% do 50%?)
+10,0:26:45,CAFÉ,1D,Rudá,caixote,entra,,,,,,,,,não estopou,rompimento de caixona; 2-3% de risco 'mão cheia'; sem print
+10,1:45:12,GOLD,1D,Rudá,outro,nao_entra,,,2025-04-09,,,,,,,LTA furada mas não rompida; sem estrutura de venda no diário
+10,1:47:20,GOLD,1h,Rudá,outro,entra,,,2025-04-04,,,3058,,,ganho ~3:1 (scalp até LT),venda intraday no candle que fechou fora da LTA; zerou em ponto de trava do diário
+10,1:50:49,GOLD,1h,Rudá,ltb,entra,,,2025-04,,,,,,stop,compra no rompimento de LTB após falha embaixo; perdeu candle de ignição
+10,1:51:26,GOLD,1h,Rudá,ltb,entra,,,2025-04,,,,,,ganho,após fundo mais alto; trouxe stop
+10,2:02:43,BAC,1D,Rudá,ltb,pullback,,,2023-11,,,,,,ganho (~14-15%),"LTB desde jul/2023 (~31,5); rompimento com estrutura; pullback e entrada; OBV com divergência; rompeu na cara da 200"
+10,2:07:39,BAC,1D,Rudá,ltb,entra,,,2023-12,,,32.62,31.77,,stop,LTB curta no pullback; 'Comprou. Stop. Stop de pânico'
+10,2:09:24,AMD,1D,Rudá,ltb,entra,,,,,,,,,sem trade,'entrada foi complicada… Não deu o trade'; sem print
+10,2:10:54,WMT,1D,Rudá,caixote,entra,2025-03,2025-04,2025-04,~89,~80,89.38,81.99,,ganho parcial; lateralizou,caixona em correção/canal de baixa; ativo com gap = entrada no fechamento; OBV rompendo
+10,2:30:29,CRM,1D,Rudá,ltb,entra,,,2025-03,,,~285,mínima do candle,,stop (-2.90),LTB desde fim de jan/2025; OBV autoriza; fechou abaixo do candle de ignição
+10,2:31:47,CRM,1D,aluno,ltb,nao_entra,,,2025-04,,,,,,,pullback na LT recusado: já perdeu candle de ignição
+10,2:32:36,CRM,1D,Rudá,ltb,entra,,,2025-04,,,,,,stop,"2ª tentativa por divergência do OBV; estrutura de baixa, perdeu 2 fundos"
+10,2:34:37,CRM,1D,Rudá,ltb,entra,,,2025-04,,,269.27,264.28,,ganho (+22.69; pagou os stops),3ª tentativa; 'meio assustador… Mas dá para pegar'
+10,2:38:17,MDT,1D,Rudá,caixote,entra,2024-12,2025-01,2025-01-08,~80.5,~78.0,,,,stop e depois ganho (foi a ~88),configuração favorita: LT + caixinha lateral; médias rápidas flat; 3º toque no fundo do canal de alta
+10,2:41:42,(exemplo),1D,Rudá,ltb,nao_entra,,,,,,,,,,rompimento cansado: 27 candles antes; esperar pullback
+10,2:46:29,CMCSA,1D,Rudá,ltb,nao_entra,,,,,,,,,falhou,subida em deriva sem zigue-zague; sem print
+10,3:16:43,NDX,1D,Rudá,ltb,nao_entra,,,2023-09,,,,,,,'Esse rompimento eu não pego. Atualizo' (ainda fora da área)
+10,3:19:44,NDX,1D,Rudá,ltb,entra,,,2023-10,,,~14900,,,stop (3 stops seguidos),"fundo de canal de alta, saída de pullback; era uma bandeira"
+10,3:23:00,NDX,1D,Rudá,ltb,entra,2023-07,2023-10,2023-11,,,15296,15030.96,,ganho (+6637; pagou 3 stops),correção precisa de pivô; alvo 50% do canal não mandatório
+11,0:24:17,AMD,1D,Rudá,outro,entra,,,2022-04-05,,,~119.76,topo do candle,,ganho ~25% (~5:1),venda no rompimento de LT de alta (pullback de baixa); 9 confluências; saída antes do earnings
+11,0:44:13,AMD,1D,Rudá,caixote,entra,2022-04-12,2022-04-29,2022-04,98.69,~96,,topo do pavio do 2º candle,acima da caixinha,stop movido,caixinha na queda (posição vendida); fechamento acima de 50% = sai
+11,0:54:47,AMD,1D,Rudá,outro,nao_entra,,,2022-08-02,,,,,,,6º candle esticado/meio de movimento; esperar pullback
+11,1:00:14,AMD,1D,Rudá,caixote,entra,2022-10,2022-10,2022-10,~60,~55.5,61.47,candle de ignição,56.30,stop (-57),caixinha na área de interesse + candle de exaustão; pânico abaixo de 50% da caixinha
+11,1:01:50,AMD,1D,Rudá,caixote,entra,2022-10,2022-11,2022-11-16,~64,~56,,,56.30,ganho (+175),recompra após fechar fora; caixinha virou caixona; 5 cruzou 20
+11,1:05:34,AMD,1D,Rudá,caixote,entra,,,2022-12,,,,,,stop,rompimento; jogou para dentro
+11,1:07:12,AMD,1D,Rudá,caixote,pullback,,,2023-01,,,70.80,,65.37,stop (2 stops / 2 gains ~$30),entrada no rompimento após pullback na caixinha com OBV rompendo
+11,1:46:17,AAPL,1D,Jessé,ltb,entra,,,2023-01,,,,,~50 USD,ganho ('Três finalizado'),LTB desde ago/2022 costurando a 20; rompeu perto da 200
+11,2:05:05,AAPL,1D,Jessé,caixote,entra,2023-02,2023-03,2023-03,,,,,,ganho,caixinha no 3º toque após rompimento da LT; piramidou e subiu stop
+11,2:26:27,AAPL,1D,Jessé,outro,nao_entra,,,,,,,,,,novo topo sem OBV: não adiciona/não entra
+14,0:25:41,SILVER,1D,Renato,caixote,nao_entra,2024-01,2024-02,2024-02,,,,,,,primeira caixinha vinda do fundo: não pega
+14,0:27:12,SILVER,1D,Renato,caixote,entra,,,2024-03,,,~25.0,~24.7,,stop (~-25),2ª caixinha; precipitada: 10% acima da MM50
+14,0:30:56,SILVER,1D,Renato,outro,entra,,,2024-03,,,,,,0x0,reentrada no toque da 20/encostar na 5
+14,1:11:39,NVDA,1D,Davi,ltb,entra,2025-04,2025-05,2025-05,,,117.05,110.83,,ganho (+56.32),canal de baixa rompido + fechamento acima da caixinha + 50%; alvo 200/topo do canal
+15,0:42:03,AMZN,1D,Túlio,caixote,nao_entra,2023-09,2023-09,2023-09,~129.6,~123.4,,,,,caixinha no 50% do Fibo rompeu p/ baixo; sem estrutura de alta; ~1:1
+15,0:46:33,AMZN,1D,Túlio,ltb,nao_entra,,,2023-10,,,,,,,'vida real': esperar topo + pullback + rompimento
+15,0:52:30,AMZN,1D,Túlio,ltb,entra,2023-09,2023-10,2023-10,~133,~124,~132.71,mínima/candle de ignição,,ganho (risco 65 -> +167),rompeu LTB e 50% sem romper a caixinha; saiu esticado ~7% da 20
+15,1:18:33,WTI,1D,Nelson/Anielson,caixote,entra,2024-10,2024-12,2024-12,~72,~67.5,~69.77,~68.08,,ganho (~10:1),caixa + LTB; ativação no rompimento (sem gap)
+15,2:52:28,(n/l),1D,aluno,caixote,entra,,,,,,,50% da caixinha,,,entrada pela caixinha sem romper LT; piramidou; sem print
+15,3:38:42,BTCUSD,1D,Rudá,caixote,entra,2024-08,2024-11,2024-11,~70000,~52500,,,,ganho 5-6% em 2 dias,"consolidação 2-3 meses; 'um, dois candles, tchau'"
+15,3:42:20,BTCUSD,1D,Rudá,caixote,entra,2025-02,2025-04,2025-04,~95000,~76000,,,,ganho,consolidação ~91 dias

@@ -1,0 +1,256 @@
+"""Setup "caixa do Rudá" (v3) — refeito a partir dos REPLAYS candle a candle das aulas 07–15, 22 e 25.
+
+O que mudou em relação ao caixote v1 (rudasys/setups/caixote.py):
+  - DOIS níveis de caixa. "Caixinha de 2–3 candles sozinha é gatilho, não contexto" (A10 0:20–0:26):
+      * CAIXONA = o contexto: acumulação grande, traçada por abertura/fechamento, amplitude típica ~20% (A10 0:17);
+      * CAIXINHA = o "pivô de pré-rompimento": >= 3 candles, um dentro do outro (A09 26:20), na parte de cima
+        da caixona, segurando os 50% e de preferência o "50% do 50%" (75%) (A12 48:30; A08 3:43 "mão cheia").
+  - Gatilho: fechamento acima do topo da caixona saindo da caixinha (ação entra no fechamento, A08 2:39).
+  - Sem caixinha em cima (rompeu direto/esticado) -> NÃO entra no rompimento: "O pullback é regra" (A11 0:54;
+    A12 37:21; A08 2:34). Entrada no pullback = superação da máxima do candle de pullback (A10 0:19).
+  - Recusas dos replays: rompimento a ~10% da MM50 ("precipitado", A14 0:29); 5–6 candles seguidos
+    ("rompimento cansado", A11 0:54); afastado >7% da EMA20 (A15 0:58); sem média no candle (A15 0:52);
+    sem espaço até a trava (A08 4:23); earnings à frente (A22 3:26); OBV que não aponta para cima (A10 2:30).
+  - Classe A ("mão cheia", 2%): caixinha no 50% do 50% + MM50 embaixo + OBV rompendo (advanced breakout).
+    Classe B (1%): estrutura no 50% sem todo o resto ("OBV que não rompe topo = meia mão", A08 21:39).
+Tudo sem olhar o futuro: só dados até o fechamento do dia t.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from ..indicators import adicionar_padrao
+from ..primitives.pivots import zigzag
+from .ltb import varrer_ltb
+
+
+@dataclass(frozen=True)
+class ParamsRuda:
+    caixinha_min: int = 3
+    caixinha_max: int = 15
+    caixinha_altura_atr: float = 2.0        # calibrar: caixinha apertada ("um dentro do outro")
+    caixona_min: int = 20
+    caixona_max: int = 250
+    caixona_altura_max: float = 0.35        # ~20% típico (A10); aceita até 35%
+    caixona_altura_min: float = 0.06
+    toque_tol_atr: float = 0.6
+    dist_mm50_max: float = 0.15             # A14 0:29 (10% era para a 1ª caixinha vinda do fundo; NVDA jan/24, que ele operou, estava a ~11%)
+    dist_ema20_max: float = 0.12            # A15 0:58 fala de 7% para APERTAR/ZERAR após o rompimento; na entrada usamos 12%
+    candles_seguidos_max: int = 5           # A11 0:54
+    pullback_janela: int = 10               # dias para o pullback acontecer depois de um rompimento sem estrutura
+    obstaculo_k_atr: float = 2.0
+
+
+def _toques(serie, outro, nivel, tol, afast):
+    n, saiu = 0, True
+    for i in range(len(serie)):
+        if abs(outro[i] - nivel) >= afast:
+            saiu = True
+        if abs(serie[i] - nivel) <= tol and saiu:
+            n, saiu = n + 1, False
+    return n
+
+
+def _caixinha(ca, cb, t, atr, p):
+    """Maior caixinha (3..15 candles) terminando em t-1, com corpos dentro de caixinha_altura_atr."""
+    melhor = None
+    for n in range(p.caixinha_min, p.caixinha_max + 1):
+        if t - n < 1:
+            break
+        a, b = ca[t - n:t].max(), cb[t - n:t].min()
+        if a - b > p.caixinha_altura_atr * atr:
+            break
+        melhor = (n, a, b)
+    return melhor
+
+
+def _caixona(ca, cb, fim, atr, p):
+    """Maior caixona (20..250 candles) terminando em `fim` (exclusive), corpos, 2+ toques em cima e embaixo."""
+    melhor = None
+    for L in range(p.caixona_min, min(p.caixona_max, fim) + 1, 2):
+        a, b = ca[fim - L:fim], cb[fim - L:fim]
+        T, F = a.max(), b.min()
+        alt = (T - F) / T
+        if alt > p.caixona_altura_max:
+            break
+        if alt < p.caixona_altura_min:
+            continue
+        af = 0.5 * (T - F)
+        if _toques(a, b, T, p.toque_tol_atr * atr, af) >= 2 and _toques(b, a, F, p.toque_tol_atr * atr, af) >= 2:
+            melhor = (L, T, F)
+    return melhor
+
+
+def varrer_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda = ParamsRuda(),
+                desde: pd.Timestamp | None = None, earnings: np.ndarray | None = None) -> pd.DataFrame:
+    df = adicionar_padrao(df_bruto)
+    n = len(df)
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    ca, cb = np.maximum(o, c), np.minimum(o, c)
+    atr = df["atr14"].to_numpy()
+    e5, e10, e20 = df["ema5"].to_numpy(), df["ema10"].to_numpy(), df["ema20"].to_numpy()
+    m50, m200 = df["sma50"].to_numpy(), df["sma200"].to_numpy()
+    obv = df["obv"].to_numpy()
+    pos = {d: i for i, d in enumerate(df.index)}
+    zz = zigzag(df, k=p.obstaculo_k_atr)
+    zz = zz[zz["tipo"] == "topo"]
+    zt = np.array([pos[d] for d in zz["date"]]); zc = np.array([pos[d] for d in zz["confirmado_em"]]); zp = zz["preco"].to_numpy(float)
+    datas = df.index.to_numpy()
+    # configuração favorita (A10 2:38): LT rompida + caixinha. Dias em que uma LTB COM estrutura foi rompida:
+    lt = varrer_ltb(df_bruto, usa_volume, desde=desde)
+    lt_dias = set()
+    if not lt.empty:
+        for d in lt.loc[lt["item_estrutura"], "date"]:
+            i = pos.get(d)
+            if i is not None:
+                lt_dias.update(range(i, i + 6))       # LT rompida nos últimos 5 dias
+    sinais = []
+    pendentes: list[dict] = []          # rompimentos sem estrutura esperando o pullback
+    for t in range(60, n):
+        if desde is not None and df.index[t] < desde:
+            continue
+        a14 = atr[t - 1]
+        if not np.isfinite(a14) or not np.isfinite(m50[t]):
+            continue
+        # ---------- entradas no pullback (rompimentos anteriores sem estrutura) ----------
+        ainda = []
+        for pe in pendentes:
+            if t - pe["t"] > p.pullback_janela or c[t] < pe["meio"]:
+                continue                                   # passou do prazo ou perdeu o 50%: desiste
+            if pe.get("pb") is None:
+                if c[t] < c[t - 1]:                        # primeiro candle de pullback
+                    pe["pb"] = t
+                ainda.append(pe)
+                continue
+            gatilho = h[pe["pb"]] if t > pe["pb"] else None
+            if gatilho is not None and c[t] > gatilho:     # superou a máxima do candle de pullback
+                sinais.append(_sinal(df, t, "pullback", pe["T"], pe["F"], pe["cx_a"], pe["cx_b"], pe["L"], pe["n"],
+                                     usa_volume, p, zt, zc, zp, earnings, datas, extra={"t_rompeu": pe["t"]}))
+                continue
+            if l[t] < l[pe["pb"]]:
+                pe["pb"] = t                               # o pullback continuou: o candle de referência anda
+            ainda.append(pe)
+        pendentes = ainda
+        # ---------- rompimento ----------
+        cx = _caixinha(ca, cb, t, a14, p)
+        cxo = None
+        if cx is not None:
+            nn, cx_a, cx_b = cx
+            cxo = _caixona(ca, cb, t - nn, a14, p)
+        if cxo is None and cx is not None and t in lt_dias:
+            nn, cx_a, cx_b = cx
+            if c[t] > cx_a and c[t - 1] <= cx_a:
+                sinais.append(_sinal(df, t, "caixinha+LTB", cx_a, cx_b, cx_a, cx_b, nn, 0, usa_volume, p,
+                                     zt, zc, zp, earnings, datas))
+                continue
+        if cxo is None:
+            # sem caixinha: talvez rompimento direto de uma caixona (vai para a fila do pullback)
+            cxo2 = _caixona(ca, cb, t, a14, p)
+            if cxo2 is not None:
+                L, T, F = cxo2
+                if c[t] > T and c[t - 1] <= T:
+                    pendentes.append({"t": t, "T": T, "F": F, "meio": F + 0.5 * (T - F), "cx_a": T, "cx_b": F,
+                                      "L": L, "n": 0})
+            continue
+        L, T, F = cxo
+        topo_ref = max(T, cx_a)
+        if not (c[t] > topo_ref and c[t - 1] <= topo_ref):
+            continue
+        meio, q3 = F + 0.5 * (T - F), F + 0.75 * (T - F)
+        if cx_b < meio:
+            # caixinha não está na metade de cima: rompeu sem estrutura -> espera pullback
+            pendentes.append({"t": t, "T": T, "F": F, "meio": meio, "cx_a": cx_a, "cx_b": cx_b, "L": L, "n": nn})
+            continue
+        sinais.append(_sinal(df, t, "rompimento", T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, zp, earnings, datas))
+    return pd.DataFrame([s for s in sinais if s is not None])
+
+
+def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, zp, earnings, datas, extra=None):
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    atr = df["atr14"].to_numpy()
+    row = df.iloc[t]
+    a14 = atr[t - 1]
+    entrada = float(c[t])
+    meio, q3 = F + 0.5 * (T - F), F + 0.75 * (T - F)
+    obs = []
+    # stops (A08 4:21; A11 1:00; A25 3:10): tela = fechar abaixo do candle de rompimento (com um espacinho);
+    # pânico = abaixo de 50% da caixinha, no máximo o dobro do stop de tela
+    tela = float(l[t] - 0.1 * a14)
+    if entrada_tipo == "pullback":
+        tela = float(min(l[t], l[t - 1]) - 0.1 * a14)
+    if o[t] > h[t - 1]:
+        tela = min(tela, float(h[t - 1]))              # gap: stop fora do gap
+        obs.append("gap")
+    risco = entrada - tela
+    if risco < 0.25 * a14:
+        tela, risco = entrada - 0.25 * a14, 0.25 * a14
+    panico = max(cx_b + 0.5 * (cx_a - cx_b) - 0.1 * a14, entrada - 2 * risco)
+    panico = min(panico, tela)
+    # recusas dos replays
+    seguidos = 0
+    for k in range(t, max(t - 10, 0), -1):
+        if c[k] > c[k - 1]:
+            seguidos += 1
+        else:
+            break
+    dist_m50 = entrada / row["sma50"] - 1
+    dist_e20 = entrada / row["ema20"] - 1
+    tem_media = l[t] <= 1.01 * max(row["ema5"], row["ema10"], row["ema20"])
+    obv = df["obv"].to_numpy()
+    obv_alta = obv[t] > obv[max(0, t - 10)]
+    ini = max(0, t - max(L + nn, 10))
+    obv_rompeu = obv[t] >= np.nanmax(obv[ini:t])                          # OBV no topo da acumulação
+    obv_antes = np.nanmax(obv[max(0, t - 5):t]) >= np.nanmax(obv[ini:max(ini + 1, t - 5)])  # advanced
+    mm50_ok = bool(row["sma50"] <= meio + a14 and entrada > row["sma50"])
+    vis = (zc < t) & (zt >= t - 500) & (zt < ini)
+    acima = zp[vis][zp[vis] > max(entrada * 1.001, float(h[ini:t + 1].max()))]
+    obstaculo = float(acima.min()) if acima.size else None
+    espaco_r = (obstaculo - entrada) / risco if obstaculo else None
+    earn = False
+    if earnings is not None and len(earnings):
+        d0 = datas[t]
+        earn = bool(((earnings >= d0) & (earnings <= d0 + np.timedelta64(7, "D"))).any())
+    recusas = []
+    if dist_m50 > p.dist_mm50_max:
+        obs.append("longe da MM50")
+    if dist_e20 > p.dist_ema20_max:
+        recusas.append("afastado da EMA20")
+    if seguidos >= p.candles_seguidos_max:
+        recusas.append("rompimento cansado (candles seguidos)")
+    if not tem_media:
+        recusas.append("sem média no candle (esticado)")
+    if espaco_r is not None and espaco_r < 1:
+        obs.append("trava perto (topo antigo a menos de 1R)")
+    if usa_volume and not obv_alta:
+        recusas.append("OBV não aponta para cima")
+    if earn:
+        recusas.append("earnings nos próximos 7 dias")
+    if not (entrada > row["sma200"]) and np.isfinite(row["sma200"]):
+        obs.append("abaixo da 200")
+    estrutura_5050 = cx_b >= q3 - 0.25 * a14
+    advanced = (obv_rompeu or obv_antes) if usa_volume else True
+    if recusas:
+        classe = "descartar"
+    elif estrutura_5050 and mm50_ok and advanced and entrada_tipo in ("rompimento", "caixinha+LTB"):
+        classe = "A"
+    else:
+        classe = "B"
+    d = {
+        "date": df.index[t], "setup": "caixa_ruda", "entrada_tipo": entrada_tipo, "classe_trade": classe,
+        "topo": float(T), "fundo": float(F), "caixinha_topo": float(cx_a), "caixinha_fundo": float(cx_b),
+        "inicio_caixa": df.index[max(0, t - L - nn)], "candles_caixa": int(L), "candles_caixinha": int(nn),
+        "entrada": entrada, "stop": tela, "panico": float(panico), "risco_por_acao": risco,
+        "obstaculo": obstaculo, "espaco_r": espaco_r, "observacoes": "; ".join(recusas + obs),
+        "nota": int(estrutura_5050) + int(mm50_ok) + int(advanced) + int(not recusas),
+        "f_altura_pct": float((T - F) / T), "f_candles": float(L), "f_caixinha_pos": float((cx_b - F) / (T - F)),
+        "f_5050": float(estrutura_5050), "f_mm50": float(mm50_ok), "f_obv_advanced": float(advanced),
+        "f_dist_mm50": float(dist_m50), "f_dist_ema20": float(dist_e20), "f_seguidos": float(seguidos),
+        "f_risco_pct": float(risco / entrada), "f_risco_atr": float(risco / a14), "f_acima_200": float(entrada > row["sma200"]),
+        "f_pullback": float(entrada_tipo == "pullback"), "f_earnings": float(earn),
+    }
+    if extra:
+        d.update(extra)
+    return d

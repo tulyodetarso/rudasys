@@ -323,3 +323,112 @@ def gestao2(df: pd.DataFrame, t: int, entrada: float, panico: float, nivel: floa
     custo = sum((px + saida) * q for px, q in unidades) * p.custo_pct / r0
     return {"g_tipo": tipo, "g_r": float(bruto - custo), "g_dias": dias, "g_pico_r": float((pico - entrada) / r0),
             "g_adicoes": adicoes, "g_risco_pct": float(r0 / entrada)}
+
+
+# ---------------------------------------------------------------------------
+# Gestão v3 — pelos REPLAYS (A08, A10, A11, A13, A22, A25):
+#  - stop de TELA = fechar abaixo do candle de rompimento (com espacinho). Só no fechamento.
+#  - stop de PÂNICO = intraday, abaixo de 50% da caixinha, no máximo 2x o de tela ("o dobro do seu stop").
+#  - zero a zero: gap a favor no dia seguinte, ou já pagando 1:1 ("1:1 ou 1º alvo -> zero a zero", A11 0:42;
+#    "gap a favor leva stop para o zero", A22 0:50).
+#  - "sem trailing antes do movimento começar" (A25 3:12). Depois: trailing preferido = fechamento abaixo da EMA5
+#    (A25 3:20; A22 1:41), ou pelo fundo do último zigue-zague (A11 0:48).
+#  - 5 candles sem romper a máxima do candle de entrada: "aperta... já é saída" (A08 44:29, 1:50).
+#  - devolve no máximo 1/3 do ganho depois de 3:1 (A09 3:16).
+#  - zera antes do earnings (A08 4:26; A22 1:03).
+#  - piramidação: rompimento de nova caixinha com estrutura, +50%, só se a posição toda fica no 0x0 (A08 35:30).
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ParamsGestao3:
+    horizonte: int = 250
+    trailing: str = "ema5"          # ema5 | pivo | ema20
+    zero_a_zero_r: float = 1.0
+    devolucao_apos_r: float = 3.0
+    devolucao_max: float = 1 / 3
+    candles_sem_romper: int = 5
+    piramidar: bool = False
+    custo_pct: float = 0.0005
+
+
+def gestao3(df: pd.DataFrame, t: int, entrada: float, tela: float, panico: float,
+            fundos_pivo: np.ndarray, conf_pivo: np.ndarray, earnings: np.ndarray | None = None,
+            p: ParamsGestao3 = ParamsGestao3()) -> dict:
+    r0 = entrada - tela
+    if not (r0 > 0):
+        return {"g3_tipo": "sem_risco", "g3_r": np.nan}
+    panico = max(min(panico, tela), entrada - 2 * r0)
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    e5, e20, atr = df["ema5"].to_numpy(), df["ema20"].to_numpy(), df["atr14"].to_numpy()
+    ca, cb = np.maximum(o, c), np.minimum(o, c)
+    datas = df.index.to_numpy()
+    unidades = [(entrada, 1.0)]
+    stp, pan, pico, comecou, adicoes = tela, panico, h[t], False, 0
+    fim = min(len(df) - 1, t + p.horizonte)
+    saida, tipo, dias = None, "tempo", 0
+    for i in range(t + 1, fim + 1):
+        dias = i - t
+        if o[i] <= pan:
+            saida, tipo = o[i], "panico_gap"
+            break
+        if l[i] <= pan:
+            saida, tipo = pan, "panico"
+            break
+        if i == t + 1 and o[i] > h[t]:
+            comecou = True                                     # gap a favor
+        pico = max(pico, h[i])
+        ganho_r = (c[i] - entrada) / r0
+        if ganho_r >= p.zero_a_zero_r:
+            comecou = True
+        if comecou:
+            stp = max(stp, entrada)
+        if (pico - entrada) / r0 >= p.devolucao_apos_r:
+            stp = max(stp, entrada + (pico - entrada) * (1 - p.devolucao_max))
+        # saídas por fechamento
+        if c[i] < stp:
+            saida, tipo = c[i], ("tela" if stp < entrada else ("zero_a_zero" if stp == entrada else "protegido"))
+            break
+        if comecou:
+            if p.trailing == "ema5" and c[i] < e5[i]:
+                saida, tipo = c[i], "perdeu_ema5"
+                break
+            if p.trailing == "ema20" and c[i] < e20[i]:
+                saida, tipo = c[i], "perdeu_ema20"
+                break
+            if p.trailing == "pivo":
+                ok = conf_pivo <= i
+                if ok.any():
+                    f = fundos_pivo[ok][-1]
+                    if f < c[i] and f > stp:
+                        stp = f
+        if not comecou and dias >= p.candles_sem_romper and pico <= h[t]:
+            saida, tipo = c[i], "nao_rompeu_5"
+            break
+        if earnings is not None and len(earnings) and i + 1 <= fim:
+            amanha = datas[i + 1] if i + 1 < len(datas) else datas[i]
+            if ((earnings > datas[i]) & (earnings <= amanha)).any():
+                saida, tipo = c[i], "antes_earnings"
+                break
+        if p.piramidar and comecou and adicoes < 2:
+            for n in range(3, 11):
+                if i - n <= t:
+                    break
+                a, b = ca[i - n:i].max(), cb[i - n:i].min()
+                if a - b > 2.0 * atr[i - 1]:
+                    break
+                if c[i] > a and c[i - 1] <= a:
+                    novas = unidades + [(c[i], 0.5)]
+                    medio = sum(px * q for px, q in novas) / sum(q for _, q in novas)
+                    novo = max(stp, l[i] - 0.1 * atr[i - 1])
+                    if novo >= medio:
+                        unidades, stp, adicoes = novas, novo, adicoes + 1
+                        pan = max(pan, b)
+                    break
+    if saida is None:
+        saida = c[fim]
+        if fim < t + p.horizonte:
+            tipo = "em_aberto"
+    bruto = sum((saida - px) * q for px, q in unidades) / r0
+    custo = sum((px + saida) * q for px, q in unidades) * p.custo_pct / r0
+    return {"g3_tipo": tipo, "g3_r": float(bruto - custo), "g3_dias": dias, "g3_pico_r": float((pico - entrada) / r0),
+            "g3_adicoes": adicoes}
