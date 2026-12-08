@@ -14,29 +14,42 @@ import requests
 UA = {"User-Agent": "Mozilla/5.0 rudasys"}
 
 
-def da_wikipedia() -> list[str]:
+SETOR_ETF = {"Information Technology": "XLK", "Financials": "XLF", "Health Care": "XLV",
+             "Consumer Discretionary": "XLY", "Consumer Staples": "XLP", "Energy": "XLE", "Industrials": "XLI",
+             "Materials": "XLB", "Utilities": "XLU", "Real Estate": "XLRE", "Communication Services": "XLC"}
+
+
+def _tabela(df: pd.DataFrame) -> pd.DataFrame:
+    col_setor = next(c for c in df.columns if "Sector" in c)
+    return pd.DataFrame({"simbolo": df["Symbol"].astype(str), "setor": df[col_setor].astype(str)})
+
+
+def da_wikipedia() -> pd.DataFrame:
     html = requests.get("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", headers=UA, timeout=30).text
-    return pd.read_html(io.StringIO(html))[0]["Symbol"].astype(str).tolist()
+    return _tabela(pd.read_html(io.StringIO(html))[0])
 
 
-def do_github() -> list[str]:
+def do_github() -> pd.DataFrame:
     url = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
-    return pd.read_csv(url)["Symbol"].astype(str).tolist()
+    return _tabela(pd.read_csv(url))
 
 
 def main() -> None:
     for f in (da_wikipedia, do_github):
         try:
-            simbolos = f()
-            if len(simbolos) > 400:
+            tab = f()
+            if len(tab) > 400:
                 break
         except Exception as e:  # noqa: BLE001
             print(f"{f.__name__} falhou: {e}")
     else:
         raise SystemExit("não consegui a lista do S&P 500")
-    df = pd.DataFrame({"simbolo": sorted(set(simbolos)), "classe": "acao"})
-    Path("universo/sp500.csv").write_text(df.to_csv(index=False))
-    print(f"{len(df)} ações em universo/sp500.csv")
+    tab = tab.drop_duplicates("simbolo").sort_values("simbolo")
+    tab["classe"] = "acao"
+    tab["etf_setor"] = tab["setor"].map(SETOR_ETF)
+    tab[["simbolo", "classe", "setor", "etf_setor"]].to_csv("universo/sp500.csv", index=False)
+    pd.DataFrame({"simbolo": sorted(SETOR_ETF.values()), "classe": "acao"}).to_csv("universo/etfs_setor.csv", index=False)
+    print(f"{len(tab)} ações em universo/sp500.csv; setores: {tab['setor'].value_counts().to_dict()}")
 
 
 if __name__ == "__main__":

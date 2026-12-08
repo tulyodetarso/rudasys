@@ -35,6 +35,9 @@ jobs:
       - run: python scripts/baixar_historico.py --lista universo/exemplos_ouro.csv
       - run: python scripts/baixar_historico.py --lista universo/calibracao_caixote.csv
       - run: python scripts/baixar_historico.py --lista universo/sp500.csv
+      - run: python scripts/baixar_historico.py --lista universo/etfs_setor.csv
+      - run: python scripts/baixar_earnings.py --lista universo/sp500.csv
+        continue-on-error: true
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -43,7 +46,7 @@ jobs:
       # publica os dados num branch separado (sobrescrito a cada vez) para análise fora do Actions
       - name: Publicar no branch 'dados'
         run: |
-          mkdir -p /tmp/pub && cp -r dados universo/sp500.csv /tmp/pub/
+          mkdir -p /tmp/pub && cp -r dados universo/sp500.csv universo/etfs_setor.csv /tmp/pub/
           cd /tmp/pub
           git init -q -b dados && git add -A
           git -c user.name="rudasys-bot" -c user.email="bot@rudasys.local" commit -q -m "dados $(date -u +%F)"
