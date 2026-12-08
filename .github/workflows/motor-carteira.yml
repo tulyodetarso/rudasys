@@ -32,6 +32,7 @@ jobs:
           git fetch -q --depth 1 origin resultados
           git show origin/resultados:_base_caixote.parquet > dados/_base_caixote.parquet
           git show origin/resultados:_base_ltb.parquet > dados/_base_ltb.parquet
+          git show origin/resultados:_base_ruda.parquet > dados/_base_ruda.parquet || true
       - run: python scripts/carteira.py
       - name: Publicar no branch 'resultados'
         run: |

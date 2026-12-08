@@ -104,14 +104,14 @@ def main() -> None:
     earn_por = {k: np.sort(g["data"].to_numpy()) for k, g in earn.groupby("simbolo")}
 
     bases = []
-    for setup in ("caixote", "ltb"):
+    for setup in ("caixote", "ltb", "ruda"):
         f = Path(a.dados) / f"_base_{setup}.parquet"
         if f.exists():
             b = pd.read_parquet(f)
             b["setup"] = setup
             bases.append(b)
     base = pd.concat(bases, ignore_index=True)
-    base = base[base["classe_regra"].isin(["A", "B"]) & base["g_r"].notna() & base["r"].notna()
+    base = base[base["classe_regra"].isin(["A", "B"]) & base["g_r"].notna()
                 & (base["date"] >= INICIO) & (base["date"] < FIM_DEV) & (base["classe_ativo"] == "acao")].copy()
     base["setor"] = base["simbolo"].map(setor)
     # saída aproximada em dias úteis (para saber quando a vaga da carteira libera)
@@ -147,15 +147,15 @@ def main() -> None:
         "mercado + setor + earnings": (base["mercado_favor"] == 1) & (base["setor_favor"] == 1) & (base["sem_earnings"] != 0),
     }
     linhas = []
-    for nome_setup, m_setup in (("caixote", base["setup"] == "caixote"), ("LTB", base["setup"] == "ltb"),
-                                ("caixote + LTB", pd.Series(True, index=base.index))):
+    for nome_setup, m_setup in (("caixa Rudá v3", base["setup"] == "ruda"), ("caixote v1", base["setup"] == "caixote"),
+                                ("LTB", base["setup"] == "ltb")):
         for nome_f, m_f in filtros.items():
             for so_a in (False, True):
                 sel = base[m_setup & m_f & ((base["classe_regra"] == "A") if so_a else True)]
                 if len(sel) < 30:
                     continue
-                for nome_s, col in (("alvo fixo", "r"), ("gestão antiga", "gi_r"), ("gestão 2 camadas", "g_r"),
-                                    ("2 camadas + pirâmide", "gp_r")):
+                for nome_s, col in (("alvo fixo", "r"), ("trailing pivô / antiga", "gi_r"), ("EMA5 / 2 camadas", "g_r"),
+                                    ("+ pirâmide", "gp_r")):
                     res = simular(sel, col, max_pos=a.max_pos)
                     linhas.append({"setup": nome_setup, "filtro": nome_f, "classes": "só A" if so_a else "A e B",
                                    "saída": nome_s, "sinais": len(sel), **res})
