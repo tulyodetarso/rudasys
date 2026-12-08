@@ -215,3 +215,111 @@ def gestao(df: pd.DataFrame, t: int, entrada: float, stop: float, topo: float,
     custo = sum((px + saida) * q for px, q in unidades) * p.custo_pct / r0
     return {"g_tipo": tipo, "g_r": float(bruto - custo), "g_dias": dias, "g_pico_r": float((pico - entrada) / r0),
             "g_adicoes": adicoes}
+
+
+# ---------------------------------------------------------------------------
+# Gestão v2 — STOP EM DUAS CAMADAS, como o Rudá descreve (Aulas 08, 10, 24, 26, 27):
+#  - stop de PÂNICO (intraday, ordem na corretora): na estrutura, mais abaixo
+#    (caixote: 50% da caixa; LTB: o fundo mais alto), no máximo a 2R ("o dobro do normal"). 1R = stop técnico.
+#  - stop de TELA (só no FECHAMENTO): "a operação só acaba em fechamento abaixo do nível";
+#    fechou de volta dentro da caixa / abaixo da LT = rompimento falhou, sai; e o "candle que não pode voltar"
+#    (o candle do rompimento): fechou abaixo da mínima dele, sai.
+#  - entrada no fechamento do candle do rompimento (últimos 5 minutos): o gap do dia seguinte já é a favor.
+#  - stop só se move em área positiva: trailing pelo último fundo de zigue-zague (fechamento abaixo dele = sai);
+#  - 0x0 obrigatório ao pagar 3:1; devolve no máximo 1/3 do ganho;
+#  - "depois de ~5 candles sem romper, aperte ou saia": sem máxima nova acima do candle do rompimento
+#    em 5 candles e ainda abaixo de 0,5R -> sai no fechamento.
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ParamsGestao2:
+    horizonte: int = 250
+    zero_a_zero_r: float = 3.0
+    devolucao_max: float = 1 / 3
+    estagnacao_candles: int = 5
+    estagnacao_abaixo_r: float = 0.5
+    piramidar: bool = False
+    adicao: float = 0.5
+    max_adicoes: int = 2
+    caixinha_min: int = 3
+    caixinha_max: int = 10
+    caixinha_altura_atr: float = 1.5
+    custo_pct: float = 0.0005
+
+
+def gestao2(df: pd.DataFrame, t: int, entrada: float, panico: float, nivel: float,
+            fundos_pivo: np.ndarray, conf_pivo: np.ndarray, p: ParamsGestao2 = ParamsGestao2(),
+            stop_tecnico: float | None = None) -> dict:
+    # 1R = distância até o stop técnico (o "normal"); o pânico fica no máximo a 2R ("o dobro do normal", Aula 26)
+    r0 = entrada - (stop_tecnico if stop_tecnico is not None else panico)
+    if r0 > 0:
+        panico = max(panico, entrada - 2 * r0)
+    if not (r0 > 0):
+        return {"g_tipo": "sem_risco", "g_r": np.nan}
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    atr = df["atr14"].to_numpy()
+    corpo_a, corpo_b = np.maximum(o, c), np.minimum(o, c)
+    nao_volta = l[t]                  # mínima do candle do rompimento
+    unidades = [(entrada, 1.0)]
+    pan, tela, pico, movido, adicoes = panico, nao_volta, entrada, False, 0
+    fim = min(len(df) - 1, t + p.horizonte)
+    saida, tipo, dias = None, "tempo", 0
+    for i in range(t + 1, fim + 1):
+        dias = i - t
+        # 1) pânico: ordem real, intraday
+        if o[i] <= pan:
+            saida, tipo = o[i], "panico_gap"
+        elif l[i] <= pan:
+            saida, tipo = pan, "panico"
+        if saida is not None:
+            break
+        pico = max(pico, h[i])
+        # 2) stop de tela: só no fechamento
+        if c[i] < nivel and not movido:
+            saida, tipo = c[i], "fechou_dentro"
+            break
+        if c[i] < tela:
+            saida, tipo = c[i], ("tela" if not movido else "trailing")
+            break
+        # 3) estagnação
+        if dias >= p.estagnacao_candles and pico <= h[t] and (c[i] - entrada) / r0 < p.estagnacao_abaixo_r:
+            saida, tipo = c[i], "estagnou"
+            break
+        # 4) condução: só em área positiva
+        if c[i] > entrada:
+            novo = tela
+            ok = conf_pivo <= i
+            if ok.any():
+                f = fundos_pivo[ok][-1]
+                if f < c[i]:
+                    novo = max(novo, f)
+            if (pico - entrada) / r0 >= p.zero_a_zero_r:
+                novo = max(novo, entrada, entrada + (pico - entrada) * (1 - p.devolucao_max))
+            if novo > tela:
+                tela = novo
+                movido = movido or tela >= entrada
+                pan = max(pan, tela - atr[i])      # o pânico acompanha, uma camada abaixo
+        # 5) piramidação: nova caixinha rompida, posição inteira no 0x0
+        if p.piramidar and movido and adicoes < p.max_adicoes:
+            for n in range(p.caixinha_min, p.caixinha_max + 1):
+                if i - n <= t:
+                    break
+                cx_a, cx_b = corpo_a[i - n:i].max(), corpo_b[i - n:i].min()
+                if cx_a - cx_b > p.caixinha_altura_atr * atr[i - 1]:
+                    break
+                if c[i] > cx_a + 0.1 * atr[i - 1] and c[i - 1] <= cx_a:
+                    novas = unidades + [(c[i], p.adicao)]
+                    medio = sum(px * q for px, q in novas) / sum(q for _, q in novas)
+                    novo_tela = max(tela, l[i])          # o candle que confirmou a nova caixinha não pode voltar
+                    if novo_tela >= medio:
+                        unidades, tela, adicoes = novas, novo_tela, adicoes + 1
+                        pan = max(pan, cx_b)
+                    break
+    if saida is None:
+        saida = c[fim]
+        if fim < t + p.horizonte:
+            tipo = "em_aberto"
+    bruto = sum((saida - px) * q for px, q in unidades) / r0
+    custo = sum((px + saida) * q for px, q in unidades) * p.custo_pct / r0
+    return {"g_tipo": tipo, "g_r": float(bruto - custo), "g_dias": dias, "g_pico_r": float((pico - entrada) / r0),
+            "g_adicoes": adicoes, "g_risco_pct": float(r0 / entrada)}

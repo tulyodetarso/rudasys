@@ -24,7 +24,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rudasys.backtest import ParamsGestao, ParamsSaida, gestao, monte_carlo, resultado, resumo  # noqa: E402
+from rudasys.backtest import (ParamsGestao, ParamsGestao2, ParamsSaida, gestao, gestao2, monte_carlo,  # noqa: E402
+                              resultado, resumo)
 from rudasys.data.base import Ativo, Classe  # noqa: E402
 from rudasys.indicators import adicionar_padrao  # noqa: E402
 from rudasys.primitives.pivots import zigzag  # noqa: E402
@@ -76,13 +77,23 @@ def processar(args) -> pd.DataFrame:
     zz = zz[zz["tipo"] == "fundo"]
     fp = zz["preco"].to_numpy(dtype=float)
     cp = np.array([pos[d] for d in zz["confirmado_em"]], dtype=float)
+    zf = zigzag(dfi, k=1.0)                       # zigue-zague mais fino para conduzir o stop
+    zf = zf[zf["tipo"] == "fundo"]
+    fp2 = zf["preco"].to_numpy(dtype=float)
+    cp2 = np.array([pos[d] for d in zf["confirmado_em"]], dtype=float)
     g1 = ParamsGestao(custo_pct=ps.custo_pct)
-    g2 = replace(g1, piramidar=True)
+    h1 = ParamsGestao2(custo_pct=ps.custo_pct)
+    h2 = replace(h1, piramidar=True)
     ges = []
     for r in s.itertuples():
-        a = gestao(dfi, pos[r.date], r.entrada, r.stop, r.topo, fp, cp, g1)
-        b = gestao(dfi, pos[r.date], r.entrada, r.stop, r.topo, fp, cp, g2)
-        ges.append({**a, **{"gp_" + k[2:]: v for k, v in b.items()}})
+        ti = pos[r.date]
+        antigo = gestao(dfi, ti, r.entrada, r.stop, r.topo, fp, cp, g1)
+        # stop de pânico na estrutura: caixote = 50% da caixa; LTB = fundo mais alto
+        panico = (r.fundo + 0.5 * (r.topo - r.fundo)) if setup == "caixote" else r.fundo
+        panico = min(panico, r.entrada - 0.25 * dfi["atr14"].iat[ti - 1])
+        a = gestao2(dfi, ti, r.entrada, panico, r.topo, fp2, cp2, h1, stop_tecnico=r.stop)
+        b = gestao2(dfi, ti, r.entrada, panico, r.topo, fp2, cp2, h2, stop_tecnico=r.stop)
+        ges.append({**a, **{"gp_" + k[2:]: v for k, v in b.items()}, "gi_r": antigo["g_r"], "gi_tipo": antigo["g_tipo"]})
     out = pd.concat([s.reset_index(drop=True), pd.DataFrame(res), pd.DataFrame(ges)], axis=1)
     # mercado a favor: S&P 500 acima da média de 200 e média de 50 subindo (no dia do sinal)
     out["mercado_favor"] = out["date"].map(MERCADO).astype(float)
@@ -150,7 +161,8 @@ def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
         b2 = base[ok]
         linhas = []
         for (classe, merc), g in b2.groupby(["classe_regra", "mercado_favor"], dropna=False):
-            for nome, col in (("alvo fixo 100%", "r"), ("gestão Rudá", "g_r"), ("gestão + piramidação", "gp_r")):
+            for nome, col in (("alvo fixo 100%", "r"), ("gestão antiga (stop intraday)", "gi_r"),
+                              ("gestão Rudá 2 camadas", "g_r"), ("2 camadas + piramidação", "gp_r")):
                 linhas.append({"classe": classe, "mercado": {1.0: "a favor", 0.0: "contra"}.get(merc, "?"),
                                "saída": nome, "trades": len(g), "acerto": (g[col] > 0).mean(),
                                "expectativa_R": g[col].mean(), "mediana_R": g[col].median(),

@@ -154,7 +154,8 @@ def main() -> None:
                 sel = base[m_setup & m_f & ((base["classe_regra"] == "A") if so_a else True)]
                 if len(sel) < 30:
                     continue
-                for nome_s, col in (("alvo fixo", "r"), ("gestão Rudá", "g_r"), ("gestão + pirâmide", "gp_r")):
+                for nome_s, col in (("alvo fixo", "r"), ("gestão antiga", "gi_r"), ("gestão 2 camadas", "g_r"),
+                                    ("2 camadas + pirâmide", "gp_r")):
                     res = simular(sel, col, max_pos=a.max_pos)
                     linhas.append({"setup": nome_setup, "filtro": nome_f, "classes": "só A" if so_a else "A e B",
                                    "saída": nome_s, "sinais": len(sel), **res})
