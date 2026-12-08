@@ -1,7 +1,8 @@
 """Rodada diária do motor (roda sozinha no GitHub Actions depois do fechamento de NY).
 
 1. Atualiza os candles diários da lista de ativos (Yahoo, grátis).
-2. Procura rompimentos de caixote nos últimos dias.
+2. Caixa do Rudá v3 (replays): rompimentos e pullbacks dos últimos dias + o que está ARMANDO hoje
+   (caixona com caixinha de pré-rompimento, ou LT + caixinha, encostados no gatilho).
 3. Publica no Supabase: ativos, últimos 300 candles de cada um e os sinais.
 
     python scripts/rodada_diaria.py --lista universo/exemplos_ouro.csv --dias 10
@@ -22,7 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rudasys.data.quality import checar  # noqa: E402
 from rudasys.data.store import Armazem  # noqa: E402
 from rudasys.data.yahoo import Yahoo  # noqa: E402
-from rudasys.setups.caixote import varrer  # noqa: E402
+from rudasys.setups.caixa_ruda import armando_ruda, varrer_ruda  # noqa: E402
+from rudasys.setups.ltb import armando_ltb  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
 
 
@@ -37,7 +39,7 @@ def main() -> None:
     publicar = bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SECRET_KEY"))
     sb = None
     if publicar:
-        from rudasys.publicar import Supabase, linhas_candles, linhas_sinais
+        from rudasys.publicar import Supabase, linhas_candles, linhas_sinais_v3
         sb = Supabase()
         execucao = sb.inserir("execucoes", {"tarefa": "rodada_diaria"})
 
@@ -45,6 +47,12 @@ def main() -> None:
     hoje = date.today()
     corte = pd.Timestamp(hoje - timedelta(days=a.dias))
     resumo = {"ativos": 0, "sinais": 0, "erros": []}
+
+    earn = {}
+    ef = Path(a.dados) / "_earnings.parquet"
+    if ef.exists():
+        e = pd.read_parquet(ef)
+        earn = {k: g["data"].to_numpy() for k, g in e.groupby("simbolo")}
 
     for ativo in carregar(a.lista):
         try:
@@ -57,15 +65,23 @@ def main() -> None:
                 continue
             graves = checar(df.tail(300), ativo.classe)
             graves = graves[graves["tipo"].isin(["ohlc_incoerente", "preco_nao_positivo", "preco_faltando"])]
-            sinais = varrer(df[["open", "high", "low", "close", "volume"]], usa_volume=ativo.classe.usa_volume,
-                            desde=corte)
+            base = df[["open", "high", "low", "close", "volume"]].tail(700)
+            uv = ativo.classe.usa_volume
+            rom = varrer_ruda(base, usa_volume=uv, desde=corte, earnings=earn.get(ativo.simbolo))
+            lista = rom.to_dict("records") if not rom.empty else []
+            for f in (armando_ruda, armando_ltb):
+                r = f(base, usa_volume=uv)
+                if r:
+                    lista.append(r)
+            sinais = lista
             resumo["ativos"] += 1
             resumo["sinais"] += len(sinais)
             print(f"  {ativo.simbolo:8s} {df.index.max().date()}  sinais: {len(sinais)}  alertas graves: {len(graves)}")
             if sb:
                 sb.upsert("ativos", [{"simbolo": ativo.simbolo, "classe": ativo.classe.value}], "simbolo")
                 sb.upsert("candles", linhas_candles(ativo.simbolo, df), "simbolo,data")
-                sb.upsert("sinais", linhas_sinais(ativo.simbolo, sinais), "simbolo,setup,data")
+                # armando é de hoje: substitui o de ontem do mesmo ativo/setup ao virar rompimento ou sumir
+                sb.upsert("sinais", linhas_sinais_v3(ativo.simbolo, sinais), "simbolo,setup,data")
         except Exception as e:  # um ativo com problema não derruba a rodada
             resumo["erros"].append(f"{ativo.simbolo}: {type(e).__name__}: {e}"[:200])
             print(f"  !! {ativo.simbolo}: {e}")

@@ -35,10 +35,13 @@ export default function Painel() {
     })
   }, [])
 
-  const visiveis = useMemo(() => sinais.filter((s) =>
+  const ultimoArmando = sinais.filter((s) => s.fase === 'armando')[0]?.data
+  const armando = sinais.filter((s) => s.fase === 'armando' && s.data === ultimoArmando && s.classe_trade !== 'descartar')
+    .sort((a, b) => (a.classe_trade === b.classe_trade ? b.nota - a.nota : a.classe_trade === 'A' ? -1 : 1))
+  const visiveis = useMemo(() => sinais.filter((s) => s.fase !== 'armando').filter((s) =>
     filtro === 'todos' ? true : filtro === 'A' ? s.classe_trade === 'A' : s.classe_trade !== 'descartar'), [sinais, filtro])
   const ultimoDia = sinais[0]?.data
-  const doUltimoDia = sinais.filter((s) => s.data === ultimoDia && s.classe_trade !== 'descartar')
+  const doUltimoDia = sinais.filter((s) => s.data === ultimoDia && s.classe_trade !== 'descartar' && s.fase !== 'armando')
 
   return (
     <>
@@ -53,14 +56,39 @@ export default function Painel() {
       <section className="kpis" aria-label="Resumo">
         <div className="cartao"><div className="rot">Sinais válidos (14 dias)</div><div className="num">{sinais.filter((s) => s.classe_trade !== 'descartar').length}</div><div className="rot">trade A: {sinais.filter((s) => s.classe_trade === 'A').length}</div></div>
         <div className="cartao"><div className="rot">Último pregão analisado</div><div className="num azul">{doUltimoDia.length}</div><div className="rot">{fmtData(ultimoDia)} · rompimentos válidos</div></div>
+        <div className="cartao"><div className="rot">Armando (pode romper)</div><div className="num">{armando.length}</div><div className="rot">trade A: {armando.filter((s) => s.classe_trade === 'A').length}</div></div>
         <div className="cartao"><div className="rot">Trades abertos</div><div className="num">{abertos.length}</div><div className="rot">registrados no diário</div></div>
         <div className="cartao"><div className="rot">Janela de execução</div><div className="num">{nyAgora()}</div><div className="rot">15:55 de Nova York, no seu horário</div></div>
+      </section>
+
+      <section className="cartao" aria-label="Armando">
+        <div className="cab"><h2>Armando: o rompimento que pode vir</h2>
+          <span className="sub">Caixinha de pré-rompimento encostada no topo da caixona, ou LT + caixinha. Gatilho: fechar acima do preço.</span></div>
+        <div className="rolagem">
+          <table>
+            <thead><tr><th>Ativo</th><th>Figura</th><th>Tipo</th><th>Gatilho (fechar acima)</th><th>Stop previsto</th><th>Leitura</th><th><span className="sr">Abrir</span></th></tr></thead>
+            <tbody>
+              {armando.map((s) => (
+                <tr key={s.id}>
+                  <td><b>{s.simbolo}</b></td>
+                  <td>{s.setup === 'ltb' ? 'LT + caixinha' : 'Caixona + caixinha'} · {s.candles_caixa} candles</td>
+                  <td><span className={`tag ${s.classe_trade}`}>{'Trade ' + s.classe_trade}</span></td>
+                  <td className="mono">{fmt(s.entrada)}</td>
+                  <td className="mono vermelho">{fmt(s.stop)}</td>
+                  <td className="sub">{(s.observacoes ?? '').replace(/^armando:[^;]*;?\s*/, '') || '—'}</td>
+                  <td><a href={`#/ativo/${s.simbolo}?sinal=${s.id}`}>Abrir</a></td>
+                </tr>
+              ))}
+              {!armando.length && <tr><td colSpan={7} className="vazio">Nada armando no último pregão.</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <div className="linha">
         <section className="cartao largo" aria-label="Candidatos">
           <div className="cab">
-            <h2>Rompimentos de caixote</h2>
+            <h2>Rompimentos e pullbacks</h2>
             <div className="botoes">
               {(['validos', 'A', 'todos'] as const).map((f) => (
                 <button key={f} className={filtro === f ? 'chip on' : 'chip'} onClick={() => setFiltro(f)}>
@@ -77,10 +105,10 @@ export default function Painel() {
                   <tr key={s.id}>
                     <td><b>{s.simbolo}</b></td>
                     <td>{fmtData(s.data)}</td>
-                    <td>{s.tipo_caixa} · {s.candles_caixa} candles</td>
+                    <td>{s.setup === 'caixote' ? 'caixote v1 · ' : ''}{s.tipo_caixa} · {s.candles_caixa} candles</td>
                     <td><span className={`tag ${s.classe_trade}`}>{s.classe_trade === 'descartar' ? 'Descartar' : 'Trade ' + s.classe_trade}</span></td>
                     <td><span className={`tag fase-${s.fase}`}>{ROTULO_FASE[s.fase]}</span></td>
-                    <td className="mono">{s.nota}/7</td>
+                    <td className="mono">{s.nota}/{s.setup === 'caixote' ? 7 : 4}</td>
                     <td className="mono">{s.espaco_r == null ? 'livre' : fmt(s.espaco_r, 1) + 'R'}</td>
                     <td><a href={`#/ativo/${s.simbolo}?sinal=${s.id}`}>Abrir</a></td>
                   </tr>

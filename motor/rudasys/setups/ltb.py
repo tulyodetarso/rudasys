@@ -139,3 +139,72 @@ def varrer_ltb(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsLTB = P
             "f_estrutura": float(estrutura), "f_mm50": float(mm50_ok), "f_atr_pct": float(a14 / entrada),
         })
     return pd.DataFrame(sinais)
+
+
+def armando_ltb(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsLTB = ParamsLTB(),
+                dist_max_atr: float = 1.5, caixinha_altura_atr: float = 2.0) -> dict | None:
+    """'LT + caixinha' prestes a romper (configuração favorita do Rudá, A10 2:38): o preço corrige
+    lateralmente até uma LTB intacta, montando caixinha (>= 3 candles) a menos de dist_max_atr da linha,
+    com fundo mais alto (estrutura). Gatilho: fechar acima da linha e da caixinha."""
+    df = adicionar_padrao(df_bruto)
+    n = len(df)
+    if n < 80:
+        return None
+    t = n - 1
+    pos = {d: i for i, d in enumerate(df.index)}
+    zz = zigzag(df, k=p.k_pivo_atr)
+    tp = zz[(zz["tipo"] == "topo") & (zz["confirmado_em"] <= df.index[t])]
+    zf = zigzag(df, k=p.k_fundo_atr)
+    fd = zf[(zf["tipo"] == "fundo") & (zf["confirmado_em"] <= df.index[t])]
+    if len(tp) < 2 or len(fd) < 2:
+        return None
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    a14 = df["atr14"].iat[t]
+    ii = np.array([pos[d] for d in tp["date"]]); pp = tp["preco"].to_numpy(float)
+    ii, pp = ii[ii >= t - p.duracao_max], pp[ii >= t - p.duracao_max]
+    if len(ii) < 2:
+        return None
+    i2, p2 = ii[-1], pp[-1]
+    melhor = None
+    for j in range(len(ii) - 2, -1, -1):
+        i1, p1 = ii[j], pp[j]
+        if p1 <= p2 or t - i1 < p.duracao_min:
+            continue
+        L = _linha(i1, p1, i2, p2)
+        idx = np.arange(i1 + 1, t + 1)
+        if np.any(c[idx] > L(idx)):
+            continue
+        melhor = (i1, p1, L)
+    if melhor is None:
+        return None
+    i1, p1, L = melhor
+    nivel_amanha = float(L(t + 1))
+    if nivel_amanha - c[t] > dist_max_atr * a14:
+        return None
+    fi = np.array([pos[d] for d in fd["date"]]); fpp = fd["preco"].to_numpy(float)
+    if not (fi[-2] >= i1 and fpp[-1] > fpp[-2]):
+        return None                                        # sem fundo mais alto: LT sem estrutura
+    ca, cb = np.maximum(o, c), np.minimum(o, c)
+    nn = 0
+    for k in range(3, 16):
+        if ca[t - k + 1:t + 1].max() - cb[t - k + 1:t + 1].min() > caixinha_altura_atr * a14:
+            break
+        nn = k
+    if nn < 3:
+        return None
+    cx_a, cx_b = float(ca[t - nn + 1:t + 1].max()), float(cb[t - nn + 1:t + 1].min())
+    gatilho = max(nivel_amanha, cx_a)
+    obv = df["obv"].to_numpy()
+    obv_alta = bool(obv[t] > obv[t - 10]) if usa_volume else True
+    obv_lider = bool(obv[t] >= np.nanmax(obv[t - 19:t + 1])) if usa_volume else True
+    mm50_ok = bool(np.isfinite(df["sma50"].iat[t]) and df["sma50"].iat[t] < gatilho)
+    classe = "A" if (obv_lider and mm50_ok) else ("B" if obv_alta else "descartar")
+    tela = float(min(l[t], cx_b) - 0.1 * a14)
+    return {"date": df.index[t], "setup": "ltb", "entrada_tipo": "armando", "classe_trade": classe,
+            "topo": gatilho, "fundo": float(fpp[-1]), "caixinha_topo": cx_a, "caixinha_fundo": cx_b,
+            "inicio_caixa": df.index[i1], "candles_caixa": int(t - i1), "candles_caixinha": int(nn),
+            "entrada": float(gatilho), "stop": tela, "panico": float(fpp[-1]), "risco_por_acao": float(gatilho - tela),
+            "obstaculo": None, "espaco_r": None, "nota": int(obv_lider) + int(mm50_ok) + int(obv_alta) + 1,
+            "distancia_pct": float(gatilho / c[t] - 1),
+            "observacoes": f"armando: LT + caixinha; fechar acima de {gatilho:.2f} dispara"
+                           + ("; OBV na máxima antes do preço" if obv_lider else "")}

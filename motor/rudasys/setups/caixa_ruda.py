@@ -254,3 +254,63 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     if extra:
         d.update(extra)
     return d
+
+
+def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda = ParamsRuda(),
+                 dist_max_atr: float = 1.5) -> dict | None:
+    """O possível rompimento que está por vir (fase 'armando'), no último candle disponível.
+
+    É o que o Rudá procura ANTES de romper (A12 48:30 "pivô de pré-rompimento"; A22 3:21 screener
+    "OBV rompendo a máxima de 20 dias com o preço ainda abaixo da sua"):
+      - caixona de contexto;
+      - caixinha de >= 3 candles na metade de cima, segurando os 50% (idealmente o 50% do 50%),
+        encostada no topo (a menos de dist_max_atr ATR), ainda SEM ter fechado acima;
+      - MM50 por baixo; OBV apontando para cima (OBV na máxima antes do preço = advanced breakout).
+    Devolve o plano: gatilho (fechar acima do topo), stop de tela previsto e o de pânico.
+    """
+    df = adicionar_padrao(df_bruto)
+    t = len(df)                      # caixinha termina no último candle (t-1)
+    if t < 80:
+        return None
+    o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
+    ca, cb = np.maximum(o, c), np.minimum(o, c)
+    atr = df["atr14"].to_numpy()
+    a14 = atr[-1]
+    cx = _caixinha(ca, cb, t, a14, p)
+    if cx is None:
+        return None
+    nn, cx_a, cx_b = cx
+    cxo = _caixona(ca, cb, t - nn, a14, p)
+    if cxo is None:
+        return None
+    L, T, F = cxo
+    topo = max(T, cx_a)
+    meio, q3 = F + 0.5 * (T - F), F + 0.75 * (T - F)
+    if c[-1] > topo or cx_b < meio or topo - c[-1] > dist_max_atr * a14:
+        return None
+    row = df.iloc[-1]
+    obv = df["obv"].to_numpy()
+    obv_lider = bool(obv[-1] >= np.nanmax(obv[-20:])) if usa_volume else True
+    obv_alta = bool(obv[-1] > obv[-10]) if usa_volume else True
+    mm50_ok = bool(row["sma50"] <= meio + a14 and c[-1] > row["sma50"])
+    estrutura_5050 = cx_b >= q3 - 0.25 * a14
+    nota = int(estrutura_5050) + int(mm50_ok) + int(obv_lider) + int(obv_alta)
+    classe = "A" if (estrutura_5050 and mm50_ok and obv_lider) else ("B" if obv_alta else "descartar")
+    gatilho = float(topo)
+    tela_prevista = float(l[-1] - 0.1 * a14)        # vai virar a mínima do candle de rompimento
+    panico = float(cx_b + 0.5 * (cx_a - cx_b))
+    obs = []
+    if obv_lider and c[-1] < topo:
+        obs.append("OBV na máxima antes do preço (advanced breakout)")
+    if not obv_alta:
+        obs.append("OBV não aponta para cima")
+    return {
+        "date": df.index[-1], "setup": "caixa_ruda", "entrada_tipo": "armando", "classe_trade": classe,
+        "topo": float(T), "fundo": float(F), "caixinha_topo": float(cx_a), "caixinha_fundo": float(cx_b),
+        "inicio_caixa": df.index[max(0, t - L - nn)], "candles_caixa": int(L), "candles_caixinha": int(nn),
+        "entrada": gatilho, "stop": min(tela_prevista, gatilho - 0.25 * a14), "panico": panico,
+        "risco_por_acao": float(gatilho - min(tela_prevista, gatilho - 0.25 * a14)),
+        "obstaculo": None, "espaco_r": None, "nota": nota,
+        "distancia_pct": float(gatilho / c[-1] - 1),
+        "observacoes": "; ".join(["armando: fechar acima de %.2f dispara" % gatilho] + obs),
+    }

@@ -97,3 +97,35 @@ def linhas_sinais(simbolo: str, sinais: pd.DataFrame) -> list[dict]:
             "espaco_r": _limpo(s["espaco_r"]), "itens": itens, "observacoes": s.get("observacoes") or None,
         })
     return out
+
+
+def linhas_sinais_v3(simbolo: str, sinais: list[dict]) -> list[dict]:
+    """Sinais da caixa do Rudá v3 / LTB (rompendo, pullback, armando) no formato da tabela `sinais`."""
+    out = []
+    for s in sinais:
+        tipo = s.get("entrada_tipo", "")
+        obs = s.get("observacoes") or ""
+        fase = ("armando" if tipo == "armando" else "descartado" if s["classe_trade"] == "descartar"
+                else "esticado" if "esticado" in obs or "cansado" in obs else "rompendo")
+        esp = s.get("espaco_r")
+        itens = {
+            "faixa": True,
+            "estrutura": bool(s.get("f_5050", 1.0) or tipo in ("pullback", "armando")),
+            "volume": "OBV não aponta" not in obs,
+            "obv": bool(s.get("f_obv_advanced", 1.0 if "OBV na máxima" in obs else 0.0)),
+            "medias": bool(s.get("f_mm50", 1.0)),
+            "ignicao": "cansado" not in obs and "esticado" not in obs,
+            "espaco": esp is None or (isinstance(esp, float) and (math.isnan(esp) or esp >= 1)),
+        }
+        out.append({
+            "simbolo": simbolo, "setup": s.get("setup", "caixa_ruda"), "data": _limpo(s["date"]), "fase": fase,
+            "topo": _limpo(s["topo"]), "fundo": _limpo(s["fundo"]), "inicio_caixa": _limpo(s["inicio_caixa"]),
+            "candles_caixa": _limpo(s["candles_caixa"]),
+            "tipo_caixa": {"rompimento": "caixona + caixinha", "pullback": "pullback", "caixinha+LTB": "LT + caixinha",
+                           "armando": "armando"}.get(tipo, tipo),
+            "nota": _limpo(s.get("nota")), "classe_trade": s["classe_trade"], "entrada": _limpo(s["entrada"]),
+            "stop": _limpo(s["stop"]), "risco_por_acao": _limpo(s["risco_por_acao"]),
+            "obstaculo": _limpo(s.get("obstaculo")), "espaco_r": _limpo(esp), "itens": itens,
+            "observacoes": obs or None,
+        })
+    return out

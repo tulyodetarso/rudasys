@@ -15,7 +15,7 @@ concurrency: rodada-diaria
 jobs:
   rodada:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: motor
@@ -36,7 +36,7 @@ jobs:
           path: motor/dados
           key: dados-${{ github.run_id }}
           restore-keys: dados-
-      - run: python scripts/rodada_diaria.py --lista universo/exemplos_ouro.csv --dias ${{ inputs.dias || '10' }}
+      - run: python scripts/rodada_diaria.py --lista universo/diario.csv --dias ${{ inputs.dias || '10' }}
       - uses: actions/cache/save@v4
         if: always()
         with:
