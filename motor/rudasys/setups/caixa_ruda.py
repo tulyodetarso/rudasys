@@ -184,11 +184,16 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     if o[t] > h[t - 1]:
         tela = min(tela, float(h[t - 1]))              # gap: stop fora do gap
         obs.append("gap")
+    # DECISÃO 08/12 (Tulyo + teste): operar pelo STOP DE PÂNICO na estrutura = abaixo do fundo da caixinha
+    # (o pivô de pré-rompimento). O stop curto do candle tirava trades que depois pagavam: nas entradas do Rudá
+    # nos replays, o acerto foi de 73% para 91% e o resultado em R de risco máximo de +1,56 para +1,43;
+    # no universo, de -0,04R para ~0/+0,02R. A posição é dimensionada por esse stop (risco 2% A / 1% B).
+    tela_candle = tela
+    estrutura = float(cx_b - 0.1 * a14) if entrada_tipo != "pullback" else float(min(l[t], l[t - 1]) - 0.1 * a14)
+    panico = min(estrutura, entrada - 0.25 * a14)
+    tela = panico
     risco = entrada - tela
-    if risco < 0.25 * a14:
-        tela, risco = entrada - 0.25 * a14, 0.25 * a14
-    panico = max(cx_b + 0.5 * (cx_a - cx_b) - 0.1 * a14, entrada - 2 * risco)
-    panico = min(panico, tela)
+    obs.append("stop no fundo da caixinha (pânico); o candle de rompimento fica só como alerta: %.2f" % tela_candle)
     # recusas dos replays
     seguidos = 0
     for k in range(t, max(t - 10, 0), -1):
@@ -327,8 +332,8 @@ def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda 
         "date": df.index[-1], "setup": "caixa_ruda", "entrada_tipo": "armando", "classe_trade": classe,
         "topo": float(T), "fundo": float(F), "caixinha_topo": float(cx_a), "caixinha_fundo": float(cx_b),
         "inicio_caixa": df.index[max(0, t - L - nn)], "candles_caixa": int(L), "candles_caixinha": int(nn),
-        "entrada": gatilho, "stop": min(tela_prevista, gatilho - 0.25 * a14), "panico": panico,
-        "risco_por_acao": float(gatilho - min(tela_prevista, gatilho - 0.25 * a14)),
+        "entrada": gatilho, "stop": float(min(cx_b - 0.1 * a14, gatilho - 0.25 * a14)), "panico": float(min(cx_b - 0.1 * a14, gatilho - 0.25 * a14)),
+        "risco_por_acao": float(gatilho - min(cx_b - 0.1 * a14, gatilho - 0.25 * a14)),
         "obstaculo": None, "espaco_r": None, "nota": nota,
         "distancia_pct": float(gatilho / c[-1] - 1),
         "observacoes": "; ".join(["armando: fechar acima de %.2f dispara" % gatilho] + obs),

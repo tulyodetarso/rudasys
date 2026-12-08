@@ -199,11 +199,11 @@ def armando_ltb(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsLTB = 
     obv_lider = bool(obv[t] >= np.nanmax(obv[t - 19:t + 1])) if usa_volume else True
     mm50_ok = bool(np.isfinite(df["sma50"].iat[t]) and df["sma50"].iat[t] < gatilho)
     classe = "A" if (obv_lider and mm50_ok) else ("B" if obv_alta else "descartar")
-    tela = float(min(l[t], cx_b) - 0.1 * a14)
+    tela = float(min(cx_b, fpp[-1]) - 0.1 * a14)        # pânico na estrutura (fundo da caixinha / fundo mais alto)
     return {"date": df.index[t], "setup": "ltb", "entrada_tipo": "armando", "classe_trade": classe,
             "topo": gatilho, "fundo": float(fpp[-1]), "caixinha_topo": cx_a, "caixinha_fundo": cx_b,
             "inicio_caixa": df.index[i1], "candles_caixa": int(t - i1), "candles_caixinha": int(nn),
-            "entrada": float(gatilho), "stop": tela, "panico": float(fpp[-1]), "risco_por_acao": float(gatilho - tela),
+            "entrada": float(gatilho), "stop": tela, "panico": tela, "risco_por_acao": float(gatilho - tela),
             "obstaculo": None, "espaco_r": None, "nota": int(obv_lider) + int(mm50_ok) + int(obv_alta) + 1,
             "distancia_pct": float(gatilho / c[t] - 1),
             "observacoes": f"armando: LT + caixinha; fechar acima de {gatilho:.2f} dispara"
