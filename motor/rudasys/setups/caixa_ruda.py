@@ -42,6 +42,9 @@ class ParamsRuda:
     candles_seguidos_max: int = 5           # A11 0:54
     pullback_janela: int = 10               # dias para o pullback acontecer depois de um rompimento sem estrutura
     obstaculo_k_atr: float = 2.0
+    drift_max: float = 0.5           # v4: inclinação máxima dentro da caixa (em alturas)
+    visitas_min: int = 2             # v4: idas separadas ao topo e ao fundo
+    espaco_min: float = 1.5          # v4: espaço até o obstáculo, em R
 
 
 def _toques(serie, outro, nivel, tol, afast):
@@ -189,7 +192,9 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     # nos replays, o acerto foi de 73% para 91% e o resultado em R de risco máximo de +1,56 para +1,43;
     # no universo, de -0,04R para ~0/+0,02R. A posição é dimensionada por esse stop (risco 2% A / 1% B).
     tela_candle = tela
-    estrutura = float(cx_b - 0.1 * a14) if entrada_tipo != "pullback" else float(min(l[t], l[t - 1]) - 0.1 * a14)
+    # v4 (11/12): com gap, o stop vai abaixo do gap OU da caixinha, o que estiver mais baixo (o fundo anterior)
+    base_estr = min(float(h[t - 1]), float(cx_b)) if o[t] > h[t - 1] else float(cx_b)
+    estrutura = float(base_estr - 0.1 * a14) if entrada_tipo != "pullback" else float(min(l[t], l[t - 1]) - 0.1 * a14)
     panico = min(estrutura, entrada - 0.25 * a14)
     tela = panico
     risco = entrada - tela
@@ -221,6 +226,16 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     acima = zp[vis][zp[vis] > max(entrada * 1.001, float(h[ini:t + 1].max()))]
     obstaculo = float(acima.min()) if acima.size else None
     espaco_r = (obstaculo - entrada) / risco if obstaculo else None
+    # v4 (11/12): a caixa tem que ser RETÂNGULO, não rampa. drift = subida dos fechamentos dentro da caixa
+    # em alturas da caixa (regressão); visitas = idas separadas do corpo aos 15% de cima e de baixo.
+    i0c = max(0, t - L - nn)
+    seg = c[i0c:t]
+    H = float(T - F)
+    drift = float(np.polyfit(np.arange(len(seg)), seg, 1)[0] * len(seg) / H) if len(seg) >= 5 and H > 0 else np.nan
+    corpo_a = np.maximum(o[i0c:t], c[i0c:t]); corpo_b = np.minimum(o[i0c:t], c[i0c:t])
+    vis_topo = int(np.sum(np.diff(np.r_[0, (corpo_a >= T - 0.15 * H).astype(int)]) == 1))
+    vis_fundo = int(np.sum(np.diff(np.r_[0, (corpo_b <= F + 0.15 * H).astype(int)]) == 1))
+    retangulo = bool(np.isfinite(drift) and drift <= p.drift_max and min(vis_topo, vis_fundo) >= p.visitas_min)
     earn = False
     if earnings is not None and len(earnings):
         d0 = datas[t]
@@ -234,8 +249,13 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
         recusas.append("rompimento cansado (candles seguidos)")
     if not tem_media:
         recusas.append("sem média no candle (esticado)")
-    if espaco_r is not None and espaco_r < 1:
-        obs.append("trava perto (topo antigo a menos de 1R)")
+    if not retangulo:
+        recusas.append("não é retângulo (rampa %.2f, toques %d/%d)" % (drift, vis_topo, vis_fundo))
+    # A23 39:55 COO: "Tenho espaço até o 60" / "Tem espaço gráfico" -> obstáculo à esquerda a >= 1,5R
+    if espaco_r is not None and espaco_r < p.espaco_min:
+        recusas.append("sem espaço gráfico (obstáculo a %.1fR)" % espaco_r)
+    if espaco_r is None:
+        obs.append("sem obstáculo à esquerda (topo histórico): instável no teste")
     if usa_volume and not obv_alta:
         recusas.append("OBV não aponta para cima")
     if earn:
@@ -255,7 +275,8 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
             obs.append("OBV não rompeu a máxima de 20 (meia mão)")
     if recusas:
         classe = "descartar"
-    elif estrutura_5050 and mm50_ok and advanced and entrada_tipo in ("rompimento", "caixinha+LTB"):
+    elif espaco_r is not None:
+        # v4: classe A = retângulo + espaço gráfico + stop na estrutura (dev +0,20R, cofre 2025-26 +0,37R)
         classe = "A"
     else:
         classe = "B"
@@ -273,6 +294,7 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
         "f_pullback": float(entrada_tipo == "pullback"), "f_earnings": float(earn),
         "f_obv20": float(obv20) if usa_volume else np.nan, "f_obv_lider": float(obv_lider) if usa_volume else np.nan,
         "f_vol_x": vol_x if usa_volume else np.nan,
+        "f_drift": drift, "f_vis_topo": float(vis_topo), "f_vis_fundo": float(vis_fundo),
     }
     if extra:
         d.update(extra)
@@ -311,6 +333,21 @@ def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda 
     meio, q3 = F + 0.5 * (T - F), F + 0.75 * (T - F)
     if c[-1] > topo or cx_b < meio or topo - c[-1] > dist_max_atr * a14:
         return None
+    # v4: só alerta se a caixona for RETÂNGULO (não rampa) e tiver espaço gráfico até o obstáculo
+    i0c = max(0, t - L - nn); seg = c[i0c:t]; H = float(T - F)
+    drift = float(np.polyfit(np.arange(len(seg)), seg, 1)[0] * len(seg) / H) if len(seg) >= 5 and H > 0 else np.nan
+    vt = int(np.sum(np.diff(np.r_[0, (ca[i0c:t] >= T - 0.15 * H).astype(int)]) == 1))
+    vf = int(np.sum(np.diff(np.r_[0, (cb[i0c:t] <= F + 0.15 * H).astype(int)]) == 1))
+    if not (np.isfinite(drift) and drift <= p.drift_max and min(vt, vf) >= p.visitas_min):
+        return None
+    zz = zigzag(df, k=p.obstaculo_k_atr)
+    stop_prev = float(cx_b - 0.1 * a14)
+    tops = [float(x) for x in zz.loc[zz["tipo"] == "topo", "preco"].to_numpy()[-60:]] if "tipo" in zz else []
+    acima = [x for x in tops if x > topo * 1.001]
+    obst = min(acima) if acima else None
+    espaco = (obst - topo) / (topo - stop_prev) if obst and topo > stop_prev else None
+    if espaco is not None and espaco < p.espaco_min:
+        return None
     row = df.iloc[-1]
     obv = df["obv"].to_numpy()
     # screener do curso: OBV acima da máxima dos 20 anteriores com o preço AINDA abaixo da sua (advanced)
@@ -322,8 +359,8 @@ def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda 
     classe = "A" if (estrutura_5050 and mm50_ok and obv_lider) else ("B" if obv_alta else "descartar")
     gatilho = float(topo)
     tela_prevista = float(l[-1] - 0.1 * a14)        # vai virar a mínima do candle de rompimento
-    panico = float(cx_b + 0.5 * (cx_a - cx_b))
-    obs = []
+    panico = stop_prev                               # v4: stop na estrutura (fundo da caixinha)
+    obs = ["espaço gráfico %.1fR" % espaco if espaco is not None else "sem obstáculo à esquerda (topo histórico)"]
     if obv_lider and usa_volume:
         obs.append("OBV na máxima antes do preço (advanced breakout, screener do curso)")
     if not obv_alta:

@@ -22,7 +22,9 @@ import pandas as pd
 class ParamsSaida:
     horizonte: int = 60          # candles
     alvo_mult: float = 1.0       # 100% da altura da caixa
-    invalidacao: bool = True
+    # 11/12: era True = fechou abaixo do topo, saía (um stop de tela escondido no topo da caixa).
+    # Tirava ~40% dos trades no reteste normal. O Rudá sai pelo stop (pânico), não pelo reteste.
+    invalidacao: bool = False
     custo_pct: float = 0.0005    # por lado (ações ~0,05%; ajustar por classe)
 
 
