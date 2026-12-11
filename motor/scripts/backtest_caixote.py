@@ -32,6 +32,7 @@ from rudasys.primitives.pivots import zigzag  # noqa: E402
 from rudasys.data.store import Armazem  # noqa: E402
 from rudasys.setups.caixote import ParamsCaixote, varrer  # noqa: E402
 from rudasys.setups.ltb import varrer_ltb  # noqa: E402
+from rudasys.setups.lt_ruda import varrer_lt, simular_lt  # noqa: E402
 from rudasys.setups.caixa_ruda import varrer_ruda  # noqa: E402
 from rudasys.backtest import ParamsGestao3, gestao3  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
@@ -99,6 +100,29 @@ def processar(args) -> pd.DataFrame:
         out.insert(0, "classe_ativo", ativo.classe.value)
         out.insert(0, "simbolo", ativo.simbolo)
         return out
+    if setup == "lt":
+        earn = EARNINGS.get(ativo.simbolo)
+        s = varrer_lt(df, usa_volume=ativo.classe.usa_volume, desde=pd.Timestamp(desde), earnings=earn)
+        if s.empty:
+            return s
+        custo = CUSTO[ativo.classe.value]
+        e5 = df["close"].ewm(span=5, adjust=False).mean().to_numpy()
+        linhas = []
+        for r in s.itertuples():
+            ob = r.obstaculo if pd.notna(r.obstaculo) else None
+            v = {}
+            for modo in ("alvo", "protege", "ema5"):
+                x = simular_lt(df, r.t, r.direcao, r.entrada, r.stop, ob, modo, custo=custo, ema5=e5)
+                v["r" if modo == "alvo" else f"r_{modo}"] = x["r"]
+                v["tipo_saida" if modo == "alvo" else f"tipo_{modo}"] = x["tipo"]
+                v["dias" if modo == "alvo" else f"dias_{modo}"] = x["dias"]
+            linhas.append(v)
+        out = pd.concat([s.reset_index(drop=True), pd.DataFrame(linhas)], axis=1)
+        out["classe_regra"] = out["classe_trade"]
+        out["mercado_favor"] = out["date"].map(MERCADO).astype(float)
+        out.insert(0, "classe_ativo", ativo.classe.value)
+        out.insert(0, "simbolo", ativo.simbolo)
+        return out
     if setup == "ltb":
         s = varrer_ltb(df, usa_volume=ativo.classe.usa_volume, desde=pd.Timestamp(desde))
         if s.empty:
@@ -153,7 +177,7 @@ def main() -> None:
     ap.add_argument("--parte", type=int, default=None, help="processa só a fatia i de --de (para rodar em paralelo)")
     ap.add_argument("--de", type=int, default=1)
     ap.add_argument("--juntar", default=None, help="pasta com _base_parte_*.parquet: junta e gera o relatório")
-    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb", "ruda"])
+    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb", "ruda", "lt"])
     a = ap.parse_args()
     if a.juntar:
         partes = sorted(Path(a.juntar).rglob(f"_base_{a.setup}_parte_*.parquet")) or sorted(Path(a.juntar).rglob("_base_parte_*.parquet"))
@@ -187,6 +211,21 @@ def main() -> None:
 
 
 def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
+    if setup == "lt":
+        b = base[base["r"].notna()].copy()
+        b["cofre"] = b["date"] >= "2025-01-01"
+        linhas = []
+        for (d, cl, cf), g in b.groupby(["direcao", "classe_regra", "cofre"]):
+            for col in ("r", "r_protege", "r_ema5"):
+                linhas.append({"direção": d, "classe": cl, "período": "cofre 25-26" if cf else "dev 07-24",
+                               "saída": col, "trades": len(g), "acerto": (g[col] > 0).mean(), "R": g[col].mean()})
+        md = ["# Backtest LT do Rudá v2 (LTB compra, LTA venda)", "",
+              f"{len(base)} sinais em {base['simbolo'].nunique()} ativos, {base['date'].min().date()} → {base['date'].max().date()}.",
+              "Entrada no fechamento; stop de pânico na estrutura; saídas: r = alvo no topo anterior, r_protege = protege no alvo e conduz pela EMA5, r_ema5 = 0x0 em 1R e EMA5.", "",
+              pd.DataFrame(linhas).to_markdown(index=False, floatfmt=".3f"), ""]
+        (Path(raiz) / "_backtest_lt.md").write_text("\n".join(md), encoding="utf-8")
+        print("\n".join(md))
+        return
 
     fechados = base[base["r"].notna() & (base["tipo_saida"] != "em_aberto")]
     md = [f"# Backtest do {dict(ltb='rompimento de LTB', ruda='caixa do Rudá v3 (replays)').get(setup, 'caixote')}", "",

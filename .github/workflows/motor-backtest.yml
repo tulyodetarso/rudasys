@@ -7,7 +7,7 @@ on:
         description: "Quantos candidatos publicar para rotulagem"
         default: "600"
       setup:
-        description: "caixote ou ltb"
+        description: "caixote, ltb, ruda ou lt"
         default: "caixote"
 
 concurrency: backtest
