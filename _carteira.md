@@ -8,16 +8,16 @@ Cobertura dos dados: setor 93% dos sinais, earnings 99% (sem dado = não filtra)
 
 | setup         | filtro                     | classes   | saída                  |   sinais |   trades |   trades_ano |   acerto |   expectativa_R |   retorno_total |   ao_ano |   pior_queda |
 |:--------------|:---------------------------|:----------|:-----------------------|---------:|---------:|-------------:|---------:|----------------:|----------------:|---------:|-------------:|
-| caixa Rudá v3 | mercado                    | só A      | alvo fixo              |     5560 |     1018 |       66.385 |    0.467 |           0.130 |           6.403 |    0.139 |       -0.555 |
-| caixa Rudá v3 | sem filtro                 | só A      | alvo fixo              |     7224 |     1339 |       79.953 |    0.462 |           0.084 |           4.723 |    0.110 |       -0.542 |
-| caixa Rudá v3 | earnings                   | só A      | alvo fixo              |     7224 |     1339 |       79.953 |    0.462 |           0.084 |           4.723 |    0.110 |       -0.542 |
-| caixa Rudá v3 | mercado + setor + earnings | só A      | alvo fixo              |     4609 |      898 |       58.560 |    0.450 |           0.104 |           3.267 |    0.099 |       -0.461 |
-| caixa Rudá v3 | mercado                    | A e B     | alvo fixo              |    48030 |     1233 |       80.392 |    0.432 |           0.099 |           2.992 |    0.094 |       -0.508 |
+| caixa Rudá v3 | sem filtro                 | A e B     | alvo fixo              |     8685 |     1492 |       89.074 |    0.393 |           0.151 |          17.189 |    0.189 |       -0.337 |
+| caixa Rudá v3 | earnings                   | A e B     | alvo fixo              |     8685 |     1492 |       89.074 |    0.393 |           0.151 |          17.189 |    0.189 |       -0.337 |
+| caixa Rudá v3 | mercado                    | A e B     | alvo fixo              |     6894 |     1138 |       74.198 |    0.395 |           0.173 |           6.684 |    0.142 |       -0.319 |
+| caixa Rudá v3 | setor                      | A e B     | alvo fixo              |     6382 |     1164 |       69.594 |    0.390 |           0.130 |           4.476 |    0.107 |       -0.401 |
 | caixote v1    | mercado + setor + earnings | só A      | alvo fixo              |     1038 |      577 |       37.728 |    0.336 |           0.134 |           2.100 |    0.077 |       -0.424 |
+| caixa Rudá v3 | mercado + setor + earnings | A e B     | alvo fixo              |     5479 |      998 |       65.070 |    0.380 |           0.129 |           1.995 |    0.074 |       -0.309 |
 | caixote v1    | earnings                   | só A      | alvo fixo              |     1657 |      931 |       55.663 |    0.308 |           0.071 |           1.922 |    0.066 |       -0.403 |
-| caixa Rudá v3 | setor                      | só A      | alvo fixo              |     5525 |     1068 |       63.771 |    0.448 |           0.062 |           1.594 |    0.059 |       -0.515 |
 | caixote v1    | mercado                    | só A      | alvo fixo              |     1499 |      774 |       50.609 |    0.323 |           0.074 |           1.349 |    0.057 |       -0.531 |
-| caixa Rudá v3 | mercado                    | A e B     | trailing pivô / antiga |    48030 |     1206 |       78.631 |    0.393 |           0.102 |           1.301 |    0.056 |       -0.354 |
+| caixa Rudá v3 | mercado                    | só A      | trailing pivô / antiga |     1391 |      628 |       40.982 |    0.368 |           0.072 |           1.170 |    0.052 |       -0.373 |
+| caixa Rudá v3 | mercado                    | A e B     | trailing pivô / antiga |     6894 |     1140 |       74.328 |    0.372 |           0.080 |           1.075 |    0.049 |       -0.261 |
 | caixote v1    | setor                      | só A      | alvo fixo              |     1395 |      766 |       45.888 |    0.312 |           0.049 |           1.035 |    0.043 |       -0.477 |
 | caixote v1    | sem filtro                 | só A      | alvo fixo              |     1912 |     1022 |       61.104 |    0.298 |           0.032 |           1.036 |    0.043 |       -0.455 |
 
@@ -25,46 +25,46 @@ Cobertura dos dados: setor 93% dos sinais, earnings 99% (sem dado = não filtra)
 
 | setup         | filtro                     | classes   | saída                  |   sinais |   trades |   trades_ano |   acerto |   expectativa_R |   retorno_total |   ao_ano |   pior_queda |
 |:--------------|:---------------------------|:----------|:-----------------------|---------:|---------:|-------------:|---------:|----------------:|----------------:|---------:|-------------:|
-| caixa Rudá v3 | sem filtro                 | A e B     | alvo fixo              |    65820 |     1796 |      107.223 |    0.398 |           0.008 |           0.835 |    0.037 |       -0.513 |
-| caixa Rudá v3 | sem filtro                 | A e B     | trailing pivô / antiga |    65820 |     1768 |      105.551 |    0.385 |           0.065 |           1.015 |    0.043 |       -0.531 |
-| caixa Rudá v3 | sem filtro                 | A e B     | EMA5 / 2 camadas       |    65820 |     1768 |      105.551 |    0.433 |           0.015 |          -0.050 |   -0.003 |       -0.641 |
-| caixa Rudá v3 | sem filtro                 | A e B     | + pirâmide             |    65820 |     1768 |      105.551 |    0.410 |          -0.005 |          -0.378 |   -0.028 |       -0.744 |
-| caixa Rudá v3 | sem filtro                 | só A      | alvo fixo              |     7224 |     1339 |       79.953 |    0.462 |           0.084 |           4.723 |    0.110 |       -0.542 |
-| caixa Rudá v3 | sem filtro                 | só A      | trailing pivô / antiga |     7224 |     1339 |       79.953 |    0.386 |           0.051 |           0.966 |    0.041 |       -0.607 |
-| caixa Rudá v3 | sem filtro                 | só A      | EMA5 / 2 camadas       |     7224 |     1339 |       79.953 |    0.440 |           0.035 |           0.373 |    0.019 |       -0.624 |
-| caixa Rudá v3 | sem filtro                 | só A      | + pirâmide             |     7224 |     1339 |       79.953 |    0.417 |           0.015 |          -0.074 |   -0.005 |       -0.701 |
-| caixa Rudá v3 | mercado                    | A e B     | alvo fixo              |    48030 |     1233 |       80.392 |    0.432 |           0.099 |           2.992 |    0.094 |       -0.508 |
-| caixa Rudá v3 | mercado                    | A e B     | trailing pivô / antiga |    48030 |     1206 |       78.631 |    0.393 |           0.102 |           1.301 |    0.056 |       -0.354 |
-| caixa Rudá v3 | mercado                    | A e B     | EMA5 / 2 camadas       |    48030 |     1206 |       78.631 |    0.445 |           0.061 |           0.346 |    0.020 |       -0.431 |
-| caixa Rudá v3 | mercado                    | A e B     | + pirâmide             |    48030 |     1206 |       78.631 |    0.423 |           0.047 |           0.116 |    0.007 |       -0.513 |
-| caixa Rudá v3 | mercado                    | só A      | alvo fixo              |     5560 |     1018 |       66.385 |    0.467 |           0.130 |           6.403 |    0.139 |       -0.555 |
-| caixa Rudá v3 | mercado                    | só A      | trailing pivô / antiga |     5560 |     1016 |       66.255 |    0.377 |           0.055 |           0.865 |    0.041 |       -0.533 |
-| caixa Rudá v3 | mercado                    | só A      | EMA5 / 2 camadas       |     5560 |     1016 |       66.255 |    0.425 |           0.024 |           0.136 |    0.008 |       -0.610 |
-| caixa Rudá v3 | mercado                    | só A      | + pirâmide             |     5560 |     1016 |       66.255 |    0.404 |           0.003 |          -0.075 |   -0.005 |       -0.584 |
-| caixa Rudá v3 | setor                      | A e B     | alvo fixo              |    46300 |     1488 |       88.835 |    0.413 |           0.056 |           0.700 |    0.032 |       -0.379 |
-| caixa Rudá v3 | setor                      | A e B     | trailing pivô / antiga |    46300 |     1498 |       89.432 |    0.368 |           0.018 |          -0.196 |   -0.013 |       -0.628 |
-| caixa Rudá v3 | setor                      | A e B     | EMA5 / 2 camadas       |    46300 |     1498 |       89.432 |    0.433 |           0.002 |          -0.386 |   -0.029 |       -0.640 |
-| caixa Rudá v3 | setor                      | A e B     | + pirâmide             |    46300 |     1498 |       89.432 |    0.409 |          -0.025 |          -0.536 |   -0.045 |       -0.747 |
-| caixa Rudá v3 | setor                      | só A      | alvo fixo              |     5525 |     1068 |       63.771 |    0.448 |           0.062 |           1.594 |    0.059 |       -0.515 |
-| caixa Rudá v3 | setor                      | só A      | trailing pivô / antiga |     5525 |     1080 |       64.487 |    0.379 |           0.023 |           0.266 |    0.014 |       -0.585 |
-| caixa Rudá v3 | setor                      | só A      | EMA5 / 2 camadas       |     5525 |     1080 |       64.487 |    0.437 |           0.010 |           0.009 |    0.001 |       -0.591 |
-| caixa Rudá v3 | setor                      | só A      | + pirâmide             |     5525 |     1080 |       64.487 |    0.414 |          -0.019 |          -0.290 |   -0.020 |       -0.713 |
-| caixa Rudá v3 | earnings                   | A e B     | alvo fixo              |    65820 |     1796 |      107.223 |    0.398 |           0.008 |           0.835 |    0.037 |       -0.513 |
-| caixa Rudá v3 | earnings                   | A e B     | trailing pivô / antiga |    65820 |     1768 |      105.551 |    0.385 |           0.065 |           1.015 |    0.043 |       -0.531 |
-| caixa Rudá v3 | earnings                   | A e B     | EMA5 / 2 camadas       |    65820 |     1768 |      105.551 |    0.433 |           0.015 |          -0.050 |   -0.003 |       -0.641 |
-| caixa Rudá v3 | earnings                   | A e B     | + pirâmide             |    65820 |     1768 |      105.551 |    0.410 |          -0.005 |          -0.378 |   -0.028 |       -0.744 |
-| caixa Rudá v3 | earnings                   | só A      | alvo fixo              |     7224 |     1339 |       79.953 |    0.462 |           0.084 |           4.723 |    0.110 |       -0.542 |
-| caixa Rudá v3 | earnings                   | só A      | trailing pivô / antiga |     7224 |     1339 |       79.953 |    0.386 |           0.051 |           0.966 |    0.041 |       -0.607 |
-| caixa Rudá v3 | earnings                   | só A      | EMA5 / 2 camadas       |     7224 |     1339 |       79.953 |    0.440 |           0.035 |           0.373 |    0.019 |       -0.624 |
-| caixa Rudá v3 | earnings                   | só A      | + pirâmide             |     7224 |     1339 |       79.953 |    0.417 |           0.015 |          -0.074 |   -0.005 |       -0.701 |
-| caixa Rudá v3 | mercado + setor + earnings | A e B     | alvo fixo              |    38075 |     1146 |       74.719 |    0.415 |           0.052 |           0.719 |    0.036 |       -0.388 |
-| caixa Rudá v3 | mercado + setor + earnings | A e B     | trailing pivô / antiga |    38075 |     1149 |       74.915 |    0.383 |           0.049 |           0.242 |    0.014 |       -0.401 |
-| caixa Rudá v3 | mercado + setor + earnings | A e B     | EMA5 / 2 camadas       |    38075 |     1149 |       74.915 |    0.444 |           0.025 |           0.004 |    0.000 |       -0.374 |
-| caixa Rudá v3 | mercado + setor + earnings | A e B     | + pirâmide             |    38075 |     1149 |       74.915 |    0.421 |          -0.001 |          -0.216 |   -0.016 |       -0.449 |
-| caixa Rudá v3 | mercado + setor + earnings | só A      | alvo fixo              |     4609 |      898 |       58.560 |    0.450 |           0.104 |           3.267 |    0.099 |       -0.461 |
-| caixa Rudá v3 | mercado + setor + earnings | só A      | trailing pivô / antiga |     4609 |      908 |       59.212 |    0.372 |           0.007 |           0.117 |    0.007 |       -0.656 |
-| caixa Rudá v3 | mercado + setor + earnings | só A      | EMA5 / 2 camadas       |     4609 |      908 |       59.212 |    0.432 |          -0.006 |          -0.222 |   -0.016 |       -0.659 |
-| caixa Rudá v3 | mercado + setor + earnings | só A      | + pirâmide             |     4609 |      908 |       59.212 |    0.407 |          -0.041 |          -0.519 |   -0.047 |       -0.721 |
+| caixa Rudá v3 | sem filtro                 | A e B     | alvo fixo              |     8685 |     1492 |       89.074 |    0.393 |           0.151 |          17.189 |    0.189 |       -0.337 |
+| caixa Rudá v3 | sem filtro                 | A e B     | trailing pivô / antiga |     8685 |     1493 |       89.133 |    0.369 |           0.054 |           0.902 |    0.039 |       -0.331 |
+| caixa Rudá v3 | sem filtro                 | A e B     | EMA5 / 2 camadas       |     8685 |     1493 |       89.133 |    0.428 |           0.034 |           0.594 |    0.028 |       -0.300 |
+| caixa Rudá v3 | sem filtro                 | A e B     | + pirâmide             |     8685 |     1493 |       89.133 |    0.401 |           0.018 |          -0.071 |   -0.004 |       -0.487 |
+| caixa Rudá v3 | sem filtro                 | só A      | alvo fixo              |     1801 |      832 |       49.777 |    0.337 |           0.063 |           0.210 |    0.011 |       -0.452 |
+| caixa Rudá v3 | sem filtro                 | só A      | trailing pivô / antiga |     1801 |      833 |       49.837 |    0.357 |           0.071 |           0.969 |    0.041 |       -0.330 |
+| caixa Rudá v3 | sem filtro                 | só A      | EMA5 / 2 camadas       |     1801 |      833 |       49.837 |    0.421 |           0.040 |           0.103 |    0.006 |       -0.482 |
+| caixa Rudá v3 | sem filtro                 | só A      | + pirâmide             |     1801 |      833 |       49.837 |    0.385 |           0.000 |          -0.415 |   -0.032 |       -0.668 |
+| caixa Rudá v3 | mercado                    | A e B     | alvo fixo              |     6894 |     1138 |       74.198 |    0.395 |           0.173 |           6.684 |    0.142 |       -0.319 |
+| caixa Rudá v3 | mercado                    | A e B     | trailing pivô / antiga |     6894 |     1140 |       74.328 |    0.372 |           0.080 |           1.075 |    0.049 |       -0.261 |
+| caixa Rudá v3 | mercado                    | A e B     | EMA5 / 2 camadas       |     6894 |     1140 |       74.328 |    0.430 |           0.037 |           0.428 |    0.024 |       -0.275 |
+| caixa Rudá v3 | mercado                    | A e B     | + pirâmide             |     6894 |     1140 |       74.328 |    0.409 |           0.021 |          -0.078 |   -0.005 |       -0.416 |
+| caixa Rudá v3 | mercado                    | só A      | alvo fixo              |     1391 |      627 |       40.917 |    0.325 |           0.045 |          -0.002 |   -0.000 |       -0.481 |
+| caixa Rudá v3 | mercado                    | só A      | trailing pivô / antiga |     1391 |      628 |       40.982 |    0.368 |           0.072 |           1.170 |    0.052 |       -0.373 |
+| caixa Rudá v3 | mercado                    | só A      | EMA5 / 2 camadas       |     1391 |      628 |       40.982 |    0.427 |           0.044 |           0.459 |    0.025 |       -0.446 |
+| caixa Rudá v3 | mercado                    | só A      | + pirâmide             |     1391 |      628 |       40.982 |    0.390 |           0.000 |          -0.143 |   -0.010 |       -0.625 |
+| caixa Rudá v3 | setor                      | A e B     | alvo fixo              |     6382 |     1164 |       69.594 |    0.390 |           0.130 |           4.476 |    0.107 |       -0.401 |
+| caixa Rudá v3 | setor                      | A e B     | trailing pivô / antiga |     6382 |     1165 |       69.608 |    0.355 |           0.029 |           0.199 |    0.011 |       -0.336 |
+| caixa Rudá v3 | setor                      | A e B     | EMA5 / 2 camadas       |     6382 |     1165 |       69.608 |    0.419 |           0.028 |           0.236 |    0.013 |       -0.293 |
+| caixa Rudá v3 | setor                      | A e B     | + pirâmide             |     6382 |     1165 |       69.608 |    0.386 |           0.009 |          -0.181 |   -0.012 |       -0.387 |
+| caixa Rudá v3 | setor                      | só A      | alvo fixo              |     1284 |      586 |       35.548 |    0.323 |           0.037 |          -0.116 |   -0.007 |       -0.525 |
+| caixa Rudá v3 | setor                      | só A      | trailing pivô / antiga |     1284 |      586 |       35.548 |    0.346 |           0.055 |           0.305 |    0.016 |       -0.345 |
+| caixa Rudá v3 | setor                      | só A      | EMA5 / 2 camadas       |     1284 |      586 |       35.548 |    0.413 |           0.046 |           0.426 |    0.022 |       -0.324 |
+| caixa Rudá v3 | setor                      | só A      | + pirâmide             |     1284 |      586 |       35.548 |    0.377 |           0.011 |          -0.072 |   -0.005 |       -0.505 |
+| caixa Rudá v3 | earnings                   | A e B     | alvo fixo              |     8685 |     1492 |       89.074 |    0.393 |           0.151 |          17.189 |    0.189 |       -0.337 |
+| caixa Rudá v3 | earnings                   | A e B     | trailing pivô / antiga |     8685 |     1493 |       89.133 |    0.369 |           0.054 |           0.902 |    0.039 |       -0.331 |
+| caixa Rudá v3 | earnings                   | A e B     | EMA5 / 2 camadas       |     8685 |     1493 |       89.133 |    0.428 |           0.034 |           0.594 |    0.028 |       -0.300 |
+| caixa Rudá v3 | earnings                   | A e B     | + pirâmide             |     8685 |     1493 |       89.133 |    0.401 |           0.018 |          -0.071 |   -0.004 |       -0.487 |
+| caixa Rudá v3 | earnings                   | só A      | alvo fixo              |     1801 |      832 |       49.777 |    0.337 |           0.063 |           0.210 |    0.011 |       -0.452 |
+| caixa Rudá v3 | earnings                   | só A      | trailing pivô / antiga |     1801 |      833 |       49.837 |    0.357 |           0.071 |           0.969 |    0.041 |       -0.330 |
+| caixa Rudá v3 | earnings                   | só A      | EMA5 / 2 camadas       |     1801 |      833 |       49.837 |    0.421 |           0.040 |           0.103 |    0.006 |       -0.482 |
+| caixa Rudá v3 | earnings                   | só A      | + pirâmide             |     1801 |      833 |       49.837 |    0.385 |           0.000 |          -0.415 |   -0.032 |       -0.668 |
+| caixa Rudá v3 | mercado + setor + earnings | A e B     | alvo fixo              |     5479 |      998 |       65.070 |    0.380 |           0.129 |           1.995 |    0.074 |       -0.309 |
+| caixa Rudá v3 | mercado + setor + earnings | A e B     | trailing pivô / antiga |     5479 |      998 |       65.070 |    0.351 |           0.024 |           0.211 |    0.013 |       -0.362 |
+| caixa Rudá v3 | mercado + setor + earnings | A e B     | EMA5 / 2 camadas       |     5479 |      998 |       65.070 |    0.412 |           0.012 |           0.053 |    0.003 |       -0.352 |
+| caixa Rudá v3 | mercado + setor + earnings | A e B     | + pirâmide             |     5479 |      998 |       65.070 |    0.387 |          -0.005 |          -0.273 |   -0.021 |       -0.395 |
+| caixa Rudá v3 | mercado + setor + earnings | só A      | alvo fixo              |     1094 |      493 |       32.172 |    0.308 |           0.038 |           0.033 |    0.002 |       -0.554 |
+| caixa Rudá v3 | mercado + setor + earnings | só A      | trailing pivô / antiga |     1094 |      493 |       32.172 |    0.351 |           0.045 |           0.307 |    0.018 |       -0.336 |
+| caixa Rudá v3 | mercado + setor + earnings | só A      | EMA5 / 2 camadas       |     1094 |      493 |       32.172 |    0.416 |           0.043 |           0.493 |    0.026 |       -0.313 |
+| caixa Rudá v3 | mercado + setor + earnings | só A      | + pirâmide             |     1094 |      493 |       32.172 |    0.383 |           0.003 |          -0.114 |   -0.008 |       -0.465 |
 | caixote v1    | sem filtro                 | A e B     | alvo fixo              |    39280 |     2349 |      140.237 |    0.252 |           0.026 |           0.043 |    0.003 |       -0.442 |
 | caixote v1    | sem filtro                 | A e B     | trailing pivô / antiga |    39280 |     2348 |      140.178 |    0.240 |          -0.024 |          -0.522 |   -0.043 |       -0.534 |
 | caixote v1    | sem filtro                 | A e B     | EMA5 / 2 camadas       |    39280 |     2348 |      140.178 |    0.286 |           0.029 |          -0.040 |   -0.002 |       -0.573 |
