@@ -257,7 +257,8 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     if espaco_r is None:
         # backtest v4 (11/12): topo histórico ganhava até 2024 (+0,18R) e perdeu no cofre 2025-26
         # (−0,33R, n=716, IC todo negativo). A28c: topo histórico "muito difícil". Fica de fora.
-        recusas.append("topo histórico (sem obstáculo à esquerda para medir o espaço)")
+        # Mas A05/A06: no swing, comprar topo com estrutura pode -> classe B (meia mão, 1%), nunca A.
+        obs.append("topo histórico: meia mão (depende do regime; perdeu em 2008/11/15/18/22/25)")
     if usa_volume and not obv_alta:
         recusas.append("OBV não aponta para cima")
     if earn:
