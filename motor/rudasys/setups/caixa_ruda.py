@@ -255,7 +255,9 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     if espaco_r is not None and espaco_r < p.espaco_min:
         recusas.append("sem espaço gráfico (obstáculo a %.1fR)" % espaco_r)
     if espaco_r is None:
-        obs.append("sem obstáculo à esquerda (topo histórico): instável no teste")
+        # backtest v4 (11/12): topo histórico ganhava até 2024 (+0,18R) e perdeu no cofre 2025-26
+        # (−0,33R, n=716, IC todo negativo). A28c: topo histórico "muito difícil". Fica de fora.
+        recusas.append("topo histórico (sem obstáculo à esquerda para medir o espaço)")
     if usa_volume and not obv_alta:
         recusas.append("OBV não aponta para cima")
     if earn:
