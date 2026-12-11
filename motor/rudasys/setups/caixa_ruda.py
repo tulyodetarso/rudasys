@@ -284,7 +284,9 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
         # v4: classe A = retângulo + espaço gráfico + stop na estrutura (dev +0,20R, cofre 2025-26 +0,37R)
         classe = "A"
     else:
+        # B = só OBSERVAR: na carteira, somar B levou a queda a −70% e o cofre 25-26 a −0,17R (11/12)
         classe = "B"
+        obs.append("classe B: só observar (não somou na carteira)")
     d = {
         "date": df.index[t], "setup": "caixa_ruda", "entrada_tipo": entrada_tipo, "classe_trade": classe,
         "topo": float(T), "fundo": float(F), "caixinha_topo": float(cx_a), "caixinha_fundo": float(cx_b),
