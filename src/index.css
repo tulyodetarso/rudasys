@@ -61,3 +61,13 @@ textarea { min-height: 70px; padding: 10px 12px; }
 .ferramentas { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
 .ferramentas .chip:disabled { opacity: .4; cursor: default; }
 .dica-desenho { position: absolute; top: 8px; left: 8px; z-index: 4; background: #1E4FD8; color: #fff; font: 600 12px Inter, sans-serif; padding: 4px 8px; border-radius: 6px; pointer-events: none; }
+
+/* Mercado agora */
+.sessoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.sessao { background: #11151C; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--sec); }
+.sessao b { color: var(--texto); } .sessao.on { box-shadow: inset 3px 0 0 var(--verde); } .sessao.on span:last-child { color: var(--verde); }
+.barra-c { position: relative; height: 10px; background: #11151C; border-radius: 5px; }
+.barra-c::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--borda); }
+.barra-c span { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.barra-c .pos { left: 50%; background: var(--verde); } .barra-c .neg { right: 50%; background: var(--vermelho); }
+.grafico-dia { height: 380px; border-radius: 8px; overflow: hidden; }
