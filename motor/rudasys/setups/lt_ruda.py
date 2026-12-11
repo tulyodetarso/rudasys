@@ -46,7 +46,7 @@ class ParamsLT:
     esticado_atr: float = 1.5        # fechou a mais de 1,5 ATR da linha = esticado
     candles_seguidos_max: int = 5
     dist_ema20_max: float = 0.12
-    espaco_min: float = 1.5          # mesmo critério da caixa v4
+    espaco_min: float = 2.0          # backtest 11/12: 1,5R -> +0,33R; 2R -> +0,38R (dev); trava a <2R ~0R
     earnings_dias: int = 7
     caixinha_altura_atr: float = 2.0
 
@@ -122,7 +122,9 @@ def _varrer_compra(df_bruto: pd.DataFrame, usa_volume: bool, p: ParamsLT, desde,
         estrutura = bool(len(fp_) >= 2 and fp_[-1] > fp_[-2])
         fundo_estr = float(fp_[-1]) if len(fp_) else float(np.min(l[i1:t]))
         if not estrutura:
-            recusas.append("LT sem estrutura (sem fundo mais alto)")
+            # A09 4:21 "estrutura, mesmo escondida": no diário o fundo mais alto muitas vezes não aparece.
+            # Backtest 11/12: exigir o fundo mais alto VISÍVEL descartava trades melhores -> vira classe B.
+            obs.append("estrutura não visível no diário (fundo mais alto escondido?)")
         # stop de pânico na estrutura; com gap, abaixo do gap se for mais baixo
         base = fundo_estr
         if o[t] > h[t - 1]:
@@ -162,7 +164,7 @@ def _varrer_compra(df_bruto: pd.DataFrame, usa_volume: bool, p: ParamsLT, desde,
         if espaco_r is not None and espaco_r < p.espaco_min:
             recusas.append("sem espaço gráfico (trava a %.1fR)" % espaco_r)
         if obstaculo is None:
-            obs.append("sem topo à esquerda (topo histórico)")
+            recusas.append("sem topo à esquerda para medir o espaço (1º alvo do Rudá)")
         # LT + caixinha (configuração favorita): corpos dos últimos 3..15 candles numa faixa estreita
         nn = 0
         for k in range(3, 16):
@@ -176,7 +178,8 @@ def _varrer_compra(df_bruto: pd.DataFrame, usa_volume: bool, p: ParamsLT, desde,
             recusas.append("venda contra a tendência (A16 VZ 2:08)")
         if recusas:
             classe = "descartar"
-        elif obstaculo is not None and tendencia:
+        elif estrutura:
+            # 11/12: MM200 subindo NÃO ajudou na LT (a LTB é virada depois de queda). A = estrutura visível.
             classe = "A"
         else:
             classe = "B"
@@ -197,7 +200,8 @@ def _varrer_compra(df_bruto: pd.DataFrame, usa_volume: bool, p: ParamsLT, desde,
 
 def varrer_lt(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsLT = ParamsLT(),
               desde=None, earnings=None, lados=("compra", "venda")) -> pd.DataFrame:
-    """Sinais de LTB rompida (compra) e LTA perdida (venda), em preços reais."""
+    """Sinais de LTB rompida (compra) e LTA perdida (venda), em preços reais.
+    Backtest 11/12: venda de AÇÃO na perda de LTA perdeu (dev −0,26R) -> no painel, só compra em ações."""
     partes = []
     if "compra" in lados:
         s = _varrer_compra(df_bruto, usa_volume, p, desde, earnings)

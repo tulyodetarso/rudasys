@@ -46,10 +46,13 @@ def setor_ok(arm: Armazem, etfs: list[str]) -> dict[str, pd.Series]:
     return out
 
 
-def simular(sinais: pd.DataFrame, col_r: str, max_pos: int = 5, mme5: bool = True) -> dict:
+def simular(sinais: pd.DataFrame, col_r: str, max_pos: int = 5, mme5: bool = True,
+            stops_seguidos: int | None = None, risco_reduzido: float = 0.005) -> dict:
+    """stops_seguidos: regra da A06 (2:32 / 'depois de 5 stops baixar para 0,5%') — volta ao normal no 1º ganho."""
     # R vazio = não entraria (ex.: abriu esticado além do alvo); sem isso o NaN contamina a curva
     s = sinais[sinais[col_r].notna()].sort_values(["date", "prioridade"]).reset_index(drop=True)
     capital, curva, resultados = 1.0, [1.0], []
+    seq = 0
     abertas: list[dict] = []        # {saida, setor, simbolo, risco_valor, r}
     for d, grupo in s.groupby("date", sort=True):
         # fecha as que saíram antes deste dia
@@ -59,6 +62,7 @@ def simular(sinais: pd.DataFrame, col_r: str, max_pos: int = 5, mme5: bool = Tru
                 capital += p["risco_valor"] * p["r"]
                 curva.append(capital)
                 resultados.append(p["r"])
+                seq = seq + 1 if p["r"] < 0 else 0
             else:
                 ainda.append(p)
         abertas = ainda
@@ -69,6 +73,8 @@ def simular(sinais: pd.DataFrame, col_r: str, max_pos: int = 5, mme5: bool = Tru
                any(p["simbolo"] == r.simbolo for p in abertas):
                 continue
             risco = 0.02 if r.classe_regra == "A" else 0.01
+            if stops_seguidos and seq >= stops_seguidos:
+                risco = min(risco, risco_reduzido)
             if mme5 and len(curva) >= 6:
                 ema = pd.Series(curva).ewm(span=5, adjust=False).mean().iat[-1]
                 if capital < ema:
