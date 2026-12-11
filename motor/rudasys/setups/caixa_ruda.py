@@ -278,7 +278,9 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
             obs.append("OBV não rompeu a máxima de 20 (meia mão)")
     if recusas:
         classe = "descartar"
-    elif espaco_r is not None:
+    elif espaco_r is not None and t >= 20 and df["sma200"].iat[t] > df["sma200"].iat[t - 20]:
+        # A05 (Dow): terciária a favor da secundária; A06: "rompeu sem tendência, trava". MM200 subindo:
+        # dev 2007-24 +0,30R (IC95 por mês +0,09..+0,52), cofre 25-26 +0,38R (n=70). Sem isso: +0,06R.
         # v4: classe A = retângulo + espaço gráfico + stop na estrutura (dev +0,20R, cofre 2025-26 +0,37R)
         classe = "A"
     else:
