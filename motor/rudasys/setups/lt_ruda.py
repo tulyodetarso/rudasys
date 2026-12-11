@@ -132,6 +132,9 @@ def _varrer_compra(df_bruto: pd.DataFrame, usa_volume: bool, p: ParamsLT, desde,
             obs.append("rompeu com gap")
         stop = float(min(base - 0.1 * a14, entrada - p.risco_min_atr * a14))
         risco = entrada - stop
+        if risco < 0.5 * a14:
+            # 11/12: stops de centavos geravam 'R' absurdos (ex.: 122R) e no real é violinada certa
+            recusas.append("stop curto demais (<0,5 ATR): violinada")
         if risco / entrada > p.stop_max_pct:
             recusas.append("stop longe demais (%.0f%%)" % (100 * risco / entrada))
         # esticado
