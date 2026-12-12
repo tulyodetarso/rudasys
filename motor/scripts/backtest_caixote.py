@@ -33,6 +33,8 @@ from rudasys.data.store import Armazem  # noqa: E402
 from rudasys.setups.caixote import ParamsCaixote, varrer  # noqa: E402
 from rudasys.setups.ltb import varrer_ltb  # noqa: E402
 from rudasys.setups.lt_ruda import varrer_lt, simular_lt  # noqa: E402
+from rudasys.setups.figuras_ruda import varrer_figuras  # noqa: E402
+from rudasys.setups.comum import simular as simular_fig  # noqa: E402
 from rudasys.setups.caixa_ruda import varrer_ruda  # noqa: E402
 from rudasys.backtest import ParamsGestao3, gestao3  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
@@ -96,6 +98,32 @@ def processar(args) -> pd.DataFrame:
                 v[f"{nome}_r"], v[f"{nome}_tipo"], v[f"{nome}_dias"] = gg["g3_r"], gg["g3_tipo"], gg.get("g3_dias")
             linhas.append({**fixo, **v})
         out = pd.concat([s.reset_index(drop=True), pd.DataFrame(linhas)], axis=1)
+        out["mercado_favor"] = out["date"].map(MERCADO).astype(float)
+        out.insert(0, "classe_ativo", ativo.classe.value)
+        out.insert(0, "simbolo", ativo.simbolo)
+        return out
+    if setup == "figuras":
+        earn = EARNINGS.get(ativo.simbolo)
+        s = varrer_figuras(df, desde=pd.Timestamp(desde), earnings=earn)
+        if s.empty:
+            return s
+        custo = CUSTO[ativo.classe.value]
+        e5 = df["close"].ewm(span=5, adjust=False).mean().to_numpy()
+        linhas = []
+        for r in s.to_dict("records"):
+            ob = r.get("obstaculo"); ob = ob if ob is not None and pd.notna(ob) else None
+            a1 = r.get("alvo1"); a1 = a1 if a1 is not None and pd.notna(a1) else ob
+            af = r.get("alvo_figura"); af = af if af is not None and pd.notna(af) else None
+            gp = r.get("gatilho_protege"); gp = gp if gp is not None and pd.notna(gp) else a1
+            intr = r["setup"] == "pullback"
+            v = {}
+            for nome, alvo, modo, gat in (("r", a1, "alvo", None), ("r_figura", af, "alvo", None), ("r_protege", a1, "protege", gp)):
+                x = simular_fig(df, r["t"], r["entrada"], r["stop"], alvo, modo, custo=custo, ema5=e5,
+                                gatilho_protege=gat, entrada_intradia=intr)
+                v[nome], v["tipo_" + nome], v["dias_" + nome] = x["r"], x["tipo"], x["dias"]
+            linhas.append(v)
+        out = pd.concat([s.reset_index(drop=True), pd.DataFrame(linhas)], axis=1)
+        out["classe_regra"] = out["classe_trade"]
         out["mercado_favor"] = out["date"].map(MERCADO).astype(float)
         out.insert(0, "classe_ativo", ativo.classe.value)
         out.insert(0, "simbolo", ativo.simbolo)
@@ -177,7 +205,7 @@ def main() -> None:
     ap.add_argument("--parte", type=int, default=None, help="processa só a fatia i de --de (para rodar em paralelo)")
     ap.add_argument("--de", type=int, default=1)
     ap.add_argument("--juntar", default=None, help="pasta com _base_parte_*.parquet: junta e gera o relatório")
-    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb", "ruda", "lt"])
+    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb", "ruda", "lt", "figuras"])
     a = ap.parse_args()
     if a.juntar:
         partes = sorted(Path(a.juntar).rglob(f"_base_{a.setup}_parte_*.parquet")) or sorted(Path(a.juntar).rglob("_base_parte_*.parquet"))
@@ -211,6 +239,19 @@ def main() -> None:
 
 
 def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
+    if setup == "figuras":
+        b = base.copy(); b["cofre"] = b["date"] >= "2025-01-01"
+        linhas = []
+        for (st, cl, cf), g in b.groupby(["setup", "classe_regra", "cofre"]):
+            for col in ("r", "r_figura", "r_protege"):
+                x = g[col].dropna()
+                linhas.append({"setup": st, "classe": cl, "período": "cofre 25-26" if cf else "dev 07-24", "saída": col,
+                               "trades": len(x), "acerto": (x > 0).mean() if len(x) else np.nan, "R": x.mean() if len(x) else np.nan})
+        md = ["# Backtest dos demais setups do Rudá", "", f"{len(base)} sinais em {base['simbolo'].nunique()} ativos.", "",
+              pd.DataFrame(linhas).to_markdown(index=False, floatfmt=".3f"), ""]
+        (Path(raiz) / "_backtest_figuras.md").write_text("\n".join(md), encoding="utf-8")
+        print("\n".join(md[:4]))
+        return
     if setup == "lt":
         b = base[base["r"].notna()].copy()
         b["cofre"] = b["date"] >= "2025-01-01"
