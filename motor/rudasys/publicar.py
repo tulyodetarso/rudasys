@@ -129,4 +129,14 @@ def linhas_sinais_v3(simbolo: str, sinais: list[dict]) -> list[dict]:
             "obstaculo": _limpo(s.get("obstaculo")), "espaco_r": _limpo(esp), "itens": itens,
             "observacoes": obs or None,
         })
-    return out
+    # 12/12: a tabela tem chave única (simbolo, setup, data). Dois sinais no mesmo dia (ex.: rompimento e
+    # pullback) derrubavam o upsert inteiro do ativo. Fica o melhor: A > B > descartar; rompendo antes de armando.
+    ordem_c = {"A": 0, "B": 1, "descartar": 2}
+    ordem_f = {"rompendo": 0, "esticado": 1, "armando": 2, "descartado": 3}
+    melhor: dict = {}
+    for x in out:
+        k = (x["setup"], x["data"])
+        chave = (ordem_c.get(x["classe_trade"], 9), ordem_f.get(x["fase"], 9))
+        if k not in melhor or chave < melhor[k][0]:
+            melhor[k] = (chave, x)
+    return [v[1] for v in melhor.values()]
