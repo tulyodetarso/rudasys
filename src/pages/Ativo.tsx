@@ -11,14 +11,14 @@ const MEDIAS = [
   { n: 20, tipo: 'ema', cor: '#2962FF' }, { n: 50, tipo: 'sma', cor: '#D9C24A' },
 ] as const
 
-const ITENS: { chave: keyof Sinal['itens']; titulo: string }[] = [
+const ITENS: { chave: Exclude<keyof Sinal['itens'], 'alvo'>; titulo: string }[] = [
   { chave: 'faixa', titulo: 'Faixa clara (topo e fundo por corpo)' },
   { chave: 'estrutura', titulo: 'Pivô respeitou 50% da caixa' },
-  { chave: 'volume', titulo: 'Volume crescente' },
+  { chave: 'volume', titulo: 'Volume ≥ 1,3x a média no rompimento' },
   { chave: 'obv', titulo: 'OBV confirmando' },
   { chave: 'medias', titulo: 'Médias 5 > 10 > 20, perto do preço' },
   { chave: 'ignicao', titulo: 'Candle de ignição forte' },
-  { chave: 'espaco', titulo: 'Mais de 1R até o 1º obstáculo' },
+  { chave: 'espaco', titulo: 'Espaço ≥ 1,5R até o topo anterior' },
 ]
 
 const t = (d: string) => (Date.parse(d + 'T00:00:00Z') / 1000) as UTCTimestamp
@@ -117,9 +117,13 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
     return () => { setApi(null); chart.remove() }
   }, [candles, sinal])
 
-  const riscoPct = sinal?.classe_trade === 'A' ? 0.02 : 0.01
+  // 12/12: só a classe A é operável (caixa: retângulo + espaço + MM200 subindo + volume). B = só observar.
+  const riscoPct = sinal?.classe_trade === 'A' ? 0.02 : 0
   const riscoUS = capital * riscoPct
-  const qtd = sinal && sinal.risco_por_acao > 0 ? riscoUS / sinal.risco_por_acao : null
+  const qtd = sinal && sinal.risco_por_acao > 0 && riscoPct > 0 ? riscoUS / sinal.risco_por_acao : null
+  const alvo = sinal?.itens?.alvo ?? null
+  const alvoR = sinal && alvo && sinal.risco_por_acao > 0 ? (alvo - sinal.entrada) / sinal.risco_por_acao : null
+  const posPct = qtd && capital > 0 ? (qtd * (sinal?.entrada ?? 0)) / capital : null
   const ultimo = candles[candles.length - 1]
 
   return (
@@ -167,15 +171,20 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
               <h2>Plano do trade</h2>
               <div className="grade2">
                 <div className="mini"><div className="rot">Entrada (15:55 NY)</div><div className="mono">{fmt(sinal.entrada)}</div></div>
-                <div className="mini"><div className="rot">Stop técnico</div><div className="mono vermelho">{fmt(sinal.stop)}</div></div>
-                <div className="mini"><div className="rot">Espaço até obstáculo</div><div className="mono verde">{sinal.espaco_r == null ? 'livre' : fmt(sinal.espaco_r, 1) + 'R'}</div></div>
-                <div className="mini"><div className="rot">Stop de pânico</div><div className="mono">2% da conta</div></div>
+                <div className="mini"><div className="rot">Stop (estrutura, não mexer)</div><div className="mono vermelho">{fmt(sinal.stop)}</div></div>
+                <div className="mini"><div className="rot">Alvo (100% da caixa)</div><div className="mono verde">{alvo ? fmt(alvo) + (alvoR ? ' · ' + fmt(alvoR, 1) + 'R' : '') : '—'}</div></div>
+                <div className="mini"><div className="rot">Espaço até o topo anterior</div><div className="mono">{sinal.espaco_r == null ? 'livre' : fmt(sinal.espaco_r, 1) + 'R'}</div></div>
               </div>
+              <p className="sub">Gestão testada (2007–2026): sai no alvo ou no stop. Não proteger no 0x0 em 1R, não subir o stop
+                pela EMA5 e não piramidar: no teste, tudo isso piorou o resultado.</p>
+              {sinal.classe_trade !== 'A' && <p className="aviso">Este sinal não é trade A: só observar. No teste, a classe B não somou na carteira.</p>}
               <label htmlFor="capital">Capital da conta (US$)</label>
               <input id="capital" type="number" min={0} value={capital}
                 onChange={(e) => { setCapital(Number(e.target.value)); localStorageSet('capital', e.target.value) }} />
-              <div className="par"><span>Risco ({sinal.classe_trade === 'A' ? 'trade A, 2%' : 'trade B, 1%'})</span><b>US$ {fmt(riscoUS)}</b></div>
-              <div className="par"><span>Tamanho da posição</span><b>{fmt(qtd, 2)} ações</b></div>
+              <div className="par"><span>Risco ({sinal.classe_trade === 'A' ? 'trade A, 2%' : 'não operar'})</span><b>US$ {fmt(riscoUS)}</b></div>
+              <div className="par"><span>Tamanho da posição</span><b>{qtd ? fmt(qtd, 2) + ' ações' : '—'}</b></div>
+              {posPct != null && <div className="par"><span>Quanto da conta ocupa</span><b>{fmt(posPct * 100, 0)}%</b></div>}
+              {posPct != null && posPct > 1 && <p className="aviso">A posição passa do seu capital. Sem margem, compre só o que o saldo permite (o risco fica menor que 2%).</p>}
               <a className="primario" href={`#/diario?novo=${simbolo}&sinal=${sinal.id}&entrada=${sinal.entrada}&stop=${sinal.stop}&qtd=${qtd?.toFixed(2) ?? ''}&classe=${sinal.classe_trade}`}>
                 Registrar entrada no diário
               </a>

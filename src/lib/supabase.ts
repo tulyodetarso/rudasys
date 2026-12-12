@@ -7,7 +7,7 @@ const CHAVE_PUBLICA = 'sb_publishable_ATTOUjF1WRaBgWLSBzEUBQ_6pNhxFqZ'
 
 export const supabase = createClient(URL, CHAVE_PUBLICA)
 
-export type Itens = Partial<Record<'faixa' | 'estrutura' | 'volume' | 'obv' | 'medias' | 'ignicao' | 'espaco', boolean>>
+export type Itens = Partial<Record<'faixa' | 'estrutura' | 'volume' | 'obv' | 'medias' | 'ignicao' | 'espaco', boolean>> & { alvo?: number | null }
 
 export type Sinal = {
   id: number

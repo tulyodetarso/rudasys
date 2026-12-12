@@ -111,11 +111,12 @@ def linhas_sinais_v3(simbolo: str, sinais: list[dict]) -> list[dict]:
         itens = {
             "faixa": True,
             "estrutura": bool(s.get("f_5050", 1.0) or tipo in ("pullback", "armando")),
-            "volume": bool((s.get("f_vol_x") or 0) >= 1.5) if s.get("f_vol_x") == s.get("f_vol_x") and s.get("f_vol_x") is not None else "OBV não aponta" not in obs,
+            "volume": bool((s.get("f_vol_x") or 0) >= 1.3) if s.get("f_vol_x") == s.get("f_vol_x") and s.get("f_vol_x") is not None else "OBV não aponta" not in obs,
             "obv": bool(s.get("f_obv_lider") or s.get("f_obv20")) if s.get("f_obv20") is not None else ("OBV na máxima" in obs or "OBV rompeu" in obs),
             "medias": bool(s.get("f_mm50", 1.0)),
             "ignicao": "cansado" not in obs and "esticado" not in obs,
-            "espaco": esp is None or (isinstance(esp, float) and (math.isnan(esp) or esp >= 1)),
+            "espaco": esp is not None and isinstance(esp, (int, float)) and not math.isnan(esp) and esp >= 1.5,
+            "alvo": _limpo(s.get("alvo")),
         }
         out.append({
             "simbolo": simbolo, "setup": s.get("setup", "caixa_ruda"), "data": _limpo(s["date"]), "fase": fase,

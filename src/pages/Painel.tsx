@@ -72,7 +72,7 @@ export default function Painel() {
                 <tr key={s.id}>
                   <td><b>{s.simbolo}</b></td>
                   <td>{s.setup === 'ltb' ? 'LT + caixinha' : 'Caixona + caixinha'} · {s.candles_caixa} candles</td>
-                  <td><span className={`tag ${s.classe_trade}`}>{'Trade ' + s.classe_trade}</span></td>
+                  <td><span className={`tag ${s.classe_trade}`}>{s.classe_trade === 'A' ? 'Trade A' : 'Observar'}</span></td>
                   <td className="mono">{fmt(s.entrada)}</td>
                   <td className="mono vermelho">{fmt(s.stop)}</td>
                   <td className="sub">{(s.observacoes ?? '').replace(/^armando:[^;]*;?\s*/, '') || '—'}</td>
@@ -106,7 +106,7 @@ export default function Painel() {
                     <td><b>{s.simbolo}</b></td>
                     <td>{fmtData(s.data)}</td>
                     <td>{s.setup === 'caixote' ? 'caixote v1 · ' : ''}{s.tipo_caixa} · {s.candles_caixa} candles</td>
-                    <td><span className={`tag ${s.classe_trade}`}>{s.classe_trade === 'descartar' ? 'Descartar' : 'Trade ' + s.classe_trade}</span></td>
+                    <td><span className={`tag ${s.classe_trade}`}>{s.classe_trade === 'descartar' ? 'Descartar' : s.classe_trade === 'A' ? 'Trade A' : 'Observar'}</span></td>
                     <td><span className={`tag fase-${s.fase}`}>{ROTULO_FASE[s.fase]}</span></td>
                     <td className="mono">{s.nota}/{s.setup === 'caixote' ? 7 : 4}</td>
                     <td className="mono">{s.espaco_r == null ? 'livre' : fmt(s.espaco_r, 1) + 'R'}</td>

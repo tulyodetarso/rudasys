@@ -85,7 +85,7 @@ export default function Diario({ novo }: { novo: URLSearchParams }) {
             <label>Setup<select value={form.setup} onChange={(e) => setForm({ ...form, setup: e.target.value })}>
               {['caixote', 'caixinha', 'bandeira', 'triângulo', 'pullback EMA20', 'gap', 'canal', 'divergência oculta'].map((s) => <option key={s}>{s}</option>)}
             </select></label>
-            <label>Tipo<select value={form.classe_trade} onChange={(e) => setForm({ ...form, classe_trade: e.target.value })}><option value="A">Trade A (2%)</option><option value="B">Trade B (1%)</option></select></label>
+            <label>Tipo<select value={form.classe_trade} onChange={(e) => setForm({ ...form, classe_trade: e.target.value })}><option value="A">Trade A (2%)</option><option value="B">Fora da regra (1%)</option></select></label>
             <label>Data<input type="date" value={form.data_entrada} onChange={(e) => setForm({ ...form, data_entrada: e.target.value })} /></label>
             <label>Preço de entrada<input type="number" step="any" value={form.preco_entrada} onChange={(e) => setForm({ ...form, preco_entrada: e.target.value })} /></label>
             <label>Stop inicial<input type="number" step="any" value={form.stop_inicial} onChange={(e) => setForm({ ...form, stop_inicial: e.target.value })} /></label>

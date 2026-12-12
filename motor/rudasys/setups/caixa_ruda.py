@@ -45,6 +45,7 @@ class ParamsRuda:
     drift_max: float = 0.5           # v4: inclinação máxima dentro da caixa (em alturas)
     visitas_min: int = 2             # v4: idas separadas ao topo e ao fundo
     espaco_min: float = 1.5          # v4: espaço até o obstáculo, em R
+    volume_min_x: float = 1.3        # v5: volume do rompimento x média de 20
 
 
 def _toques(serie, outro, nivel, tol, afast):
@@ -278,7 +279,10 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
             obs.append("OBV não rompeu a máxima de 20 (meia mão)")
     if recusas:
         classe = "descartar"
-    elif espaco_r is not None and t >= 20 and df["sma200"].iat[t] > df["sma200"].iat[t - 20]:
+    elif espaco_r is not None and t >= 20 and df["sma200"].iat[t] > df["sma200"].iat[t - 20] \
+            and (not usa_volume or vol_x >= p.volume_min_x):
+        # v5 (12/12): + volume >= 1,3x a média no rompimento (A16; "não opere contra o dinheiro").
+        # Caixa A com volume: dev +0,62R (n=194, acerto 43%), cofre +0,37R (n=11). Sem o filtro: +0,34R.
         # A05 (Dow): terciária a favor da secundária; A06: "rompeu sem tendência, trava". MM200 subindo:
         # dev 2007-24 +0,30R (IC95 por mês +0,09..+0,52), cofre 25-26 +0,38R (n=70). Sem isso: +0,06R.
         # v4: classe A = retângulo + espaço gráfico + stop na estrutura (dev +0,20R, cofre 2025-26 +0,37R)
@@ -286,12 +290,15 @@ def _sinal(df, t, entrada_tipo, T, F, cx_a, cx_b, L, nn, usa_volume, p, zt, zc, 
     else:
         # B = só OBSERVAR: na carteira, somar B levou a queda a −70% e o cofre 25-26 a −0,17R (11/12)
         classe = "B"
+        if espaco_r is not None and usa_volume and vol_x < p.volume_min_x:
+            obs.append("volume do rompimento %.1fx (< %.1fx): só observar" % (vol_x, p.volume_min_x))
         obs.append("classe B: só observar (não somou na carteira)")
     d = {
         "date": df.index[t], "setup": "caixa_ruda", "entrada_tipo": entrada_tipo, "classe_trade": classe,
         "topo": float(T), "fundo": float(F), "caixinha_topo": float(cx_a), "caixinha_fundo": float(cx_b),
         "inicio_caixa": df.index[max(0, t - L - nn)], "candles_caixa": int(L), "candles_caixinha": int(nn),
         "entrada": entrada, "stop": tela, "panico": float(panico), "risco_por_acao": risco,
+        "alvo": float(T + (T - F)),                 # alvo testado: 100% da altura da caixa a partir do topo
         "obstaculo": obstaculo, "espaco_r": espaco_r, "observacoes": "; ".join(recusas + obs),
         "nota": int(estrutura_5050) + int(mm50_ok) + int(advanced) + int(not recusas),
         "f_altura_pct": float((T - F) / T), "f_candles": float(L), "f_caixinha_pos": float((cx_b - F) / (T - F)),
@@ -363,11 +370,17 @@ def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda 
     mm50_ok = bool(row["sma50"] <= meio + a14 and c[-1] > row["sma50"])
     estrutura_5050 = cx_b >= q3 - 0.25 * a14
     nota = int(estrutura_5050) + int(mm50_ok) + int(obv_lider) + int(obv_alta)
-    classe = "A" if (estrutura_5050 and mm50_ok and obv_lider) else ("B" if obv_alta else "descartar")
+    # v5: mesma régua da classe A do rompimento (retângulo + espaço até obstáculo + MM200 subindo);
+    # o volume só se confere no candle do rompimento
+    tend = bool(np.isfinite(row["sma200"]) and len(df) > 20 and row["sma200"] > df["sma200"].iat[-21])
+    classe = "A" if (espaco is not None and tend) else "B"
     gatilho = float(topo)
     tela_prevista = float(l[-1] - 0.1 * a14)        # vai virar a mínima do candle de rompimento
     panico = stop_prev                               # v4: stop na estrutura (fundo da caixinha)
-    obs = ["espaço gráfico %.1fR" % espaco if espaco is not None else "sem obstáculo à esquerda (topo histórico)"]
+    obs = ["espaço gráfico %.1fR" % espaco if espaco is not None else "sem obstáculo à esquerda (topo histórico): só observar",
+           "no rompimento: precisa de volume >= %.1fx a média" % p.volume_min_x]
+    if not tend:
+        obs.append("MM200 não está subindo: só observar")
     if obv_lider and usa_volume:
         obs.append("OBV na máxima antes do preço (advanced breakout, screener do curso)")
     if not obv_alta:
@@ -378,7 +391,7 @@ def armando_ruda(df_bruto: pd.DataFrame, usa_volume: bool = True, p: ParamsRuda 
         "inicio_caixa": df.index[max(0, t - L - nn)], "candles_caixa": int(L), "candles_caixinha": int(nn),
         "entrada": gatilho, "stop": float(min(cx_b - 0.1 * a14, gatilho - 0.25 * a14)), "panico": float(min(cx_b - 0.1 * a14, gatilho - 0.25 * a14)),
         "risco_por_acao": float(gatilho - min(cx_b - 0.1 * a14, gatilho - 0.25 * a14)),
-        "obstaculo": None, "espaco_r": None, "nota": nota,
+        "obstaculo": obst, "espaco_r": espaco, "nota": nota, "alvo": float(T + (T - F)),
         "distancia_pct": float(gatilho / c[-1] - 1),
         "observacoes": "; ".join(["armando: fechar acima de %.2f dispara" % gatilho] + obs),
     }
