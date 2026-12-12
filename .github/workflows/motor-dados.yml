@@ -38,6 +38,9 @@ jobs:
       - run: python scripts/baixar_historico.py --lista universo/etfs_setor.csv
       - run: python scripts/baixar_earnings.py --lista universo/sp500.csv
         continue-on-error: true
+      # splits (preço da época para os itens 2 e 37 do screener; bug B1)
+      - run: python scripts/baixar_splits.py --lista universo/sp500.csv --lista universo/etfs_setor.csv
+        continue-on-error: true
       - uses: actions/cache/save@v4
         if: always()
         with:
