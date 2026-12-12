@@ -50,7 +50,7 @@ def simular(b: pd.DataFrame) -> pd.DataFrame:
             t = pos.get(r.date)
             if t is None:
                 continue
-            alvo = float(r.topo + (r.topo - r.fundo))
+            alvo = float(r.alvo) if pd.notna(getattr(r, "alvo", np.nan)) else float(r.topo + (r.topo - r.fundo))  # alvo do painel
             s = simular_trade(df, t, float(r.entrada), float(r.stop), alvo, horizonte=250, custo=CUSTO)
             if s is None:
                 continue
