@@ -190,7 +190,10 @@ def processar(args) -> pd.DataFrame:
         a = gestao2(dfi, ti, r.entrada, panico, r.topo, fp2, cp2, h1, stop_tecnico=r.stop)
         b = gestao2(dfi, ti, r.entrada, panico, r.topo, fp2, cp2, h2, stop_tecnico=r.stop)
         ges.append({**a, **{"gp_" + k[2:]: v for k, v in b.items()}, "gi_r": antigo["g_r"], "gi_tipo": antigo["g_tipo"]})
-    out = pd.concat([s.reset_index(drop=True), pd.DataFrame(res), pd.DataFrame(ges)], axis=1)
+    res_df = pd.DataFrame(res)
+    res_df = res_df.drop(columns=[c for c in res_df.columns if c in s.columns])  # 'alvo' já vem no sinal (v5)
+    out = pd.concat([s.reset_index(drop=True), res_df, pd.DataFrame(ges)], axis=1)
+    out = out.loc[:, ~out.columns.duplicated()]
     # mercado a favor: S&P 500 acima da média de 200 e média de 50 subindo (no dia do sinal)
     out["mercado_favor"] = out["date"].map(MERCADO).astype(float)
     out.insert(0, "classe_ativo", ativo.classe.value)
