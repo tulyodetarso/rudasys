@@ -12,6 +12,9 @@ on:
 
 concurrency: rodada-diaria
 
+permissions:
+  contents: write
+
 jobs:
   rodada:
     runs-on: ubuntu-latest
@@ -46,6 +49,15 @@ jobs:
           print("earnings:", os.path.exists(f))
           PY
       - run: python scripts/rodada_diaria.py --lista universo/diario.csv --dias ${{ inputs.dias || '10' }}
+      # paper trading: congela os sinais A no branch 'paper' e acompanha o resultado (12/12)
+      - name: Paper trading
+        if: success()
+        run: |
+          git clone -q --depth 1 -b paper "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/paper || (mkdir -p /tmp/paper && cd /tmp/paper && git init -q -b paper)
+          python scripts/paper_trading.py --livro /tmp/paper/paper.csv
+          cd /tmp/paper && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "paper $(date -u +%F)" || exit 0
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:paper
       - uses: actions/cache/save@v4
         if: always()
         with:
