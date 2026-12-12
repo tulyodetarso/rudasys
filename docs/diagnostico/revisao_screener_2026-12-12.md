@@ -268,3 +268,142 @@ Todos os scripts estão em `/tmp/revisao/`, fora do repositório:
 | `r4_analise.py` | Distribuições, amostras e efeito do preço ajustado |
 | `r5_contrafactual.py` | Taxa-base do item 9 e R das variantes (só 2007–24) |
 | `r6_futuro.py` | Teste com a série cortada |
+
+---
+
+# Revisão 2 (versão calibrada)
+
+Revisor independente. **Nenhum arquivo de código foi alterado.** A única mudança é este anexo. Os scripts novos estão em `/tmp/revisao/`, de r7 a r10.
+
+Objeto da revisão:
+- pré-registro `docs/diagnostico/pre_registro_calibracao_2026-12-12.md` (commit c10220a, 17:27);
+- código congelado em fa871ec (17:47);
+- cofre rodado em e492010 (17:49).
+
+## R2.0 Resumo
+
+1. **Testes:** `pytest` passa 50 de 50.
+2. **Integridade do cofre: confirmada.**
+   - `git diff fa871ec..e492010 -- motor/rudasys motor/scripts` está vazio, e a árvore de trabalho também não tem diferença em relação a fa871ec. O commit e492010 só adiciona `_validacao_screener_cofre.md`.
+   - Os parquet de varredura e de sinais não estão no git. Por isso **rodei de novo a varredura do cofre inteira** com o código atual (= fa871ec): 517 ativos, 1.476 avaliações. Deram **1.476 de 1.476 idênticas** (status e entrada) e os mesmos 10 "entrar".
+   - No dev, rodei de novo 38 ativos (25 deles com sinal): 1.784 de 1.784 avaliações idênticas e 40 de 40 "entrar".
+3. **Números: confirmados exatamente.** Simulei de novo, com código próprio, os **151 sinais do dev e os 10 do cofre** (incluindo o B6 e o corte do dev em 2025-01-01). O R de cada trade, nas duas gestões, bate com diferença 0,0, e todas as datas de saída também.
+
+   | Período | Gestão | Sinais | R médio | IC95 em blocos mensais | Acerto |
+   |---|---|---:|---:|---|---:|
+   | Dev | Rudá | 151 | −0,089 | [−0,33; +0,17] | 21% |
+   | Dev | estrutura | 151 | −0,039 | [−0,36; +0,31] | 29% |
+   | Cofre | Rudá | 10 | +0,295 | [−0,67; +1,66] | 30% |
+   | Cofre | estrutura | 10 | +0,972 | [−0,35; +3,21] | 50% |
+
+   O relatório não dá IC para o cofre (menos de 8 meses com trade); os do cofre acima são meus.
+4. **Olhar o futuro: não há.** Avaliei 100 linhas do dev, com a série cortada em t, contra a varredura: 0 divergências.
+   - A tabela de splits está correta. Ela traz os desdobramentos da AAPL (7:1 em 2014, 4:1 em 2020), da NVDA (2021 e 2024) e da NFLX (inclusive o 10:1 de 2025). O grupamento 1:8 da GE (2021) dá um preço da época de ~US$ 28,5 em julho de 2008, que bate com o real.
+   - A tabela também inclui os fatores de spin-off do Yahoo (MMM 1,196, GE 1,281), o que é coerente com o ajuste dos próprios preços.
+5. **Desvios do pré-registro:** nenhum desvio material. Há três desvios de redação, de impacto mínimo (R2.1).
+6. **O item 9 explica sozinho o corte de frequência.**
+   - Sem ele, os sinais "entrar" do dev passariam de 151 para **1.162, ou 5,4 por mês**, o que **passaria** no critério de 2 a 10 por mês. 1.011 rompimentos têm o item 9 como único veto.
+   - A leitura "voltar = mínima ≤ pânico" é fiel à fala. O que deixa o item duro é a contagem (R2.3).
+
+## R2.1 Conferência item a item contra o pré-registro
+
+Os números de linha são de `screener_ruda.py`, salvo indicação.
+
+| Pré-registro | Implementação | Situação |
+|---|---|---|
+| **B1:** itens 2 e 37 (número redondo) no preço da época | `Contexto.fator_epoca`; item 2 na l. 739-741; pré-filtro na l. ~1286; número redondo na l. 604-611 | = |
+| **B2:** LTB reprovada no 21 sai e a caixinha é avaliada sozinha ou na caixona; item 15 não conta como ambíguas leituras com a mesma caixinha | l. 523 (sai) e l. 782 (`leituras` pela caixinha) | = |
+| **B3:** perna desde o último fechamento acima de uma LTB anterior, **ou** desde o fundo que iniciou a queda; toques documentados | `_inicio_perna`, l. 380 (só a 1ª alternativa); toques na docstring de `_ltb` | = (a 2ª alternativa não foi implementada, mas o texto aceita uma ou outra) |
+| **B4:** funil por `decide` | `validar_screener.py`, colunas `v{n}` | = |
+| **B6:** mínima no pânico no dia da entrada intradiária = stop | `validacao.py:101` | = |
+| **7:** P90 do universo de ações-dia 2007–2024 | l. 54, `PAVIO_P90_UNIVERSO = 0,6248`. `scripts/calibrar_pavio_p90.py` corta os dados em 2025; o meu cálculo independente deu ≈ 0,625 | = |
+| **9:** figuras do screener que romperam por fechamento e voltaram ao pânico em ≤ 3 candles; veta com ≥ 2 em 60 | `_evento_rompimento` (l. 615) e `_fura_e_volta` (l. 646) | = (literal; ver R2.3) |
+| **42:** só falhas acima da linha | l. 960 | = |
+| **31:** veta só "abriu fora e fechou dentro" | l. 885-886 | ≈, ver nota 1 |
+| **19:** exigido em caixona, LTB e triângulo; não exigido na caixinha pura | l. 804 | ≈, ver nota 2 |
+| **37:** topo já superado por um fechamento depois não é trava | l. 595 | = |
+
+Notas sobre os três desvios de redação:
+1. **Item 31.** O código mantém também o veto de fechar "no centavo" (`c − linha < TICK`), que é [R] 5.10 do regulamento. O pré-registro diz "veta **só**". Além disso, `abriu_fora_fechou_dentro` nunca é verdadeiro, porque o gatilho já exige `c > linha`. Na prática o item 31 virou só o "centavo": 1,3% dos rompimentos falham e 3 têm esse como único veto.
+2. **Item 19.** O código ainda exige estrutura na **bandeira**, que o pré-registro não menciona. O regulamento manda exigir, então está correto.
+3. **Item 9 em commodity e índice.** Nesses ativos a entrada é na superação da máxima, mas o evento do item 9 continua sendo o rompimento "por fechamento", como no texto do pré-registro. É literal e coerente.
+
+Sobre a ordem do pré-registro e do congelamento:
+- O git mostra o pré-registro às 17:27 e o código com o relatório de desenvolvimento às 17:47, num commit só. Não há como provar pelo git que não houve iteração sobre o desenvolvimento entre os dois horários.
+- Mas não sobra nenhum parâmetro livre: todos os números e regras implementados são os que o pré-registro escreveu, e o P90 é reproduzível.
+
+## R2.2 R recalculado (amostra de 15 do dev e os 10 do cofre)
+
+Valores de R, gestão Rudá e gestão estrutura. Todos iguais ao relatório.
+
+**Amostra do dev (15):**
+
+| Data | Ativo | R Rudá (saída) | R estrutura |
+|---|---|---:|---:|
+| 10/05/2016 | ACN | −0,072 (zero) | +0,724 |
+| 05/12/2022 | AIZ | −0,045 (zero) | +0,812 |
+| 29/03/2019 | SYY | −0,085 (zero) | +10,0 |
+| 25/05/2011 | NFLX | +0,219 (ema5) | −1,011 |
+| 27/08/2018 | BRK.B | −0,096 (zero) | −1,039 |
+| 15/10/2012 | MA | −0,098 (zero) | −1,032 |
+| 14/02/2007 | UNP | −1,040 (stop) | −1,020 |
+| 07/01/2015 | KIM | −0,035 (zero) | +0,074 |
+| 17/09/2009 | SPX | −1,118 (stop) | −1,035 |
+| 22/08/2016 | DPZ | −0,050 (zero) | +0,135 |
+| 08/04/2014 | XEL | −0,042 (zero) | +1,388 |
+| 30/11/2022 | PLD | −0,028 (zero) | −1,017 |
+| 07/05/2018 | WTI | −1,105 (stop) | −1,081 |
+| 19/07/2018 | CMI | −1,067 (stop) | −1,034 |
+| 22/09/2009 | SPX | −1,281 (stop) | −1,050 |
+
+**Cofre (10):**
+
+| Data | Ativo | R Rudá (saída) | R estrutura |
+|---|---|---:|---:|
+| 10/03/2025 | MCK | +0,879 (ema5) | +3,593 |
+| 01/04/2025 | KR | −0,050 (zero) | +0,480 |
+| 22/08/2025 | BF.B | −1,040 (stop) | −1,017 |
+| 02/09/2025 | FOXA | −1,030 (stop) | −1,016 |
+| 05/09/2025 | FOXA | −1,685 (gap) | −1,021 |
+| 18/09/2025 | IBM | −0,030 (zero) | +0,733 |
+| 22/12/2025 | AME | +0,168 (ema5) | +7,566 |
+| 27/02/2026 | LNT | −1,069 (stop) | −1,024 |
+| 27/02/2026 | WTI | +6,850 (ema5) | +2,449 |
+| 25/06/2026 | UNH | −0,042 (zero) | −1,021 |
+
+A lista completa está em `/tmp/revisao/rev2_dev.csv` e `/tmp/revisao/rev2_cofre.csv`.
+
+## R2.3 Item 9: fidelidade e peso no corte
+
+**A medida do "voltar" é fiel.** Na A26 1:28–1:30 o Rudá diz que o candle de rompimento "não é para voltar. Meu stop tá aqui". Diz também que o preço "pode até ameaçar… esse pavil não fura". Então "furar" é o pavio passar do stop do candle de rompimento, e mínima ≤ pânico (que fica 0,1 ATR abaixo da mínima do candle de ignição) é a leitura literal, até um pouco tolerante.
+
+**O que deixa o item duro é a contagem.** Medi o próprio `_evento_rompimento` em 30 ações sorteadas, de 2007 a 2024 (script r8):
+- **Rompimentos frequentes:** são 10.344 rompimentos de figura por fechamento, uma mediana de **4 em 60 pregões** (P75 = 8, P90 = 13).
+- **Volta é o normal:** **43% voltam ao pânico em até 3 candles.** Então o número esperado de voltas em 60 pregões é ≈ 5,3 × 0,43 ≈ 2,3, e "≥ 2" pega o ativo típico. Pela própria fala 0.5 do Rudá (acerto de 20–40%), um rompimento que vai ao stop é o normal do método, não sinal de papel "sacana".
+- **O mesmo recuo é contado várias vezes:** 51% dos rompimentos acontecem até 3 pregões depois do anterior, porque a mesma subida rompe caixinhas atualizadas. Em 493 de 4.477 voltas (11%), o candle da volta é o mesmo de outra volta já contada.
+- **Rompimentos que o screener recusaria também contam:** entram na conta inclusive os rompimentos que ele mesmo vetaria.
+
+O pré-registro não fala em eliminar a dupla contagem nem em comparar com a taxa-base. Por isso a implementação é fiel ao texto, e o que fica mais duro que a fala ("vocês têm que olhar lá para trás para ver se esse papel é um sacana", ou seja, um papel que fura **mais que os outros**) é a medida [I] do pré-registro.
+
+**Sozinho ele explica o corte:**
+- no dev, falha em 69,7% dos rompimentos, e em 1.011 deles é o único veto;
+- sem ele, o dev teria 1.162 sinais (5,4 por mês, o que passa no critério);
+- no cofre, 68 rompimentos têm o 9 como único veto.
+
+## R2.4 Conclusão estatística
+
+1. **Os números reportados estão certos**, tanto no dev quanto no cofre, e foram reproduzidos de forma independente.
+2. **Dev 2007–2024: sem vantagem demonstrada, e uma vantagem grande está descartada.**
+   - Com 151 trades, R médio de −0,09 e desvio de 1,50R, o erro-padrão é ≈ 0,12R. O IC95 vai de −0,33 a +0,17.
+   - Só em ações, o R médio é −0,08 com IC de [−0,27; +0,12].
+   - Uma vantagem acima de ~+0,2R por trade na gestão do Rudá é **improvável**. Uma vantagem pequena (0 a +0,15R) não pode ser descartada, mas pagaria pouco: a carteira dá −1,0% ao ano (Rudá) ou +0,7% ao ano (estrutura), contra o S&P comprado a +8,3%.
+   - O melhor trade (+10R) puxa pouco a média: sem ele, ela cai de −0,09 para −0,16.
+3. **Cofre 2025–26: não informa nada sozinho, e não contradiz o dev.**
+   - São 10 trades. O R médio de +0,30 vem de um único trade em WTI (+6,85R). Sem ele, a média é −0,43, e só em ações é −0,43 com IC [−0,81; +0,19].
+   - O IC do cofre ([−0,67; +1,66]) contém o resultado do dev. Não há sinal de que o dev tenha sido pessimista.
+   - O +0,97 da gestão estrutura vem de AME (+7,6R) e MCK (+3,6R) e tem IC de [−0,35; +3,21].
+4. **A frequência não passa: 0,70 por mês no dev e 0,42 por mês no cofre.** Isso se deve quase só ao item 9, cuja medida [I] conta como "papel que fura" o comportamento normal de um rompimento com stop curto.
+   - Mesmo assim, o resultado continua negativo para a versão pré-registrada.
+   - Mudar o item 9 agora (deduplicar os recuos e comparar com a taxa-base do universo) seria **uma nova hipótese**. Ela precisa de um **novo pré-registro**.
+   - E precisa também de um **novo cofre**, porque o de 2025–26 já foi visto. As opções são: ações que saíram do S&P (o que também ataca o viés de sobrevivência), ações da Nasdaq fora do S&P, ou operação simulada daqui para a frente.
+   - Não recalculei o R sem o item 9, justamente para não contaminar essa nova rodada.
