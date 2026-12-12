@@ -5,7 +5,7 @@ import pytest
 
 from rudasys.indicators import atr
 from rudasys.primitives.pivots import zigzag
-from rudasys.screener_ruda import (Contexto, _item5, _primeira_caixinha, _stops, armando, avaliar,
+from rudasys.screener_ruda import (Contexto, _item5, _primeira_caixinha, _stops, _travas, armando, avaliar,
                                    preparar, varrer)
 from rudasys.validacao import ErroValidacao, checar_sinais, simular_carteira, simular_trade_ruda
 
@@ -108,10 +108,11 @@ def test_candle_hibrido_descarta(caso):
 def test_abriu_fora_e_no_centavo(caso):
     df, t, r = caso
     L = r["figura"]["linha"]
-    # abriu acima da linha (fora) e fechou acima: não é rompimento sem dúvida (3.0.5)
+    # pré-registro (item 31): abriu acima da linha (fora) e fechou acima (fora) NÃO é veto (A16 2:11:08 só proíbe
+    # "abriu fora e fechou dentro", que nem é gatilho)
     df2 = trocar_ultimo(df, open=L + 0.05, close=L + 0.3, high=L + 0.33, low=L + 0.03)
     r2 = avaliar(df2, "TST", "acao", t, CTX)
-    assert item(r2, 31)["passou"] is False and r2["status"] == "descartado"
+    assert item(r2, 31)["passou"] is True
     # fechou "no centavo" acima (< 1 tick): ainda não fechou fora (5.10)
     o = df["close"].iat[-2]
     df3 = trocar_ultimo(df, open=o, close=L + 0.004, high=L + 0.01, low=o - 0.01)
@@ -144,16 +145,47 @@ def test_earnings_em_ate_2_pregoes(caso):
 
 def test_espaco_menor_que_1R(caso):
     df, t, r = caso
-    # um topo relevante (por fechamento) logo acima da entrada, lá atrás no gráfico (dentro de 500 pregões)
+    # um topo relevante (por fechamento) logo acima da entrada, que o preço NÃO superou depois: os 100 candles
+    # antes da caixinha ficam limitados a esse nível (o topo do seno vira um platô em `alvo`)
     c = df["close"].to_numpy().copy()
     alvo = r["entrada"] + 0.3 * (r["entrada"] - r["stop_panico"])
-    c[100:106] = np.linspace(c[100], alvo, 6)
-    c[106:112] = np.linspace(alvo, c[112], 6)
+    c[200:300] = np.minimum(c[200:300], alvo)
     df2 = montar(c, df["volume"].to_numpy())
     r2 = avaliar(df2, "TST", "acao", t, CTX)
     assert r2["alvo_1"] == pytest.approx(alvo)
     assert r2["espaco_r"] < 1
     assert item(r2, 37)["passou"] is False and r2["status"] == "descartado"
+
+
+def test_item37_topo_ja_superado_nao_e_trava():
+    # pré-registro (item 37): topo antigo que o preço já superou depois (fechou acima) é rompimento feito, não trava
+    c = np.r_[np.linspace(50, 80, 100), np.linspace(80, 60, 60),             # topo A = 80 (fechamento)
+              np.linspace(60, 90, 80), np.linspace(90, 70, 60),              # supera A; topo B = 90
+              np.linspace(70, 75, 100)]
+    df = montar(c)
+    P = preparar(df, "TST", "acao", CTX)
+    t = len(df) - 1
+    trv = _travas(P, t, 76.0)
+    topos = [v for v, nome in trv if nome == "topo anterior"]
+    assert topos and topos[0] == pytest.approx(90.0, abs=0.3)               # B conta; A (80, já superado) não
+    # sem a superação, o topo A (o mais próximo) é a trava
+    c2 = np.r_[np.linspace(50, 80, 100), np.linspace(80, 60, 60), np.linspace(60, 75, 240)]
+    P2 = preparar(montar(c2), "TST", "acao", CTX)
+    topos2 = [v for v, nome in _travas(P2, len(c2) - 1, 76.0) if nome == "topo anterior"]
+    assert topos2 and topos2[0] == pytest.approx(80.0, abs=0.3)
+
+
+def test_item37_numero_redondo_no_preco_da_epoca():
+    # B1: preço ajustado 4,9 com split 4:1 depois -> preço da época 19,6 -> número redondo da época 20 = 5,0 ajustado
+    df = montar(np.linspace(4.0, 4.9, 300))
+    sp = pd.DataFrame({"simbolo": ["TST"], "data": [df.index[-1] + pd.Timedelta(days=30)], "fator": [4.0]})
+    P = preparar(df, "TST", "acao", Contexto(splits=sp))
+    t = len(df) - 1
+    red = [(v, n) for v, n in _travas(P, t, 4.9) if n.startswith("número redondo")]
+    assert red == [(pytest.approx(5.0), "número redondo 20")]
+    # sem tabela de splits: o número redondo da época é desconhecido e não entra
+    P0 = preparar(df, "TST", "acao", CTX)
+    assert not [n for _, n in _travas(P0, t, 4.9) if n.startswith("número redondo")]
 
 
 # ------------------------------------------------------------------ stop (itens 43–44)

@@ -46,6 +46,18 @@ CLASSES_COM_GAP = {"acao", "etf"}           # 5.1–5.2: ativo com gap entra no 
 CLASSES_COM_VOLUME = {"acao", "etf"}        # 1.18 [I]: OBV/volume de commodity/índice "não confiável" -> None
 TICK = 0.01                                 # item 31: "no centavo" (≥ 1 tick); 5.18 / 11.8: "1–2 centavos"
 
+# Medidas [I] recalibradas pelo pré-registro (docs/diagnostico/pre_registro_calibracao_2026-12-12.md, seção 2),
+# por critério que NÃO usa o resultado dos trades (R).
+# Item 7: percentil 90 do pavio médio de 20 candles (pavio_medio_20) em todas as ações-dia do universo S&P 500 de
+# 2007-01-01 a 2024-12-31 (498 ações, 2.054.823 ações-dia; P10 0,4702, P50 0,5478, P90 0,6248), calculado UMA vez
+# por scripts/calibrar_pavio_p90.py sem dados do cofre (2025+). Veta só acima disso ("fora da curva", A23 0:37:04).
+PAVIO_P90_UNIVERSO = 0.6248
+# Item 9: figuras do próprio screener que romperam por fechamento e voltaram até o stop de pânico (mínima ≤ pânico)
+# em ≤ 3 candles; veta com ≥ 2 em 60 pregões (A26 1:28–1:30).
+FURA_VOLTA_CANDLES = 3
+FURA_VOLTA_JANELA = 60
+FURA_VOLTA_MAX = 2
+
 # Parâmetros de DETECÇÃO herdados dos detectores já testados (o regulamento não dá número para eles).
 PARAMETROS_HERDADOS = {
     "caixinha_max_candles": 15,          # caixa_ruda.ParamsRuda.caixinha_max
@@ -143,12 +155,31 @@ class Contexto:
     earnings: pd.DataFrame | None = None
     universo: dict | None = None
     conta: float | None = None
+    # Bug B1: tabela de splits (simbolo, data, fator), de scripts/baixar_splits.py. Os preços dos parquet são
+    # ajustados por split; o preço DA ÉPOCA (itens 2 e 37) = ajustado × produto dos fatores com data > t.
+    # None = tabela indisponível: o item 2 fica None (não veta) e o número redondo do item 37 não entra.
+    splits: pd.DataFrame | None = None
 
     def earnings_de(self, simbolo: str) -> np.ndarray:
         if self.earnings is None or self.earnings.empty:
             return np.array([], dtype="datetime64[ns]")
         e = self.earnings.loc[self.earnings["simbolo"] == simbolo, "data"]
         return np.sort(pd.to_datetime(e).dt.normalize().to_numpy(dtype="datetime64[ns]"))
+
+    def fator_epoca(self, simbolo: str, datas: np.ndarray) -> np.ndarray | None:
+        """Fator preço da época / preço ajustado em cada data: produto dos fatores de split com data > d.
+        None se não há tabela de splits."""
+        if self.splits is None:
+            return None
+        sp = self.splits.loc[self.splits["simbolo"] == simbolo]
+        f = np.ones(len(datas))
+        if sp.empty:
+            return f
+        dd = pd.to_datetime(sp["data"]).dt.normalize().to_numpy(dtype="datetime64[ns]")
+        for d, fat in zip(dd, sp["fator"].to_numpy(float)):
+            if np.isfinite(fat) and fat > 0:
+                f[datas < d] *= fat
+        return f
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -186,6 +217,13 @@ def _primeira_sexta(d: pd.Timestamp) -> bool:
 # ----------------------------------------------------------------------------------------------------------------
 # Preparação por ativo (tudo causal; calculado uma vez)
 # ----------------------------------------------------------------------------------------------------------------
+def pavio_medio_20(df: pd.DataFrame) -> pd.Series:
+    """Item 7: média de (pavio superior + pavio inferior) / range dos últimos 20 candles (mín. 15 válidos)."""
+    rng = (df["high"] - df["low"]).replace(0, np.nan)
+    pav = ((df["high"] - df[["open", "close"]].max(axis=1)) + (df[["open", "close"]].min(axis=1) - df["low"])) / rng
+    return pav.rolling(20, min_periods=15).mean()
+
+
 def _pivos(zz: pd.DataFrame, pos: dict, tipo: str):
     z = zz[zz["tipo"] == tipo]
     return (np.array([pos[d] for d in z["date"]], dtype=int),
@@ -257,19 +295,19 @@ class _Prep:
             ult[i] = u
         self._ult_preco_rompe = ult
         # item 7: pavio médio
-        rng = (df["high"] - df["low"]).replace(0, np.nan)
-        pav = ((df["high"] - df[["open", "close"]].max(axis=1)) + (df[["open", "close"]].min(axis=1) - df["low"])) / rng
-        self.pavio20 = pav.rolling(20, min_periods=15).mean().to_numpy()
-        # itens 9 e 42: rompimento (fechou acima do máximo dos 20) que voltou em ≤ 3 candles
+        self.pavio20 = pavio_medio_20(df).to_numpy()
+        # item 42: rompimento (fechou acima do máximo dos 20) que voltou em ≤ 3 candles, com o nível rompido
         nivel20 = c.rolling(20, min_periods=20).max().shift(1).to_numpy()
-        self.falhas = []                       # (k do rompimento, índice em que a volta ficou conhecida)
+        falhas, niveis = [], []                # (k do rompimento, índice em que a volta ficou conhecida), nível
         for k in range(1, self.n):
             if self.preco_rompe[k] and not self.preco_rompe[k - 1]:
                 for j in range(k + 1, min(self.n, k + 4)):
                     if self.c[j] < nivel20[k]:
-                        self.falhas.append((k, j))
+                        falhas.append((k, j))
+                        niveis.append(nivel20[k])
                         break
-        self.falhas = np.array(self.falhas, dtype=int).reshape(-1, 2)
+        self.falhas = np.array(falhas, dtype=int).reshape(-1, 2)
+        self.falhas_nivel = np.array(niveis, dtype=float)
         # pivôs
         pos = {d: i for i, d in enumerate(df.index)}
         zf = zigzag(df, k=1.0, por_fechamento=True)                  # 3.0.7 [I]: ZigZag de fechamentos, 1 ATR
@@ -286,6 +324,9 @@ class _Prep:
         self.cx3 = (ca3 - cb3) <= 2.0 * self.atr
         self.earn = ctx.earnings_de(simbolo) if classe == "acao" else np.array([], dtype="datetime64[ns]")
         self.p_cx = ParamsRuda()
+        # B1: fator preço da época / preço ajustado (ações e ETFs; commodity/índice não têm split)
+        self.fator = ctx.fator_epoca(simbolo, self.datas) if classe in CLASSES_COM_GAP else np.ones(self.n)
+        self._eventos: dict[int, tuple] = {}            # item 9: cache de rompimentos por fechamento (t -> evento)
 
     # pivôs confirmados até `lim` (inclusive)
     def fundos(self, lim: int):
@@ -331,16 +372,56 @@ def _caixona(P: _Prep, fim: int, a14: float):
     return melhor
 
 
+def _ltb_valida(lt: dict) -> bool:
+    """Item 21: começa no 1º ou 2º topo da perna; ≥ 2 toques (os 2 topos que definem a reta, B3)."""
+    return bool(lt["anc_ok"] and lt["toques"] >= 2)
+
+
+def _inicio_perna(c: np.ndarray, ii: np.ndarray, pp: np.ndarray, tf: int) -> int:
+    """B3 (pré-registro, item 21): posição (em ii) do 1º topo da perna de queda atual.
+
+    [I] A perna começa no topo mais alto da janela; se depois dele algum FECHAMENTO passou acima da LTB dessa perna
+    (a reta do 1º topo que deixa abaixo os topos seguintes já formados até aquele candle), houve um repique que furou
+    a LTB anterior: a perna nova começa no topo mais alto DEPOIS desse fechamento, e assim por diante. Não é mais o
+    topo mais alto de 250 candles."""
+    ini = 0
+    while True:
+        if ini >= len(ii):
+            return len(ii)                          # nenhum topo depois do último rompimento: perna sem topo
+        s = ini + int(np.argmax(pp[ini:]))
+        i_s, p_s = ii[s], pp[s]
+        quebra = None
+        incl = None
+        for q in range(s + 1, len(ii) + 1):
+            if q > s + 1:
+                a_q = (pp[q - 1] - p_s) / (ii[q - 1] - i_s)
+                incl = a_q if incl is None else max(incl, a_q)    # reta do 1º topo por cima dos topos já formados
+            if incl is None:
+                continue
+            fim_seg = ii[q] if q < len(ii) else tf - 1
+            idx = np.arange(ii[q - 1] + 1, fim_seg + 1)
+            if len(idx):
+                acima = np.flatnonzero(c[idx] > p_s + incl * (idx - i_s))
+                if len(acima):
+                    quebra = int(idx[acima[0]])
+                    break
+        if quebra is None:
+            return s
+        ini = int(np.searchsorted(ii, quebra, side="right"))
+
+
 def _ltb(P: _Prep, tf: int, a14: float):
-    """LTB por máximas (3.0.2), começando no 1º ou 2º topo da perna (3.0.4, item 21), ≥ 2 toques.
-    Só fechamento acima invalida a linha (pavio que fura não conta)."""
+    """LTB por máximas (3.0.2), começando no 1º ou 2º topo da perna (3.0.4, item 21).
+    Toques: a reta passa, por construção, pelos 2 topos que a definem (o de partida e o último) — são esses os
+    ≥ 2 toques do item 21 (documentado no pré-registro, B3); `toques` conta também os topos intermediários a até
+    0,5 ATR da reta, só como informação. Só fechamento acima invalida a linha (pavio que fura não conta)."""
     lo, hi = PARAMETROS_HERDADOS["lt_duracao"]
     vis = (P.lt_tc <= tf - 1) & (P.lt_ti >= tf - hi)
     ii, pp = P.lt_ti[vis], P.lt_tp[vis]
     if len(ii) < 2:
         return None
     i2, p2 = ii[-1], pp[-1]
-    k_perna = int(np.argmax(pp))                 # [I] 1º topo da perna = topo mais alto da janela
+    k_perna = _inicio_perna(P.c, ii, pp, tf)     # B3: 1º topo da perna (não o mais alto de 250 candles)
     escolhida = None
     for j in range(len(ii) - 2, -1, -1):
         i1, p1 = ii[j], pp[j]
@@ -439,6 +520,8 @@ def _detectar(P: _Prep, tf: int) -> list[dict]:
         lt = _ltb(P, tf, a14)
         if lt is not None and tri is not None and tri["tipo_tri"] != "ascendente" and lt["p1"] == tri["topo_ant"]:
             lt = None            # [I] item 15: a LTB é o lado de cima do triângulo (mesmo topo de partida): uma figura só
+        if lt is not None and not _ltb_valida(lt):
+            lt = None            # B2: LTB reprovada no item 21 sai da leitura; a caixinha é avaliada sozinha/na caixona
         if lt is not None:
             figs.append({"tipo": "ltb+caixinha", "caixinha": caixinha, "lt": lt, "ini": lt["ini"],
                          "linha_tf": max(lt["linha"](tf), cx_a), "linha_ant": max(lt["linha"](tf - 1), cx_a)})
@@ -507,6 +590,10 @@ def _travas(P: _Prep, t: int, entrada: float) -> list[tuple[float, str]]:
     out = []
     ti, tp = P.topos_relevantes(t - 1)
     m = (ti >= t - PARAMETROS_HERDADOS["travas_lookback"]) & (tp > entrada)
+    # pré-registro [decisão de interpretação]: topo que o preço já superou depois (fechou acima dele) não é trava
+    for k in np.flatnonzero(m):
+        if ti[k] + 1 < t and np.max(P.c[ti[k] + 1:t]) > tp[k]:
+            m[k] = False
     if m.any():
         out.append((float(tp[m].min()), "topo anterior"))
     for v, nome in ((P.m200[t], "SMA200"), (P.m400[t], "SMA400"), (P.ew20[t], "20 do semanal"),
@@ -514,10 +601,62 @@ def _travas(P: _Prep, t: int, entrada: float) -> list[tuple[float, str]]:
         if np.isfinite(v) and v > entrada:
             out.append((float(v), nome))
     # [I] número redondo (A16 1:00:41): próximo múltiplo de 10^⌊log10(preço)⌋ (ex.: 47 -> 50; 95 -> 100; 230 -> 300)
-    passo = 10 ** np.floor(np.log10(entrada))
-    red = float(np.floor(entrada / passo) * passo + passo)
-    out.append((red, "número redondo %g" % red))
+    # B1: sobre o preço DA ÉPOCA (o que estava na tela), convertido de volta para o preço ajustado das figuras.
+    # Sem tabela de splits o número redondo da época é desconhecido e não entra.
+    if P.fator is not None:
+        f_ = float(P.fator[t])
+        ent_ep = entrada * f_
+        passo = 10 ** np.floor(np.log10(ent_ep))
+        red_ep = float(np.floor(ent_ep / passo) * passo + passo)
+        out.append((red_ep / f_, "número redondo %g" % red_ep))
     return sorted(out)
+
+
+def _evento_rompimento(P: _Prep, k: int):
+    """Item 9: se alguma figura do screener rompeu POR FECHAMENTO em k (fechou acima da linha, véspera não),
+    devolve o stop de pânico (item 43) desse rompimento; senão None. Usa só dados até k. Guardado em cache."""
+    if k in P._eventos:
+        return P._eventos[k]
+    out = None
+    if 61 <= k < P.n:
+        a14 = P.atr[k - 1]
+        c = P.c
+        if np.isfinite(a14) and a14 > 0:
+            # condição necessária barata: toda figura com caixinha tem linha ≥ topo da caixinha; triângulo e
+            # bandeira são conferidos direto. Só se alguma pode ter rompido é que se detecta tudo.
+            pode = False
+            cx = _caixinha(P.ca, P.cb, k, a14, P.p_cx)
+            if cx is not None and c[k] > cx[1]:
+                pode = True
+            if not pode:
+                tri = _triangulo(P, k, a14)
+                pode = tri is not None and c[k] > tri["linha"](k)
+            if not pode:
+                band = _bandeira(P, k, a14)
+                pode = band is not None and c[k] > band["linha"](k)
+            if pode:
+                disp = [f for f in _detectar(P, k) if c[k] > f["linha_tf"] and c[k - 1] <= f["linha_ant"]]
+                if disp:
+                    disp.sort(key=lambda f: ORDEM_FIGURAS.index(f["tipo"]))
+                    out, _, _ = _stops(P, k, disp[0], float(c[k]), a14, True)
+    P._eventos[k] = out
+    return out
+
+
+def _fura_e_volta(P: _Prep, t: int) -> int:
+    """Item 9 (pré-registro): rompimentos por fechamento de figuras do screener nos 60 pregões antes de t que
+    voltaram até o stop de pânico (mínima ≤ pânico) em ≤ 3 candles, com a volta já conhecida em t (ação: no
+    fechamento de t; sem gap, entrada intradiária: até t−1)."""
+    lim = t if P.gap else t - 1
+    n = 0
+    for k in range(max(61, t - FURA_VOLTA_JANELA), t):
+        pan = _evento_rompimento(P, k)
+        if pan is None:
+            continue
+        j1 = min(k + FURA_VOLTA_CANDLES, lim, P.n - 1)
+        if j1 > k and np.any(P.l[k + 1:j1 + 1] <= pan):
+            n += 1
+    return n
 
 
 def _estrutura(P: _Prep, t: int, ini: int) -> bool:
@@ -597,7 +736,9 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
     else:
         no_univ = False
     it.add(1, no_univ)
-    it.add(2, bool(c[t] >= 10) if cls == "acao" else None)
+    # B1: preço DA ÉPOCA (sem o ajuste de split futuro); sem tabela de splits -> None (não veta)
+    it.add(2, (bool(c[t] * P.fator[t] >= 10) if P.fator is not None else None) if cls == "acao" else None,
+           None if (cls != "acao" or P.fator is not None) else "sem tabela de splits: preço da época desconhecido")
     it.add(3, bool(P.vol_m20[t] * 5 >= 1_000_000) if (P.usa_volume and np.isfinite(P.vol_m20[t])) else None)
     it.add(4, P.simbolo.upper() not in LISTA_NEGRA)
     if parar():
@@ -605,7 +746,7 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
     it.add(5, _item5(P, t) if P.usa_volume else None)
     fi, fp = P.fundos(tf - 1)
     it.add(6, bool(fp[-1] >= fp[-2]) if len(fp) >= 2 else None)
-    it.add(7, bool(P.pavio20[t] <= 0.5) if np.isfinite(P.pavio20[t]) else None)
+    it.add(7, bool(P.pavio20[t] <= PAVIO_P90_UNIVERSO) if np.isfinite(P.pavio20[t]) else None)
     if cls == "acao":
         porrada = False
         for e in P.earn[(P.earn > P.datas[max(0, t - 21)]) & (P.earn <= P.datas[t])]:
@@ -617,9 +758,10 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
         it.add(8, not porrada)
     else:
         it.add(8, None)
-    f = P.falhas
-    n_falhas = int(np.sum((f[:, 0] >= t - 59) & (f[:, 1] <= t))) if len(f) else 0
-    it.add(9, n_falhas < 2)
+    n_falhas = _fura_e_volta(P, t)
+    it.add(9, n_falhas < FURA_VOLTA_MAX, None if n_falhas < FURA_VOLTA_MAX else
+           "Ativo que fura e volta (%d rompimentos de figura voltaram ao pânico em %d pregões)"
+           % (n_falhas, FURA_VOLTA_JANELA))
     if parar():
         return fim()
     # ---------------- C ----------------
@@ -636,7 +778,10 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
     if parar():
         return fim()
     # ---------------- F ----------------
-    ambigua = len(figs) > 1
+    # B2/item 15: duas leituras que dividem a mesma caixinha-gatilho (caixona+caixinha × ltb+caixinha) são uma só
+    leituras = {(f_["caixinha"]["ini"], f_["caixinha"]["n"]) if f_.get("caixinha") else ("fig", k_)
+                for k_, f_ in enumerate(figs)}
+    ambigua = len(leituras) > 1
     it.add(15, not ambigua, None if not ambigua else
            "Figura ambígua — 'não gosto' (%s)" % " × ".join(f_["tipo"] for f_ in figs), tipo=fig["tipo"])
     it.add(16, True, "Traçado por fechamento" + (" (caixa por corpos)" if cx else " (LT por pavio)"))
@@ -656,7 +801,11 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
     else:
         it.add(18, None)
     estrutura = _estrutura(P, tf, fig["ini"])
-    it.add(19, estrutura)
+    if fig["tipo"] == "caixinha":
+        # pré-registro: na caixinha pura de 3–15 candles não se exige pivô interno (a caixinha É a estrutura)
+        it.add(19, None, "não se exige na caixinha pura: a caixinha é a estrutura de pré-rompimento")
+    else:
+        it.add(19, estrutura)
     if cx:
         primeira, _ = _primeira_caixinha(P, tf, cx["ini"])
         it.add(20, not primeira)
@@ -664,7 +813,7 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
         it.add(20, None)
     if fig["tipo"] == "ltb+caixinha":
         lt = fig["lt"]
-        it.add(21, bool(lt["anc_ok"] and lt["toques"] >= 2))
+        it.add(21, _ltb_valida(lt))                 # B2: LTB inválida já saiu da leitura em _detectar
     else:
         it.add(21, None)
     tri_cedo = False
@@ -731,7 +880,10 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
             amp = h[t] - l[t]
             cheio = bool(amp > 0 and abs(c[t] - o[t]) >= 0.5 * amp and c[t] > o[t] and c[t] >= l[t] + 2 / 3 * amp)
             it.add(30, cheio)
-            sem_duvida = bool(o[t] <= linha and c[t] - linha >= TICK)
+            # pré-registro: veta só "abriu fora e fechou dentro" (A16 2:11:08) ou fechou "no centavo";
+            # abrir fora e fechar fora não é veto
+            abriu_fora_fechou_dentro = bool(o[t] > linha and c[t] <= linha)
+            sem_duvida = bool(not abriu_fora_fechou_dentro and c[t] - linha >= TICK)
             it.add(31, sem_duvida)
             it.add(32, bool(l[t] <= P.e5[t] <= h[t]))
         else:
@@ -803,7 +955,10 @@ def _checklist(P: _Prep, t: int, figs: list[dict], modo: str, completo: bool = T
                "Abriu com gap acima — 'esquece, perdi'" + (" (abriu na trava)" if abriu_alvo else ""))
     else:
         it.add(41, None, "não se aplica: entrada no fechamento" if P.gap else "avaliado na abertura do gatilho")
-    falhou = int(np.sum((f[:, 0] >= t - 19) & (f[:, 0] < t) & (f[:, 1] <= t))) if len(f) else 0
+    f = P.falhas
+    # pré-registro: só conta falha "em cima" = nível rompido acima da linha atual da figura (A23 2:19:15)
+    falhou = int(np.sum((f[:, 0] >= t - 19) & (f[:, 0] < t) & (f[:, 1] <= t) & (P.falhas_nivel > linha))) \
+        if len(f) else 0
     it.add(42, falhou == 0, "Não falhou em cima nos últimos 20 pregões" if falhou == 0 else None)
     # ---------------- S ----------------
     if panico is not None:
@@ -1128,8 +1283,8 @@ def _prefiltro(P: _Prep, t0: int, so_candidatos: bool) -> np.ndarray:
         ok = np.r_[False, h[1:] > h[:-1] - P.atr[:-1]]
     if so_candidatos:
         with np.errstate(invalid="ignore"):
-            if P.classe == "acao":
-                ok &= c >= 10                                                     # item 2
+            if P.classe == "acao" and P.fator is not None:
+                ok &= c * P.fator >= 10                                           # item 2 (preço da época, B1)
             ok &= ~(c > 1.10 * P.m50)                                             # item 33 (NaN passa)
         if P.usa_volume:
             cnt = P._cnt_bom
@@ -1146,6 +1301,8 @@ def varrer(df: pd.DataFrame, simbolo: str, classe_ativo: str, desde, contexto: C
     Os indicadores e pivôs são calculados uma vez na série inteira, mas são causais e cada avaliação usa só
     índices ≤ t e pivôs confirmados até t-1 (tests/test_screener.py confere com a série cortada em t).
     so_candidatos=True pula candles que não podem dar 'entrar' por itens baratos (2, 5, 29/30, 33).
+    Ação: o pré-filtro do item 30 exige c > o; com o item 31 do pré-registro (abrir fora e fechar fora não veta)
+    isso continua necessário, porque o item 30 exige candle de alta.
     completo=False para no primeiro item que veta (mais rápido); True avalia os 56 itens sempre."""
     if len(df) < 80:
         return pd.DataFrame()

@@ -80,7 +80,8 @@ def simular_trade_ruda(df: pd.DataFrame, t: int, entrada: float, panico: float, 
       - item 51: depois de o movimento começar, fechamento abaixo da EMA5 -> sai no fechamento;
       - item 52: sai no fechamento do último pregão ANTES da data de earnings.
     intradia=True (ativo sem gap, entrada na superação da máxima): o stop de tela já vale no fechamento do próprio
-    candle de entrada (sai no mesmo dia). Sem saída até o horizonte: sai no fechamento ('tempo').
+    candle de entrada (sai no mesmo dia), e a mínima do próprio candle de entrada no pânico já é stop (B6,
+    versão conservadora: supõe que a mínima veio depois da entrada). Sem saída até o horizonte: sai no fechamento ('tempo').
     Mesmas travas de simular_trade (R líquido de custo, cortado em [r_min, r_max])."""
     _checa(0 <= t < len(df), "t fora do gráfico")
     R = entrada - panico
@@ -97,7 +98,12 @@ def simular_trade_ruda(df: pd.DataFrame, t: int, entrada: float, panico: float, 
     st, conduz = panico, False
     px = tipo = None
     i = t
-    if intradia and c[t] < tela:
+    if intradia and l[t] <= panico:
+        # B6 (versão conservadora): no dia da entrada intradiária, mínima no pânico = stop (supõe a mínima depois
+        # da entrada). Sai no próprio pânico: a entrada é na superação, acima do pânico, então a ordem de stop é
+        # executada na volta, no preço do stop
+        px, tipo = panico, "stop"
+    elif intradia and c[t] < tela:
         px, tipo = c[t], "tela"
     elif t == fim:
         return None
