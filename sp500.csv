@@ -1,0 +1,504 @@
+simbolo,classe,setor,etf_setor
+A,acao,Health Care,XLV
+AAPL,acao,Information Technology,XLK
+ABBV,acao,Health Care,XLV
+ABNB,acao,Consumer Discretionary,XLY
+ABT,acao,Health Care,XLV
+ACGL,acao,Financials,XLF
+ACN,acao,Information Technology,XLK
+ADBE,acao,Information Technology,XLK
+ADI,acao,Information Technology,XLK
+ADM,acao,Consumer Staples,XLP
+ADP,acao,Industrials,XLI
+ADSK,acao,Information Technology,XLK
+AEE,acao,Utilities,XLU
+AEP,acao,Utilities,XLU
+AFL,acao,Financials,XLF
+AIG,acao,Financials,XLF
+AIZ,acao,Financials,XLF
+AJG,acao,Financials,XLF
+AKAM,acao,Information Technology,XLK
+ALB,acao,Materials,XLB
+ALGN,acao,Health Care,XLV
+ALL,acao,Financials,XLF
+ALLE,acao,Industrials,XLI
+AMAT,acao,Information Technology,XLK
+AMCR,acao,Materials,XLB
+AMD,acao,Information Technology,XLK
+AME,acao,Industrials,XLI
+AMGN,acao,Health Care,XLV
+AMP,acao,Financials,XLF
+AMT,acao,Real Estate,XLRE
+AMZN,acao,Consumer Discretionary,XLY
+ANET,acao,Information Technology,XLK
+AON,acao,Financials,XLF
+AOS,acao,Industrials,XLI
+APA,acao,Energy,XLE
+APD,acao,Materials,XLB
+APH,acao,Information Technology,XLK
+APO,acao,Financials,XLF
+APP,acao,Communication Services,XLC
+APTV,acao,Consumer Discretionary,XLY
+ARE,acao,Real Estate,XLRE
+ARES,acao,Financials,XLF
+ATO,acao,Utilities,XLU
+AVGO,acao,Information Technology,XLK
+AVY,acao,Materials,XLB
+AWK,acao,Utilities,XLU
+AXON,acao,Industrials,XLI
+AXP,acao,Financials,XLF
+AZO,acao,Consumer Discretionary,XLY
+BA,acao,Industrials,XLI
+BAC,acao,Financials,XLF
+BALL,acao,Materials,XLB
+BAX,acao,Health Care,XLV
+BBY,acao,Consumer Discretionary,XLY
+BDX,acao,Health Care,XLV
+BE,acao,Industrials,XLI
+BEN,acao,Financials,XLF
+BF.B,acao,Consumer Staples,XLP
+BG,acao,Consumer Staples,XLP
+BIIB,acao,Health Care,XLV
+BKNG,acao,Consumer Discretionary,XLY
+BKR,acao,Energy,XLE
+BLK,acao,Financials,XLF
+BMY,acao,Health Care,XLV
+BNY,acao,Financials,XLF
+BR,acao,Industrials,XLI
+BRK.B,acao,Financials,XLF
+BRO,acao,Financials,XLF
+BSX,acao,Health Care,XLV
+BX,acao,Financials,XLF
+BXP,acao,Real Estate,XLRE
+C,acao,Financials,XLF
+CAH,acao,Health Care,XLV
+CARR,acao,Industrials,XLI
+CASY,acao,Consumer Staples,XLP
+CAT,acao,Industrials,XLI
+CB,acao,Financials,XLF
+CBOE,acao,Financials,XLF
+CBRE,acao,Real Estate,XLRE
+CCI,acao,Real Estate,XLRE
+CCL,acao,Consumer Discretionary,XLY
+CDNS,acao,Information Technology,XLK
+CDW,acao,Information Technology,XLK
+CEG,acao,Utilities,XLU
+CF,acao,Materials,XLB
+CFG,acao,Financials,XLF
+CHD,acao,Consumer Staples,XLP
+CHRW,acao,Industrials,XLI
+CHTR,acao,Communication Services,XLC
+CI,acao,Health Care,XLV
+CIEN,acao,Information Technology,XLK
+CINF,acao,Financials,XLF
+CL,acao,Consumer Staples,XLP
+CLX,acao,Consumer Staples,XLP
+CMCSA,acao,Communication Services,XLC
+CME,acao,Financials,XLF
+CMG,acao,Consumer Discretionary,XLY
+CMI,acao,Industrials,XLI
+CMS,acao,Utilities,XLU
+CNC,acao,Health Care,XLV
+CNP,acao,Utilities,XLU
+COF,acao,Financials,XLF
+COHR,acao,Information Technology,XLK
+COIN,acao,Financials,XLF
+COO,acao,Health Care,XLV
+COP,acao,Energy,XLE
+COR,acao,Health Care,XLV
+COST,acao,Consumer Staples,XLP
+CPAY,acao,Financials,XLF
+CPRT,acao,Industrials,XLI
+CPT,acao,Real Estate,XLRE
+CRH,acao,Materials,XLB
+CRL,acao,Health Care,XLV
+CRM,acao,Information Technology,XLK
+CRWD,acao,Information Technology,XLK
+CSCO,acao,Information Technology,XLK
+CSGP,acao,Real Estate,XLRE
+CSX,acao,Industrials,XLI
+CTAS,acao,Industrials,XLI
+CTSH,acao,Information Technology,XLK
+CVNA,acao,Consumer Discretionary,XLY
+CVS,acao,Health Care,XLV
+CVX,acao,Energy,XLE
+D,acao,Utilities,XLU
+DAL,acao,Industrials,XLI
+DASH,acao,Consumer Discretionary,XLY
+DD,acao,Industrials,XLI
+DDOG,acao,Information Technology,XLK
+DE,acao,Industrials,XLI
+DECK,acao,Consumer Discretionary,XLY
+DELL,acao,Information Technology,XLK
+DG,acao,Consumer Staples,XLP
+DGX,acao,Health Care,XLV
+DHI,acao,Consumer Discretionary,XLY
+DHR,acao,Health Care,XLV
+DIS,acao,Communication Services,XLC
+DLR,acao,Real Estate,XLRE
+DLTR,acao,Consumer Staples,XLP
+DOC,acao,Real Estate,XLRE
+DOV,acao,Industrials,XLI
+DOW,acao,Materials,XLB
+DPZ,acao,Consumer Discretionary,XLY
+DRI,acao,Consumer Discretionary,XLY
+DTE,acao,Utilities,XLU
+DUK,acao,Utilities,XLU
+DVA,acao,Health Care,XLV
+DVN,acao,Energy,XLE
+DXCM,acao,Health Care,XLV
+EBAY,acao,Consumer Discretionary,XLY
+ECHO,acao,Communication Services,XLC
+ECL,acao,Materials,XLB
+ED,acao,Utilities,XLU
+EFX,acao,Industrials,XLI
+EG,acao,Financials,XLF
+EIX,acao,Utilities,XLU
+EL,acao,Consumer Staples,XLP
+ELV,acao,Health Care,XLV
+EME,acao,Industrials,XLI
+EMR,acao,Industrials,XLI
+EOG,acao,Energy,XLE
+EQIX,acao,Real Estate,XLRE
+EQT,acao,Energy,XLE
+ERIE,acao,Financials,XLF
+ES,acao,Utilities,XLU
+ESS,acao,Real Estate,XLRE
+ETN,acao,Industrials,XLI
+ETR,acao,Utilities,XLU
+EVRG,acao,Utilities,XLU
+EW,acao,Health Care,XLV
+EXC,acao,Utilities,XLU
+EXE,acao,Energy,XLE
+EXPD,acao,Industrials,XLI
+EXPE,acao,Consumer Discretionary,XLY
+EXR,acao,Real Estate,XLRE
+F,acao,Consumer Discretionary,XLY
+FANG,acao,Energy,XLE
+FAST,acao,Industrials,XLI
+FCX,acao,Materials,XLB
+FDS,acao,Financials,XLF
+FDX,acao,Industrials,XLI
+FDXF,acao,Industrials,XLI
+FE,acao,Utilities,XLU
+FERG,acao,Industrials,XLI
+FFIV,acao,Information Technology,XLK
+FICO,acao,Information Technology,XLK
+FIS,acao,Financials,XLF
+FISV,acao,Financials,XLF
+FITB,acao,Financials,XLF
+FIX,acao,Industrials,XLI
+FLEX,acao,Information Technology,XLK
+FOX,acao,Communication Services,XLC
+FOXA,acao,Communication Services,XLC
+FRT,acao,Real Estate,XLRE
+FSLR,acao,Information Technology,XLK
+FTNT,acao,Information Technology,XLK
+FTV,acao,Industrials,XLI
+GD,acao,Industrials,XLI
+GDDY,acao,Information Technology,XLK
+GE,acao,Industrials,XLI
+GEHC,acao,Health Care,XLV
+GEN,acao,Information Technology,XLK
+GEV,acao,Industrials,XLI
+GILD,acao,Health Care,XLV
+GIS,acao,Consumer Staples,XLP
+GL,acao,Financials,XLF
+GLW,acao,Information Technology,XLK
+GM,acao,Consumer Discretionary,XLY
+GNRC,acao,Industrials,XLI
+GOOG,acao,Communication Services,XLC
+GOOGL,acao,Communication Services,XLC
+GPC,acao,Consumer Discretionary,XLY
+GPN,acao,Financials,XLF
+GRMN,acao,Consumer Discretionary,XLY
+GS,acao,Financials,XLF
+GWW,acao,Industrials,XLI
+HAL,acao,Energy,XLE
+HAS,acao,Consumer Discretionary,XLY
+HBAN,acao,Financials,XLF
+HCA,acao,Health Care,XLV
+HD,acao,Consumer Discretionary,XLY
+HIG,acao,Financials,XLF
+HII,acao,Industrials,XLI
+HLT,acao,Consumer Discretionary,XLY
+HON,acao,Industrials,XLI
+HONA,acao,Industrials,XLI
+HOOD,acao,Financials,XLF
+HPE,acao,Information Technology,XLK
+HPQ,acao,Information Technology,XLK
+HRL,acao,Consumer Staples,XLP
+HSIC,acao,Health Care,XLV
+HST,acao,Real Estate,XLRE
+HSY,acao,Consumer Staples,XLP
+HUBB,acao,Industrials,XLI
+HUM,acao,Health Care,XLV
+HWM,acao,Industrials,XLI
+IBKR,acao,Financials,XLF
+IBM,acao,Information Technology,XLK
+ICE,acao,Financials,XLF
+IDXX,acao,Health Care,XLV
+IEX,acao,Industrials,XLI
+IFF,acao,Materials,XLB
+ILMN,acao,Health Care,XLV
+INCY,acao,Health Care,XLV
+INTC,acao,Information Technology,XLK
+INTU,acao,Information Technology,XLK
+INVH,acao,Real Estate,XLRE
+IP,acao,Materials,XLB
+IQV,acao,Health Care,XLV
+IR,acao,Industrials,XLI
+IRM,acao,Real Estate,XLRE
+ISRG,acao,Health Care,XLV
+IT,acao,Information Technology,XLK
+ITW,acao,Industrials,XLI
+IVZ,acao,Financials,XLF
+J,acao,Industrials,XLI
+JBHT,acao,Industrials,XLI
+JBL,acao,Information Technology,XLK
+JCI,acao,Industrials,XLI
+JKHY,acao,Financials,XLF
+JNJ,acao,Health Care,XLV
+JPM,acao,Financials,XLF
+KDP,acao,Consumer Staples,XLP
+KEY,acao,Financials,XLF
+KEYS,acao,Information Technology,XLK
+KHC,acao,Consumer Staples,XLP
+KIM,acao,Real Estate,XLRE
+KKR,acao,Financials,XLF
+KLAC,acao,Information Technology,XLK
+KMB,acao,Consumer Staples,XLP
+KMI,acao,Energy,XLE
+KO,acao,Consumer Staples,XLP
+KR,acao,Consumer Staples,XLP
+L,acao,Financials,XLF
+LDOS,acao,Industrials,XLI
+LEN,acao,Consumer Discretionary,XLY
+LH,acao,Health Care,XLV
+LHX,acao,Industrials,XLI
+LII,acao,Industrials,XLI
+LIN,acao,Materials,XLB
+LITE,acao,Information Technology,XLK
+LLY,acao,Health Care,XLV
+LMT,acao,Industrials,XLI
+LNT,acao,Utilities,XLU
+LOW,acao,Consumer Discretionary,XLY
+LRCX,acao,Information Technology,XLK
+LULU,acao,Consumer Discretionary,XLY
+LUV,acao,Industrials,XLI
+LVS,acao,Consumer Discretionary,XLY
+LYB,acao,Materials,XLB
+LYV,acao,Communication Services,XLC
+MA,acao,Financials,XLF
+MAA,acao,Real Estate,XLRE
+MAR,acao,Consumer Discretionary,XLY
+MAS,acao,Industrials,XLI
+MCD,acao,Consumer Discretionary,XLY
+MCHP,acao,Information Technology,XLK
+MCK,acao,Health Care,XLV
+MCO,acao,Financials,XLF
+MDLZ,acao,Consumer Staples,XLP
+MDT,acao,Health Care,XLV
+MET,acao,Financials,XLF
+META,acao,Communication Services,XLC
+MGM,acao,Consumer Discretionary,XLY
+MKC,acao,Consumer Staples,XLP
+MLM,acao,Materials,XLB
+MMM,acao,Industrials,XLI
+MNST,acao,Consumer Staples,XLP
+MO,acao,Consumer Staples,XLP
+MOS,acao,Materials,XLB
+MPC,acao,Energy,XLE
+MPWR,acao,Information Technology,XLK
+MRK,acao,Health Care,XLV
+MRNA,acao,Health Care,XLV
+MRSH,acao,Financials,XLF
+MRVL,acao,Information Technology,XLK
+MS,acao,Financials,XLF
+MSCI,acao,Financials,XLF
+MSFT,acao,Information Technology,XLK
+MSI,acao,Information Technology,XLK
+MTB,acao,Financials,XLF
+MTD,acao,Health Care,XLV
+MU,acao,Information Technology,XLK
+NCLH,acao,Consumer Discretionary,XLY
+NDAQ,acao,Financials,XLF
+NDSN,acao,Industrials,XLI
+NEE,acao,Utilities,XLU
+NEM,acao,Materials,XLB
+NFLX,acao,Communication Services,XLC
+NI,acao,Utilities,XLU
+NKE,acao,Consumer Discretionary,XLY
+NOC,acao,Industrials,XLI
+NOW,acao,Information Technology,XLK
+NRG,acao,Utilities,XLU
+NSC,acao,Industrials,XLI
+NTAP,acao,Information Technology,XLK
+NTRS,acao,Financials,XLF
+NUE,acao,Materials,XLB
+NVDA,acao,Information Technology,XLK
+NVR,acao,Consumer Discretionary,XLY
+NWS,acao,Communication Services,XLC
+NWSA,acao,Communication Services,XLC
+NXPI,acao,Information Technology,XLK
+O,acao,Real Estate,XLRE
+ODFL,acao,Industrials,XLI
+OKE,acao,Energy,XLE
+OKTA,acao,Information Technology,XLK
+OMC,acao,Communication Services,XLC
+ON,acao,Information Technology,XLK
+ORCL,acao,Information Technology,XLK
+ORLY,acao,Consumer Discretionary,XLY
+OTIS,acao,Industrials,XLI
+OXY,acao,Energy,XLE
+P,acao,Information Technology,XLK
+PANW,acao,Information Technology,XLK
+PAYX,acao,Industrials,XLI
+PCAR,acao,Industrials,XLI
+PCG,acao,Utilities,XLU
+PEG,acao,Utilities,XLU
+PEP,acao,Consumer Staples,XLP
+PFE,acao,Health Care,XLV
+PFG,acao,Financials,XLF
+PG,acao,Consumer Staples,XLP
+PGR,acao,Financials,XLF
+PH,acao,Industrials,XLI
+PHM,acao,Consumer Discretionary,XLY
+PKG,acao,Materials,XLB
+PLD,acao,Real Estate,XLRE
+PLTR,acao,Information Technology,XLK
+PM,acao,Consumer Staples,XLP
+PNC,acao,Financials,XLF
+PNR,acao,Industrials,XLI
+PNW,acao,Utilities,XLU
+PODD,acao,Health Care,XLV
+PPG,acao,Materials,XLB
+PPL,acao,Utilities,XLU
+PRU,acao,Financials,XLF
+PSA,acao,Real Estate,XLRE
+PSX,acao,Energy,XLE
+PTC,acao,Information Technology,XLK
+PWR,acao,Industrials,XLI
+PYPL,acao,Financials,XLF
+Q,acao,Information Technology,XLK
+QCOM,acao,Information Technology,XLK
+RCL,acao,Consumer Discretionary,XLY
+RDDT,acao,Communication Services,XLC
+REG,acao,Real Estate,XLRE
+REGN,acao,Health Care,XLV
+RF,acao,Financials,XLF
+RJF,acao,Financials,XLF
+RKT,acao,Financials,XLF
+RL,acao,Consumer Discretionary,XLY
+RMD,acao,Health Care,XLV
+ROK,acao,Industrials,XLI
+ROL,acao,Industrials,XLI
+ROP,acao,Information Technology,XLK
+ROST,acao,Consumer Discretionary,XLY
+RSG,acao,Industrials,XLI
+RTX,acao,Industrials,XLI
+RVTY,acao,Health Care,XLV
+SBAC,acao,Real Estate,XLRE
+SBUX,acao,Consumer Discretionary,XLY
+SCHW,acao,Financials,XLF
+SHW,acao,Materials,XLB
+SJM,acao,Consumer Staples,XLP
+SKYD,acao,Communication Services,XLC
+SLB,acao,Energy,XLE
+SMCI,acao,Information Technology,XLK
+SN,acao,Consumer Discretionary,XLY
+SNA,acao,Industrials,XLI
+SNDK,acao,Information Technology,XLK
+SNPS,acao,Information Technology,XLK
+SO,acao,Utilities,XLU
+SOLV,acao,Health Care,XLV
+SPG,acao,Real Estate,XLRE
+SPGI,acao,Financials,XLF
+SRE,acao,Utilities,XLU
+STE,acao,Health Care,XLV
+STLD,acao,Materials,XLB
+STT,acao,Financials,XLF
+STX,acao,Information Technology,XLK
+STZ,acao,Consumer Staples,XLP
+SW,acao,Materials,XLB
+SWK,acao,Industrials,XLI
+SWKS,acao,Information Technology,XLK
+SYF,acao,Financials,XLF
+SYK,acao,Health Care,XLV
+SYY,acao,Consumer Staples,XLP
+T,acao,Communication Services,XLC
+TDG,acao,Industrials,XLI
+TDY,acao,Information Technology,XLK
+TEL,acao,Information Technology,XLK
+TER,acao,Information Technology,XLK
+TFC,acao,Financials,XLF
+TGT,acao,Consumer Staples,XLP
+TJX,acao,Consumer Discretionary,XLY
+TKO,acao,Communication Services,XLC
+TMO,acao,Health Care,XLV
+TMUS,acao,Communication Services,XLC
+TPL,acao,Energy,XLE
+TPR,acao,Consumer Discretionary,XLY
+TRGP,acao,Energy,XLE
+TRMB,acao,Information Technology,XLK
+TROW,acao,Financials,XLF
+TRV,acao,Financials,XLF
+TSCO,acao,Consumer Discretionary,XLY
+TSLA,acao,Consumer Discretionary,XLY
+TSN,acao,Consumer Staples,XLP
+TT,acao,Industrials,XLI
+TTWO,acao,Communication Services,XLC
+TWLO,acao,Information Technology,XLK
+TXN,acao,Information Technology,XLK
+TXT,acao,Industrials,XLI
+TYL,acao,Information Technology,XLK
+UAL,acao,Industrials,XLI
+UBER,acao,Industrials,XLI
+UDR,acao,Real Estate,XLRE
+UHS,acao,Health Care,XLV
+ULTA,acao,Consumer Discretionary,XLY
+UNH,acao,Health Care,XLV
+UNP,acao,Industrials,XLI
+UPS,acao,Industrials,XLI
+URI,acao,Industrials,XLI
+USB,acao,Financials,XLF
+V,acao,Financials,XLF
+VEEV,acao,Health Care,XLV
+VICI,acao,Real Estate,XLRE
+VLO,acao,Energy,XLE
+VLTO,acao,Industrials,XLI
+VMC,acao,Materials,XLB
+VMRK,acao,Real Estate,XLRE
+VRSK,acao,Industrials,XLI
+VRSN,acao,Information Technology,XLK
+VRT,acao,Industrials,XLI
+VRTX,acao,Health Care,XLV
+VST,acao,Utilities,XLU
+VTR,acao,Real Estate,XLRE
+VTRS,acao,Health Care,XLV
+VYLR,acao,Consumer Staples,XLP
+VZ,acao,Communication Services,XLC
+WAB,acao,Industrials,XLI
+WAT,acao,Health Care,XLV
+WDAY,acao,Information Technology,XLK
+WDC,acao,Information Technology,XLK
+WEC,acao,Utilities,XLU
+WELL,acao,Real Estate,XLRE
+WFC,acao,Financials,XLF
+WM,acao,Industrials,XLI
+WMB,acao,Energy,XLE
+WMT,acao,Consumer Staples,XLP
+WRB,acao,Financials,XLF
+WSM,acao,Consumer Discretionary,XLY
+WST,acao,Health Care,XLV
+WTW,acao,Financials,XLF
+WY,acao,Real Estate,XLRE
+WYNN,acao,Consumer Discretionary,XLY
+XEL,acao,Utilities,XLU
+XOM,acao,Energy,XLE
+XYL,acao,Industrials,XLI
+XYZ,acao,Financials,XLF
+YUM,acao,Consumer Discretionary,XLY
+ZBH,acao,Health Care,XLV
+ZBRA,acao,Information Technology,XLK
+ZTS,acao,Health Care,XLV
