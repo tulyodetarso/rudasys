@@ -170,7 +170,7 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
             <section className="cartao" aria-label="Plano do trade">
               <h2>Plano do trade</h2>
               <div className="grade2">
-                <div className="mini"><div className="rot">Entrada (15:55 NY)</div><div className="mono">{fmt(sinal.entrada)}</div></div>
+                <div className="mini"><div className="rot">Entrada (fech. ou abertura seguinte)</div><div className="mono">{fmt(sinal.entrada)}</div></div>
                 <div className="mini"><div className="rot">Stop (estrutura, não mexer)</div><div className="mono vermelho">{fmt(sinal.stop)}</div></div>
                 <div className="mini"><div className="rot">Alvo (100% da caixa)</div><div className="mono verde">{alvo ? fmt(alvo) + (alvoR ? ' · ' + fmt(alvoR, 1) + 'R' : '') : '—'}</div></div>
                 <div className="mini"><div className="rot">Espaço até o topo anterior</div><div className="mono">{sinal.espaco_r == null ? 'livre' : fmt(sinal.espaco_r, 1) + 'R'}</div></div>

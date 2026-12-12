@@ -1,7 +1,8 @@
 """Rodada diária do motor (roda sozinha no GitHub Actions depois do fechamento de NY).
 
 1. Atualiza os candles diários da lista de ativos (Yahoo, grátis).
-2. Caixa do Rudá v3 (replays): rompimentos e pullbacks dos últimos dias + o que está ARMANDO hoje
+2. Caixa do Rudá v5 (classe A = retângulo + espaço + MM200 subindo + volume >= 1,3x): rompimentos e
+   pullbacks dos últimos dias + o que está ARMANDO hoje
    (caixona com caixinha de pré-rompimento, ou LT + caixinha, encostados no gatilho).
 3. Publica no Supabase: ativos, últimos 300 candles de cada um e os sinais.
 
@@ -73,6 +74,12 @@ def main() -> None:
                 r = f(base, usa_volume=uv)
                 if r:
                     lista.append(r)
+            # 12/12: a regra A (caixa + volume) foi testada só em ações; nos outros mercados fica como observação
+            if ativo.classe.value != "acao":
+                for x in lista:
+                    if x.get("classe_trade") == "A":
+                        x["classe_trade"] = "B"
+                        x["observacoes"] = ((x.get("observacoes") or "") + "; fora do teste (só ações): só observar").lstrip("; ")
             sinais = lista
             resumo["ativos"] += 1
             resumo["sinais"] += len(sinais)

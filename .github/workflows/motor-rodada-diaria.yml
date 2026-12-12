@@ -36,6 +36,15 @@ jobs:
           path: motor/dados
           key: dados-${{ github.run_id }}
           restore-keys: dados-
+      # 12/12: o veto de earnings precisa do calendário de balanços; atualiza se faltar ou tiver mais de 6 dias
+      - run: |
+          python - <<'PY'
+          import os, subprocess, time
+          f = "dados/_earnings.parquet"
+          if not os.path.exists(f) or time.time() - os.path.getmtime(f) > 6 * 86400:
+              subprocess.run(["python", "scripts/baixar_earnings.py", "--lista", "universo/sp500.csv"], check=False)
+          print("earnings:", os.path.exists(f))
+          PY
       - run: python scripts/rodada_diaria.py --lista universo/diario.csv --dias ${{ inputs.dias || '10' }}
       - uses: actions/cache/save@v4
         if: always()
