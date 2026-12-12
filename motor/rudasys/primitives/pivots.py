@@ -13,13 +13,17 @@ import pandas as pd
 from ..indicators import atr
 
 
-def zigzag(df: pd.DataFrame, k: float = 2.0, n_atr: int = 14, por_corpo: bool = False) -> pd.DataFrame:
+def zigzag(df: pd.DataFrame, k: float = 2.0, n_atr: int = 14, por_corpo: bool = False,
+           por_fechamento: bool = False) -> pd.DataFrame:
     """Devolve: date (do pivô), tipo ('topo'/'fundo'), preco, confirmado_em.
 
     por_corpo=True usa máximo/mínimo do CORPO (abertura/fechamento) em vez dos pavios —
     é como o Rudá traça a caixa nas aulas.
+    por_fechamento=True usa só o FECHAMENTO (zigue-zague de fechamentos do regulamento, 3.0.7 / item 6).
     """
-    if por_corpo:
+    if por_fechamento:
+        alto = baixo = df["close"].to_numpy()
+    elif por_corpo:
         alto = df[["open", "close"]].max(axis=1).to_numpy()
         baixo = df[["open", "close"]].min(axis=1).to_numpy()
     else:
