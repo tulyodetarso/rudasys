@@ -102,9 +102,10 @@ def processar(args) -> pd.DataFrame:
         out.insert(0, "classe_ativo", ativo.classe.value)
         out.insert(0, "simbolo", ativo.simbolo)
         return out
-    if setup == "figuras":
+    if setup in ("figuras", "retangulo"):
         earn = EARNINGS.get(ativo.simbolo)
-        s = varrer_figuras(df, desde=pd.Timestamp(desde), earnings=earn)
+        quais = ("retangulo",) if setup == "retangulo" else ("triangulo", "bandeira", "cunha", "oco", "pullback")
+        s = varrer_figuras(df, desde=pd.Timestamp(desde), earnings=earn, setups=quais)
         if s.empty:
             return s
         custo = CUSTO[ativo.classe.value]
@@ -205,7 +206,7 @@ def main() -> None:
     ap.add_argument("--parte", type=int, default=None, help="processa só a fatia i de --de (para rodar em paralelo)")
     ap.add_argument("--de", type=int, default=1)
     ap.add_argument("--juntar", default=None, help="pasta com _base_parte_*.parquet: junta e gera o relatório")
-    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb", "ruda", "lt", "figuras"])
+    ap.add_argument("--setup", default="caixote", choices=["caixote", "ltb", "ruda", "lt", "figuras", "retangulo"])
     a = ap.parse_args()
     if a.juntar:
         partes = sorted(Path(a.juntar).rglob(f"_base_{a.setup}_parte_*.parquet")) or sorted(Path(a.juntar).rglob("_base_parte_*.parquet"))
@@ -239,7 +240,7 @@ def main() -> None:
 
 
 def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
-    if setup == "figuras":
+    if setup in ("figuras", "retangulo"):
         b = base.copy(); b["cofre"] = b["date"] >= "2025-01-01"
         linhas = []
         for (st, cl, cf), g in b.groupby(["setup", "classe_regra", "cofre"]):
@@ -249,7 +250,7 @@ def relatorio(base: pd.DataFrame, raiz: str, setup: str = "caixote") -> None:
                                "trades": len(x), "acerto": (x > 0).mean() if len(x) else np.nan, "R": x.mean() if len(x) else np.nan})
         md = ["# Backtest dos demais setups do Rudá", "", f"{len(base)} sinais em {base['simbolo'].nunique()} ativos.", "",
               pd.DataFrame(linhas).to_markdown(index=False, floatfmt=".3f"), ""]
-        (Path(raiz) / "_backtest_figuras.md").write_text("\n".join(md), encoding="utf-8")
+        (Path(raiz) / f"_backtest_{setup}.md").write_text("\n".join(md), encoding="utf-8")
         print("\n".join(md[:4]))
         return
     if setup == "lt":

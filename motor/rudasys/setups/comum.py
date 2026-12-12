@@ -57,7 +57,8 @@ class Contexto:
 
 def montar_sinal(cx: Contexto, t: int, setup: str, fundo_estrutura: float, nivel: float,
                  earnings=None, extra: dict | None = None, recusas_figura: list | None = None,
-                 obs_figura: list | None = None, alvo_figura: float | None = None) -> dict:
+                 obs_figura: list | None = None, alvo_figura: float | None = None,
+                 projecao_sem_obstaculo: bool = False) -> dict:
     """Aplica as regras comuns do Rudá ao rompimento no candle t (compra, entrada no fechamento)."""
     p = cx.p
     o, h, l, c = cx.o, cx.h, cx.l, cx.c
@@ -99,6 +100,9 @@ def montar_sinal(cx: Contexto, t: int, setup: str, fundo_estrutura: float, nivel
         if earn:
             recusas.append("earnings em até %d dias" % p.earnings_dias)
     obst = cx.obstaculo(t, entrada)
+    if obst is None and projecao_sem_obstaculo and alvo_figura and alvo_figura > entrada:
+        obst = float(alvo_figura)                 # topo histórico: espaço medido pela projeção da figura
+        obs.append("topo histórico: espaço pela projeção da figura")
     espaco = (obst - entrada) / risco if (obst and np.isfinite(risco)) else None
     if obst is None:
         recusas.append("sem topo à esquerda para medir o espaço")

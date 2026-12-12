@@ -313,3 +313,71 @@ def varrer_figuras(df_bruto: pd.DataFrame, desde=None, earnings=None, setups=tup
     if not sinais:
         return pd.DataFrame()
     return pd.DataFrame(sinais).sort_values(["date", "setup"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- retângulo grande (caixona) — 12/12
+def _retangulos(cx: Contexto, desde_t: int, earnings, L_min=40, L_max=500, passo=5,
+                alt_min=0.08, alt_max=0.45, toques_topo=3, toques_fundo=2, drift_max=0.5):
+    """A caixa dos exemplos do Tulyo (NVDA ago/23-jan/24, MA 2021-23, CBRE 2022-23) e do Rudá (A09 5:07, A20 2:49):
+    linhas horizontais pelos CORPOS; vários toques em cima e embaixo, espalhados; sem rampa; rompimento por fechamento.
+    Escolhe a MAIOR caixa limpa que termina na véspera do rompimento."""
+    df = cx.df
+    o, h, l, c = cx.o, cx.h, cx.l, cx.c
+    ca, cb = np.maximum(o, c), np.minimum(o, c)
+    n = len(df)
+    out = []
+    ultimo_a = -99
+    for t in range(max(L_min + 5, desde_t), n):
+        a14 = cx.atr[t - 1]
+        if not np.isfinite(a14) or a14 <= 0 or t - ultimo_a < 15:   # um sinal por rompimento
+            continue
+        # gatilho barato primeiro: fechou acima do maior corpo dos últimos L_min candles
+        if not (c[t] > ca[t - L_min:t].max() and c[t - 1] <= ca[t - L_min:t].max()):
+            continue
+        melhor = None
+        for L in range(L_min, min(L_max, t - 1) + 1, passo):
+            i0 = t - L
+            T = ca[i0:t].max(); F = cb[i0:t].min(); H = T - F
+            if H <= 0 or not (alt_min <= H / T <= alt_max):
+                continue
+            if not (c[t] > T and c[t - 1] <= T):
+                continue
+            perto_t = (ca[i0:t] >= T - 0.15 * H).astype(int)
+            perto_f = (cb[i0:t] <= F + 0.15 * H).astype(int)
+            vt = int(np.sum(np.diff(np.r_[0, perto_t]) == 1)); vf = int(np.sum(np.diff(np.r_[0, perto_f]) == 1))
+            if vt < toques_topo or vf < toques_fundo:
+                continue
+            it = np.flatnonzero(perto_t); jf = np.flatnonzero(perto_f)
+            if (it[-1] - it[0]) < 0.5 * L or (jf[-1] - jf[0]) < 0.3 * L:     # toques espalhados pela caixa
+                continue
+            seg = c[i0:t]
+            drift = float(np.polyfit(np.arange(L), seg, 1)[0] * L / H)
+            if abs(drift) > drift_max:
+                continue
+            melhor = (L, T, F, H, vt, vf, drift)            # segue: fica a MAIOR
+        if melhor is None:
+            continue
+        L, T, F, H, vt, vf, drift = melhor
+        i0 = t - L
+        # stop na estrutura: fundo anterior (menor mínima dos últimos 10 candles), dentro da metade de cima
+        fundo_est = float(np.min(l[t - 10:t]))
+        nn = 0
+        for k in range(3, 16):
+            if ca[t - k:t].max() - cb[t - k:t].min() > 2.0 * a14:
+                break
+            nn = k
+        cx_pos = float((np.min(cb[t - nn:t]) - F) / H) if nn else np.nan
+        rec = []
+        sig = montar_sinal(cx, t, "retangulo", fundo_est, float(T), earnings,
+                                extra={"inicio_figura": df.index[i0], "candles_caixa": L, "topo": float(T), "fundo": float(F),
+                                       "f_altura_pct": float(H / T), "f_toques_topo": float(vt), "f_toques_fundo": float(vf),
+                                       "f_drift": drift, "f_caixinha": float(nn), "f_caixinha_pos": cx_pos,
+                                       "alvo1": None, "tipo_figura": "retangulo"},
+                                recusas_figura=rec, alvo_figura=float(T + H), projecao_sem_obstaculo=True)
+        if sig["classe_trade"] == "A":
+            ultimo_a = t
+        out.append(sig)
+    return out
+
+
+DETECTORES["retangulo"] = _retangulos
