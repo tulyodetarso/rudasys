@@ -1,6 +1,6 @@
 # Backtest do caixa do Rudá v3 (replays)
 
-130313 rompimentos em 523 ativos, 2007-01-03 → 2026-12-07.
+130349 rompimentos em 523 ativos, 2007-01-03 → 2026-12-11.
 Entrada no fechamento do rompimento; saída por stop, alvo 100%, invalidação ou 60 candles. Custos incluídos.
 Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive).
 
@@ -8,17 +8,17 @@ Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive)
 
 | classe_regra   |    trades |   acerto |   expectativa_r |   mediana_r |   payoff |   fator_lucro |   pior_r |   melhor_r |   dias_medio |
 |:---------------|----------:|---------:|----------------:|------------:|---------:|--------------:|---------:|-----------:|-------------:|
-| A              |   2106.00 |     0.36 |            0.17 |       -1.02 |     2.24 |          1.24 |   -10.20 |      11.21 |        15.56 |
-| B              |   8178.00 |     0.37 |            0.14 |       -1.02 |     2.05 |          1.21 |    -7.60 |      14.01 |        20.40 |
-| descartar      | 115153.00 |     0.54 |            0.06 |        0.20 |     0.94 |          1.12 |   -35.96 |      14.91 |        12.06 |
+| A              |    254.00 |     0.41 |            0.32 |       -1.01 |     2.19 |          1.49 |    -2.70 |       7.15 |        18.96 |
+| B              |  10040.00 |     0.37 |            0.14 |       -1.02 |     2.08 |          1.21 |   -10.20 |      14.01 |        19.41 |
+| descartar      | 115218.00 |     0.54 |            0.06 |        0.20 |     0.94 |          1.12 |   -35.96 |      14.91 |        12.06 |
 
 ## Por tipo de saída
 
 | tipo_saida   |    count |   mean |
 |:-------------|---------:|-------:|
-| alvo         | 62862.00 |   1.03 |
-| stop         | 49586.00 |  -1.03 |
-| stop_gap     |  8497.00 |  -1.40 |
+| alvo         | 62864.00 |   1.03 |
+| stop         | 49649.00 |  -1.03 |
+| stop_gap     |  8507.00 |  -1.40 |
 | tempo        |  4492.00 |   1.36 |
 
 ## Por ano (trades A e B)
@@ -44,7 +44,7 @@ Aviso: universo = S&P 500 ATUAL (viés de sobrevivência; corrige com a Massive)
 |  2023 |   502.00 |     0.49 |            0.81 |       -1.01 |     2.54 |          2.46 |    -3.69 |      14.01 |        20.31 |
 |  2024 |   556.00 |     0.37 |            0.17 |       -1.02 |     2.11 |          1.25 |    -2.17 |       7.72 |        17.10 |
 |  2025 |   425.00 |     0.24 |           -0.29 |       -1.02 |     2.01 |          0.64 |    -2.69 |      10.48 |        15.36 |
-|  2026 |   468.00 |     0.32 |           -0.14 |       -1.02 |     1.73 |          0.80 |    -3.65 |      10.96 |        13.32 |
+|  2026 |   478.00 |     0.31 |           -0.16 |       -1.02 |     1.73 |          0.78 |    -3.65 |      10.96 |        13.25 |
 
 ## Gestão do Rudá × alvo fixo (com e sem filtro de mercado)
 
@@ -52,30 +52,26 @@ Mercado a favor = S&P 500 acima da média de 200 e média de 50 subindo no dia d
 
 | classe   | mercado   | saída                   |   trades |   acerto |   expectativa_R |   mediana_R |   fator_lucro |
 |:---------|:----------|:------------------------|---------:|---------:|----------------:|------------:|--------------:|
-| A        | contra    | alvo fixo 100%          |      476 |    0.374 |           0.084 |      -1.013 |         1.123 |
-| A        | contra    | trailing pivô           |      476 |    0.300 |          -0.024 |      -0.291 |         0.953 |
-| A        | contra    | trailing EMA5 (replays) |      476 |    0.376 |          -0.047 |      -0.230 |         0.902 |
-| A        | contra    | EMA5 + piramidação      |      476 |    0.347 |          -0.072 |      -0.272 |         0.853 |
-| A        | a favor   | alvo fixo 100%          |     1632 |    0.350 |           0.198 |      -1.022 |         1.275 |
-| A        | a favor   | trailing pivô           |     1632 |    0.357 |           0.062 |      -0.282 |         1.126 |
-| A        | a favor   | trailing EMA5 (replays) |     1632 |    0.422 |           0.062 |      -0.200 |         1.132 |
-| A        | a favor   | EMA5 + piramidação      |     1632 |    0.388 |           0.021 |      -0.247 |         1.044 |
-| A        | ?         | alvo fixo 100%          |        2 |    0.500 |          -0.142 |      -0.142 |         0.735 |
-| A        | ?         | trailing pivô           |        2 |    0.500 |          11.378 |      11.378 |        22.222 |
-| A        | ?         | trailing EMA5 (replays) |        2 |    0.500 |           2.613 |       2.613 |         5.873 |
-| A        | ?         | EMA5 + piramidação      |        2 |    0.500 |           2.364 |       2.364 |         5.409 |
-| B        | contra    | alvo fixo 100%          |     1712 |    0.362 |           0.031 |      -1.018 |         1.046 |
-| B        | contra    | trailing pivô           |     1712 |    0.345 |          -0.048 |      -0.215 |         0.893 |
-| B        | contra    | trailing EMA5 (replays) |     1712 |    0.415 |          -0.038 |      -0.140 |         0.911 |
-| B        | contra    | EMA5 + piramidação      |     1712 |    0.387 |          -0.078 |      -0.162 |         0.818 |
-| B        | a favor   | alvo fixo 100%          |     6509 |    0.371 |           0.168 |      -1.021 |         1.250 |
-| B        | a favor   | trailing pivô           |     6509 |    0.350 |           0.003 |      -0.220 |         1.007 |
-| B        | a favor   | trailing EMA5 (replays) |     6509 |    0.410 |          -0.028 |      -0.163 |         0.936 |
-| B        | a favor   | EMA5 + piramidação      |     6509 |    0.383 |          -0.047 |      -0.186 |         0.893 |
-| B        | ?         | alvo fixo 100%          |        1 |    1.000 |           2.491 |       2.491 |      -inf     |
-| B        | ?         | trailing pivô           |        1 |    1.000 |           1.948 |       1.948 |      -inf     |
-| B        | ?         | trailing EMA5 (replays) |        1 |    1.000 |           1.317 |       1.317 |      -inf     |
-| B        | ?         | EMA5 + piramidação      |        1 |    1.000 |           1.320 |       1.320 |      -inf     |
+| A        | contra    | alvo fixo 100%          |       41 |    0.488 |           0.976 |      -1.010 |         2.805 |
+| A        | contra    | trailing pivô           |       41 |    0.390 |           0.570 |      -0.125 |         2.447 |
+| A        | contra    | trailing EMA5 (replays) |       41 |    0.512 |           0.382 |       0.221 |         2.053 |
+| A        | contra    | EMA5 + piramidação      |       41 |    0.488 |           0.403 |      -0.067 |         2.083 |
+| A        | a favor   | alvo fixo 100%          |      213 |    0.390 |           0.196 |      -1.014 |         1.291 |
+| A        | a favor   | trailing pivô           |      213 |    0.347 |           0.075 |      -0.324 |         1.152 |
+| A        | a favor   | trailing EMA5 (replays) |      213 |    0.427 |           0.059 |      -0.235 |         1.128 |
+| A        | a favor   | EMA5 + piramidação      |      213 |    0.385 |          -0.014 |      -0.255 |         0.971 |
+| B        | contra    | alvo fixo 100%          |     2156 |    0.360 |           0.020 |      -1.017 |         1.029 |
+| B        | contra    | trailing pivô           |     2156 |    0.333 |          -0.058 |      -0.236 |         0.875 |
+| B        | contra    | trailing EMA5 (replays) |     2156 |    0.403 |          -0.051 |      -0.154 |         0.883 |
+| B        | contra    | EMA5 + piramidação      |     2156 |    0.375 |          -0.090 |      -0.190 |         0.800 |
+| B        | a favor   | alvo fixo 100%          |     7928 |    0.367 |           0.173 |      -1.021 |         1.254 |
+| B        | a favor   | trailing pivô           |     7928 |    0.352 |           0.014 |      -0.228 |         1.029 |
+| B        | a favor   | trailing EMA5 (replays) |     7928 |    0.412 |          -0.012 |      -0.164 |         0.974 |
+| B        | a favor   | EMA5 + piramidação      |     7928 |    0.384 |          -0.034 |      -0.196 |         0.924 |
+| B        | ?         | alvo fixo 100%          |        3 |    0.667 |           0.736 |       0.788 |         3.058 |
+| B        | ?         | trailing pivô           |        3 |    0.667 |           8.235 |       1.948 |        24.039 |
+| B        | ?         | trailing EMA5 (replays) |        3 |    0.667 |           2.181 |       1.317 |         7.102 |
+| B        | ?         | EMA5 + piramidação      |        3 |    0.667 |           2.016 |       1.320 |         6.640 |
 
 ### Como os trades com gestão terminaram (A e B)
 
@@ -83,20 +79,20 @@ Mercado a favor = S&P 500 acima da média de 200 e média de 50 subindo no dia d
 |:---------------|--------:|-------:|
 | antes_earnings | 1320.00 |   0.56 |
 | nao_rompeu_5   |  668.00 |  -0.37 |
-| panico         | 3200.00 |  -1.03 |
-| panico_gap     |  393.00 |  -1.32 |
+| panico         | 3206.00 |  -1.03 |
+| panico_gap     |  394.00 |  -1.32 |
 | perdeu_ema5    | 3074.00 |   0.99 |
 | protegido      |  224.00 |   2.16 |
-| zero_a_zero    | 1453.00 |  -0.23 |
+| zero_a_zero    | 1455.00 |  -0.23 |
 
 ## Monte Carlo (1 ano, 5.000 caminhos)
 
 | cenário                                 |   expectativa_R |   risco_pct |   trades_por_ano |   retorno_mediano |   retorno_p5 |   retorno_p95 |   dd_mediano |   dd_p95 |   prob_perder_ano |   seq_perdas_p95 |
 |:----------------------------------------|----------------:|------------:|-----------------:|------------------:|-------------:|--------------:|-------------:|---------:|------------------:|-----------------:|
-| A · alvo fixo                           |           0.172 |       0.020 |              106 |             0.299 |       -0.313 |         1.640 |       -0.276 |   -0.478 |             0.252 |           14.000 |
-| B · alvo fixo                           |           0.140 |       0.010 |              410 |             0.635 |       -0.101 |         2.082 |       -0.223 |   -0.387 |             0.089 |           16.000 |
-| A · gestão Rudá                         |           0.040 |       0.020 |              106 |             0.045 |       -0.306 |         0.640 |       -0.217 |   -0.390 |             0.431 |           12.000 |
-| A · gestão + pirâmide                   |           0.003 |       0.020 |              106 |            -0.048 |       -0.386 |         0.570 |       -0.262 |   -0.445 |             0.568 |           13.000 |
-| A · gestão + pirâmide · mercado a favor |           0.022 |       0.020 |               82 |            -0.003 |       -0.327 |         0.552 |       -0.221 |   -0.385 |             0.506 |           12.000 |
+| A · alvo fixo                           |           0.322 |       0.020 |               13 |             0.072 |       -0.132 |         0.360 |       -0.083 |   -0.169 |             0.306 |            7.000 |
+| B · alvo fixo                           |           0.141 |       0.010 |              504 |             0.864 |       -0.041 |         2.712 |       -0.245 |   -0.409 |             0.061 |           17.000 |
+| A · gestão Rudá                         |           0.111 |       0.020 |               13 |             0.020 |       -0.108 |         0.195 |       -0.063 |   -0.130 |             0.419 |            7.000 |
+| A · gestão + pirâmide                   |           0.054 |       0.020 |               13 |             0.003 |       -0.122 |         0.183 |       -0.070 |   -0.138 |             0.489 |            8.000 |
+| A · gestão + pirâmide · mercado a favor |          -0.014 |       0.020 |               11 |            -0.011 |       -0.121 |         0.145 |       -0.066 |   -0.133 |             0.559 |            7.000 |
 
 Leitura: trades_por_ano conta TODOS os sinais do universo; na vida real você filtra e opera menos.
