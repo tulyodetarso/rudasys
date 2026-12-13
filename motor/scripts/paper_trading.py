@@ -94,7 +94,7 @@ def main() -> None:
     fech = res[res.get("status", pd.Series(dtype=str)).astype(str).str.match(r"^(stop|alvo|tempo)")] if len(res) else res
     md = ["# Paper trading — caixa A", "", f"Atualizado em {pd.Timestamp.today().date()}. Sinais congelados: {len(livro)} "
           f"(novos hoje: {len(novos)}). Fechados: {len(fech)}.", "",
-          "Referência do teste: R médio por trade +0,3 a +0,4; acerto ~35–40%. Só tirar conclusão com 30+ trades fechados.", ""]
+          "Referência do teste revalidado (2007–2024): R médio +0,55 por trade (sem os 5 maiores: +0,35), acerto 43%, uns 9 sinais por ano. Critério: só operar real com ≥ +0,2R depois de 3 meses e, para concluir, 30+ trades fechados. Só tirar conclusão com 30+ trades fechados.", ""]
     if len(fech):
         md.append(f"Fechados: R médio {fech['r'].mean():+.2f}, acerto {(fech['r'] > 0).mean():.0%}, soma {fech['r'].sum():+.1f}R.")
     md += ["", "| Ativo | Sinal | Entrada | Stop | Alvo | Status | R |", "|---|---|---:|---:|---:|---|---:|"]
