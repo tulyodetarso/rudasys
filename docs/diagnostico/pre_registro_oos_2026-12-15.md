@@ -51,3 +51,10 @@ Também reportados (sem decidir): R por subperíodo (2007–12, 2013–18, 2019�
 - Um revisor independente recalcula antes de os números chegarem ao Tulyo.
 - Se reprovar: a caixa A continua só em paper trading; nenhum filtro é ajustado olhando estes dados.
 - Se aprovar: reforça a hipótese; o veredito final continua sendo o paper trading daqui para a frente.
+
+## Emenda 1 (15/12, depois da 1ª execução, antes de qualquer número ser visto)
+
+A 1ª execução parou na trava do motor oficial ("há R vazio") ao montar a conta: alguns trades tinham preço faltando
+(NaN) no caminho. Nenhum resultado foi impresso nem lido. Correção: trades com R não finito são descartados e a
+quantidade aparece no relatório. Regra, universos, critérios e semente continuam iguais. A varredura de sinais
+(run 49693773810) é reaproveitada sem mudança.

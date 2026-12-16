@@ -82,12 +82,17 @@ def main() -> None:
     rng = np.random.default_rng(SEED)
     b = sinais(Path(a.base), a.classes)
     T, A, fora_liq = simular(b, Path(a.dados), a.liquidez, rng)
+    ruins = int((~np.isfinite(T["r"])).sum()) if len(T) else 0
+    if ruins:  # emenda 1 do pré-registro: preço faltando no caminho do trade -> trade descartado e contado
+        print("trades sem preço válido:", T.loc[~np.isfinite(T["r"]), ["simbolo", "date"]].to_string())
+        T = T[np.isfinite(T["r"])].reset_index(drop=True)
+    A = A[np.isfinite(A)]
     u = pd.read_csv(a.universo)
     setor = dict(zip(u["simbolo"], u["setor"])) if "setor" in u else {}
     T["setor"] = T["simbolo"].map(setor).fillna(T["simbolo"])
     T.to_parquet(Path(a.saida).with_suffix(".parquet"))
     md = [f"# Teste fora da amostra — {', '.join(a.classes)}", "",
-          f"Base: {a.base}. Sinais A: {len(b)}; fora pelo filtro de liquidez: {fora_liq}; trades simulados: {len(T)}.", ""]
+          f"Base: {a.base}. Sinais A: {len(b)}; fora pelo filtro de liquidez: {fora_liq}; trades simulados: {len(T)}; descartados por preço faltando: {ruins}.", ""]
     if T.empty:
         Path(a.saida).write_text("\n".join(md + ["Nenhum trade."]), encoding="utf-8")
         print("\n".join(md)); return
