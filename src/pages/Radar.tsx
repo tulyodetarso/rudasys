@@ -8,6 +8,7 @@ type Det = {
   caixona_topo?: number; caixona_candles?: number; altura_pct?: number
 }
 
+const SETUPS = ['radar_caixinha', 'radar_caixona', 'radar_caixona_caixinha', 'radar_ltb', 'radar_triangulo']
 const FIGURAS = ['todas', 'caixinha', 'caixona', 'caixona + caixinha', 'LTB', 'triângulo'] as const
 
 export default function Radar() {
@@ -21,14 +22,15 @@ export default function Radar() {
   const [copiado, setCopiado] = useState(false)
 
   useEffect(() => {
-    supabase.from('sinais').select('data').like('setup', 'radar_%').order('data', { ascending: false }).limit(1)
+    // uma consulta só, pelo índice de data (a busca por "like" na tabela inteira era lenta)
+    const desde = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10)
+    supabase.from('sinais').select('*').gte('data', desde).in('setup', SETUPS).order('data', { ascending: false }).limit(5000)
       .then(({ data, error }) => {
         if (error) { setErro(error.message); return }
-        const d = data?.[0]?.data as string | undefined
-        if (!d) { setDia(null); return }
+        const rs = (data ?? []) as Sinal[]
+        const d = rs[0]?.data ?? null
         setDia(d)
-        supabase.from('sinais').select('*').like('setup', 'radar_%').eq('data', d).limit(2000)
-          .then(({ data: rs, error: e2 }) => { if (e2) setErro(e2.message); setLinhas((rs ?? []) as Sinal[]) })
+        setLinhas(rs.filter((x) => x.data === d))
       })
   }, [])
 
