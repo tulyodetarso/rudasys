@@ -100,7 +100,7 @@ def main() -> None:
             resumo["erros"].append(f"{ativo.simbolo}: {type(e).__name__}: {e}"[:200])
             print(f"  !! {ativo.simbolo}: {e}")
 
-    print(f"\nativos: {resumo['ativos']}  sinais: {resumo['sinais']}  erros: {len(resumo['erros'])}")
+    print(f"\nativos: {resumo['ativos']}  sinais: {resumo['sinais']}  radar: {resumo.get('radar', 0)}  erros: {len(resumo['erros'])}")
     if sb:
         sb.atualizar("execucoes", {"id": execucao["id"]},
                      {"fim": pd.Timestamp.utcnow().isoformat(), "ok": not resumo["erros"], "resumo": resumo})
