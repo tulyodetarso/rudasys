@@ -46,6 +46,7 @@ def main():
             alvo = row.alvo_figura
             if not (np.isfinite(stop) and stop < row.entrada): continue
             cand = np.arange(250, len(df) - 2)
+            if len(cand) == 0: continue
             for u in rng.choice(cand, size=SORTEIOS):
                 e = float(df["close"].iat[int(u)]); k = e / row.entrada
                 if g == "ruda":   # emenda 1: acaso com a MESMA gestão do Rudá (antes comparava com outra gestão)
