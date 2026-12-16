@@ -14,6 +14,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rudasys.validacao import ic_por_mes  # noqa: E402
+from rudasys.primitives.pivots import zigzag  # noqa: E402
 
 CUSTO, HOR, SEED, SORTEIOS = 0.0005, 250, 20261216, 5
 SAIDAS = {1: "S1 alvo 1R", 2: "S2 alvo 2R", 3: "S3 alvo 3R", 4: "S4 zero em 1R + alvo 3R", 5: "S5 trailing 2 ATR",
@@ -104,6 +105,17 @@ def carregar(sym, cache={}):
     return cache[sym]
 
 
+def fundo_anterior(df_l, atr, idx_conf, zp, t, ent):
+    """L2: último fundo do zigzag confirmado antes de t e abaixo da entrada, − 0,1 ATR."""
+    v = np.where((idx_conf < t) & (zp < ent))[0]
+    if not len(v):
+        return np.nan
+    return float(zp[v[-1]] - 0.1 * atr[t])
+
+
+STOP = "stop_panico"
+
+
 def rodar(S: pd.DataFrame, rng) -> pd.DataFrame:
     linhas = []
     for sym, g in S.groupby("simbolo"):
@@ -112,20 +124,27 @@ def rodar(S: pd.DataFrame, rng) -> pd.DataFrame:
             continue
         idx, arr = x
         pos = {d: i for i, d in enumerate(idx)}
+        if STOP == "fundo_anterior":
+            df = pd.DataFrame({"open": arr[0], "high": arr[1], "low": arr[2], "close": arr[3]}, index=idx)
+            zz = zigzag(df, k=1.5); zz = zz[zz["tipo"] == "fundo"]
+            zconf = np.array([pos[d] for d in zz["confirmado_em"]]); zpre = zz["preco"].to_numpy(float)
         n = len(idx)
         for row in g.itertuples():
             t = pos.get(row.date)
-            if t is None or not (row.stop_panico < row.entrada):
+            if t is None:
+                continue
+            st = fundo_anterior(arr[2], arr[4], zconf, zpre, t, row.entrada) if STOP == "fundo_anterior" else getattr(row, STOP)
+            if not (st == st and st < row.entrada):
                 continue
             af = row.alvo_figura if row.alvo_figura == row.alvo_figura else np.nan
-            rs = {m: simular(*arr, t, row.entrada, row.stop_panico, m, af if af == af else -1.0) for m in SAIDAS}
+            rs = {m: simular(*arr, t, row.entrada, st, m, af if af == af else -1.0) for m in SAIDAS}
             us = rng.integers(250, n - 2, size=SORTEIOS) if n > 260 else []
             ra = {m: [] for m in SAIDAS}
             for u in us:
                 e = arr[3][u]; k = e / row.entrada
                 for m in SAIDAS:
-                    ra[m].append(simular(*arr, int(u), e, row.stop_panico * k, m, af * k if af == af else -1.0))
-            linhas.append({"simbolo": sym, "date": row.date, **{f"r{m}": rs[m] for m in SAIDAS},
+                    ra[m].append(simular(*arr, int(u), e, st * k, m, af * k if af == af else -1.0))
+            linhas.append({"simbolo": sym, "date": row.date, "risco_pct": (row.entrada - st) / row.entrada, **{f"r{m}": rs[m] for m in SAIDAS},
                            **{f"a{m}": np.nanmean(ra[m]) if len(ra[m]) else np.nan for m in SAIDAS}})
     T = pd.DataFrame(linhas)
     for m in SAIDAS:
@@ -134,8 +153,10 @@ def rodar(S: pd.DataFrame, rng) -> pd.DataFrame:
 
 
 def main():
+    global STOP
     ap = argparse.ArgumentParser(); ap.add_argument("--dev"); ap.add_argument("--cofre"); ap.add_argument("--saida", default="dados/_saidas.md")
-    a = ap.parse_args()
+    ap.add_argument("--stop", default="stop_panico", choices=["stop_panico", "stop_estrutura", "fundo_anterior"])
+    a = ap.parse_args(); STOP = a.stop
     rng = np.random.default_rng(SEED)
     res = {}
     for nome, arq in (("dev", a.dev), ("cofre", a.cofre)):
@@ -143,7 +164,8 @@ def main():
         res[nome] = rodar(S, rng)
         res[nome].to_parquet(Path(a.saida).with_name(f"_saidas_{nome}.parquet"))
     md = ["# Mesmo rompimento, mesmo stop curto, 8 saídas (pré-registro 16/12)", "",
-          f"Trades: dev {len(res['dev'])}, cofre {len(res['cofre'])}. Stop = pânico do Rudá (intradiário).", "",
+          f"Trades: dev {len(res['dev'])}, cofre {len(res['cofre'])}. Stop = {STOP} (intradiário); risco mediano "
+          f"{res['dev']['risco_pct'].median():.1%} do preço.", "",
           "| Saída | Dev: R médio | IC95 mês | Acerto | Acaso | Excesso | Cofre: R médio | Cofre: excesso | Vantagem? |",
           "|---|---:|---|---:|---:|---:|---:|---:|---|"]
     for m, rot in SAIDAS.items():
