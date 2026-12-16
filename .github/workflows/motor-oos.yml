@@ -1,0 +1,121 @@
+name: Motor — teste fora da amostra (caixa A)
+
+# Pré-registro: docs/diagnostico/pre_registro_oos_2026-12-15.md — roda uma vez, código congelado.
+on:
+  workflow_dispatch:
+
+concurrency: oos
+
+permissions:
+  contents: write
+
+jobs:
+  dados:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -e . lxml
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-full-${{ github.run_id }}
+          restore-keys: dados-full-
+      - run: python scripts/montar_universo_oos.py
+      - run: python scripts/baixar_historico.py --lista universo/oos_acoes.csv
+      - run: python scripts/baixar_historico.py --lista universo/oos_futuros.csv
+      - run: python scripts/baixar_earnings.py --lista universo/_earnings_todos.csv
+        continue-on-error: true
+      - uses: actions/cache/save@v4
+        with:
+          path: motor/dados
+          key: dados-oos-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: universo-oos
+          path: |
+            motor/universo/oos_acoes.csv
+            motor/universo/oos_futuros.csv
+
+  varrer:
+    needs: dados
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -e .
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-oos-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: universo-oos
+          path: motor/universo
+      - run: python scripts/backtest_caixote.py --listas universo/oos_acoes.csv universo/oos_futuros.csv --parte ${{ matrix.parte }} --de 10 --setup ruda
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parte-${{ matrix.parte }}
+          path: motor/dados/_base_ruda_parte_${{ matrix.parte }}.parquet
+
+  juntar:
+    needs: varrer
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -e .
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-oos-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: universo-oos
+          path: motor/universo
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parte-*
+          path: motor/partes
+      - run: python scripts/backtest_caixote.py --listas x --juntar partes --setup ruda
+      - run: mv dados/_base_ruda.parquet dados/_base_oos.parquet
+      - run: python scripts/validar_oos.py --base dados/_base_oos.parquet --universo universo/oos_acoes.csv --classes acao --saida dados/_validacao_oos_acoes.md --liquidez 5e6
+      - run: python scripts/validar_oos.py --base dados/_base_oos.parquet --universo universo/oos_futuros.csv --classes commodity indice --saida dados/_validacao_oos_futuros.md
+        continue-on-error: true
+      - name: Publicar no branch 'resultados'
+        if: always()
+        run: |
+          git clone -q --depth 1 -b resultados "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/res
+          for f in dados/_base_oos.parquet dados/_validacao_oos_* universo/oos_acoes.csv universo/oos_futuros.csv; do [ -f "$f" ] && cp "$f" /tmp/res/; done
+          cd /tmp/res && git add -A
+          git -c user.name="rudasys-bot" -c user.email="bot@rudasys.local" commit -q -m "teste fora da amostra $(date -u +%F)" || true
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:resultados
