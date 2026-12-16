@@ -67,7 +67,7 @@ def _caixa(B: dict, t: int, lmin: int, lmax: int) -> dict | None:
         if not _encostado(topo, c[t], atr):
             continue
         melhor = {"nivel": topo, "fundo": fundo, "candles": L, "toques": toques, "deriva": round(float(deriva), 2),
-                  "altura_pct": round(alt / fundo * 100, 1)}
+                  "altura_pct": round(alt / fundo * 100, 1), "inicio": int(t - L), "fim": int(t - 1)}
     return melhor
 
 
@@ -98,7 +98,7 @@ def _ltb(df: pd.DataFrame, B: dict, t: int) -> dict | None:
                 continue
             toques = 2 + int(sum(1 for q in range(len(zi)) if q not in (i, j) and zi[q] > a and abs(zp[q] - linha(zi[q])) <= 0.5 * atr))
             melhor = {"nivel": lt, "fundo": float(np.min(B["l"][a:t + 1])), "candles": int(t - a + 1), "toques": toques,
-                      "inicio": df.index[a]}
+                      "inicio": int(a), "linha": [(int(a), float(zp[i])), (int(b), float(zp[j])), (int(t), lt)]}
             break
         if melhor:
             break
@@ -120,7 +120,11 @@ def _triangulo(df: pd.DataFrame, B: dict, t: int) -> dict | None:
     nivel = max(t1, t2)
     if np.any(c[pos[tops["date"].iloc[1]] + 1:t + 1] > nivel) or not _encostado(nivel, c[t], atr):
         return None
-    return {"nivel": float(nivel), "fundo": float(f2), "candles": int(t - i0 + 1), "toques": 2, "inicio": df.index[i0]}
+    pf1, pf2 = pos[funds["date"].iloc[0]], pos[funds["date"].iloc[1]]
+    lta_t = f1 + (f2 - f1) / (pf2 - pf1) * (t - pf1) if pf2 > pf1 else f2
+    return {"nivel": float(nivel), "fundo": float(f2), "candles": int(t - i0 + 1), "toques": 2, "inicio": int(i0),
+            "linha": [(int(pos[tops["date"].iloc[0]]), float(nivel)), (int(t), float(nivel))],
+            "lta": [(int(pf1), float(f1)), (int(pf2), float(f2)), (int(t), float(lta_t))]}
 
 
 def radar(df: pd.DataFrame) -> list[dict]:
@@ -143,7 +147,8 @@ def radar(df: pd.DataFrame) -> list[dict]:
     cxn = _caixa(B, t, 21, 120)
     cxi = _caixa(B, t, 5, 20)
     if cxn and cxi:
-        figuras.append(("caixona + caixinha", {**cxi, "caixona_topo": cxn["nivel"], "caixona_candles": cxn["candles"]}))
+        figuras.append(("caixona + caixinha", {**cxi, "caixona_topo": cxn["nivel"], "caixona_candles": cxn["candles"],
+                                                "caixona": cxn}))
     elif cxn:
         figuras.append(("caixona", cxn))
     elif cxi:
@@ -159,10 +164,22 @@ def radar(df: pd.DataFrame) -> list[dict]:
         L = f["candles"]
         vol_fig = np.mean(v[t - min(L, 10) + 1:t + 1]); vol_antes = np.mean(v[max(0, t - L - 20):t - L + 1] if t - L > 0 else v[:1])
         dist = f["nivel"] - c[t]
-        out.append({"figura": nome, "nivel": round(f["nivel"], 2), "fundo": round(f["fundo"], 2), "candles": L,
+        d = lambda i: df.index[int(i)].date().isoformat()
+        geo = {}
+        if "fim" in f:
+            geo["caixas"] = [{"de": d(f["inicio"]), "ate": d(f["fim"]), "topo": round(f["nivel"], 4), "fundo": round(f["fundo"], 4)}]
+            if "caixona" in f:
+                cx = f["caixona"]
+                geo["caixas"].insert(0, {"de": d(cx["inicio"]), "ate": d(cx["fim"]), "topo": round(cx["nivel"], 4),
+                                         "fundo": round(cx["fundo"], 4)})
+        if "linha" in f:
+            geo["linha"] = [{"data": d(i), "preco": round(p_, 4)} for i, p_ in f["linha"]]
+        if "lta" in f:
+            geo["lta"] = [{"data": d(i), "preco": round(p_, 4)} for i, p_ in f["lta"]]
+        out.append({"figura": nome, "geo": geo, "nivel": round(f["nivel"], 2), "fundo": round(f["fundo"], 2), "candles": L,
                     "toques": f["toques"], "dist_atr": round(dist / atr, 2), "dist_pct": round(dist / c[t] * 100, 2),
                     "fechamento": round(float(c[t]), 2), "volume_secando": bool(vol_fig < vol_antes),
-                    "inicio": f.get("inicio", df.index[t - L]), **{k: f[k] for k in ("deriva", "altura_pct",
+                    "inicio": df.index[int(f.get("inicio", t - L))], **{k: f[k] for k in ("deriva", "altura_pct",
                     "caixona_topo", "caixona_candles") if k in f}, **qual, "data": df.index[t]})
     return out
 

@@ -37,6 +37,7 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
   const caixaGrafico = useRef<HTMLDivElement>(null)
   const [candles, setCandles] = useState<Candle[]>([])
   const [sinal, setSinal] = useState<Sinal | null>(null)
+  const [radares, setRadares] = useState<Sinal[]>([])
   const [capital, setCapital] = useState(() => Number(localStorageGet('capital')) || 5000)
   const [api, setApi] = useState<{ chart: IChartApi; serie: ISeriesApi<SeriesType> } | null>(null)
   const [ferramenta, setFerramenta] = useState<Ferramenta>('nenhuma')
@@ -68,6 +69,12 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
     const q = supabase.from('sinais').select('*').eq('simbolo', simbolo).not('setup', 'like', 'radar_%')
     ;(sinalId ? q.eq('id', sinalId) : q.order('data', { ascending: false }).limit(1))
       .then(({ data }) => setSinal(((data ?? [])[0] as Sinal) ?? null))
+    // figuras do radar (último pregão) para desenhar no gráfico
+    const desde = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10)
+    supabase.from('sinais').select('*').eq('simbolo', simbolo).gte('data', desde)
+      .in('setup', ['radar_caixinha', 'radar_caixona', 'radar_caixona_caixinha', 'radar_ltb', 'radar_triangulo'])
+      .order('data', { ascending: false })
+      .then(({ data }) => { const rs = (data ?? []) as Sinal[]; setRadares(rs.filter((x) => x.data === rs[0]?.data)) })
   }, [simbolo, sinalId])
 
   useEffect(() => {
@@ -112,10 +119,35 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
       linha(sinal.stop, '#C62828', 'stop técnico')
       if (sinal.obstaculo) linha(sinal.obstaculo, '#2E7D32', '1º obstáculo', LineStyle.Dashed)
     }
+    // figuras do radar, traçadas como o Rudá: caixa pelos fechamentos, LTB pelos pavios, LTA pelos fundos
+    const ultimaData = candles[candles.length - 1].data
+    const primeira = candles[0].data
+    const seg = (pts: { data: string; preco: number }[], cor: string, largura: 1 | 2 | 3 = 2, estilo = LineStyle.Solid) => {
+      const p = pts.filter((x) => x.data >= primeira)
+      if (p.length < 2) return
+      const sr = chart.addSeries(LineSeries, { color: cor, lineWidth: largura, lineStyle: estilo, priceLineVisible: false,
+        lastValueVisible: false, crosshairMarkerVisible: false })
+      const unicos = new Map(p.map((x) => [x.data, x.preco]))
+      sr.setData([...unicos].sort(([a], [b]) => a.localeCompare(b)).map(([d, v]) => ({ time: t(d), value: v })))
+    }
+    radares.forEach((r) => {
+      const geo = ((r.itens ?? {}) as any).geo ?? {}
+      ;(geo.caixas ?? []).forEach((cx: { de: string; ate: string; topo: number; fundo: number }, i: number, todas: unknown[]) => {
+        const grande = todas.length > 1 && i === 0
+        const cor = grande ? '#7A8BA8' : '#1E4FD8'
+        seg([{ data: cx.de, preco: cx.topo }, { data: cx.ate, preco: cx.topo }], cor, grande ? 1 : 2)
+        seg([{ data: cx.de, preco: cx.fundo }, { data: cx.ate, preco: cx.fundo }], cor, grande ? 1 : 2)
+        if (!grande) seg([{ data: cx.ate, preco: cx.topo }, { data: ultimaData, preco: cx.topo }], cor, 1, LineStyle.Dashed)
+      })
+      if (geo.linha) seg(geo.linha, r.tipo_caixa === 'LTB' ? '#C62828' : '#1E4FD8', 2)
+      if (geo.lta) seg(geo.lta, '#2E7D32', 2)
+      velas.createPriceLine({ price: r.topo, color: '#1E4FD8', lineWidth: 1, lineStyle: LineStyle.Dotted,
+        axisLabelVisible: true, title: `${r.tipo_caixa}: rompe acima` })
+    })
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, candles.length - 160), to: candles.length + 5 })
     setApi({ chart, serie: velas as ISeriesApi<SeriesType> })
     return () => { setApi(null); chart.remove() }
-  }, [candles, sinal])
+  }, [candles, sinal, radares])
 
   // 12/12: só a classe A é operável (caixa: retângulo + espaço + MM200 subindo + volume). B = só observar.
   const riscoPct = sinal?.classe_trade === 'A' ? 0.02 : 0
@@ -132,6 +164,7 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
         <div className="titulo-ativo">
           <a href="#/">← Painel</a>
           <h1>{simbolo}</h1>
+          {radares.map((r) => <span key={r.id} className="tag fase-armando" style={{ marginRight: 4 }}>Radar: {r.tipo_caixa} · rompe acima de {fmt(r.topo)}</span>)}
           {sinal && <span className={`tag ${sinal.classe_trade}`}>{sinal.classe_trade === 'descartar' ? 'Descartar' : 'Trade ' + sinal.classe_trade}</span>}
           {sinal && <span className="tag fase-rompendo">Caixote · {sinal.tipo_caixa} · {fmtData(sinal.data)}</span>}
         </div>
