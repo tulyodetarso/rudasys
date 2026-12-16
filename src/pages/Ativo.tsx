@@ -65,7 +65,7 @@ export default function Ativo({ simbolo, sinalId }: { simbolo: string; sinalId: 
   useEffect(() => {
     supabase.from('candles').select('data,open,high,low,close,volume').eq('simbolo', simbolo).order('data')
       .then(({ data }) => setCandles((data ?? []) as Candle[]))
-    const q = supabase.from('sinais').select('*').eq('simbolo', simbolo)
+    const q = supabase.from('sinais').select('*').eq('simbolo', simbolo).not('setup', 'like', 'radar_%')
     ;(sinalId ? q.eq('id', sinalId) : q.order('data', { ascending: false }).limit(1))
       .then(({ data }) => setSinal(((data ?? [])[0] as Sinal) ?? null))
   }, [simbolo, sinalId])

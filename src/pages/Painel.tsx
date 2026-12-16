@@ -24,7 +24,7 @@ export default function Painel() {
   useEffect(() => {
     const desde = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)
     Promise.all([
-      supabase.from('sinais').select('*').gte('data', desde).order('data', { ascending: false }).order('nota', { ascending: false }),
+      supabase.from('sinais').select('*').gte('data', desde).not('setup', 'like', 'radar_%').order('data', { ascending: false }).order('nota', { ascending: false }),
       supabase.from('trades').select('*').is('data_saida', null),
       supabase.from('execucoes').select('fim, ok').order('inicio', { ascending: false }).limit(1),
     ]).then(([s, t, e]) => {

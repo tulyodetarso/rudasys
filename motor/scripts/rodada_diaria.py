@@ -26,6 +26,7 @@ from rudasys.data.store import Armazem  # noqa: E402
 from rudasys.data.yahoo import Yahoo  # noqa: E402
 from rudasys.setups.caixa_ruda import armando_ruda, varrer_ruda  # noqa: E402
 from rudasys.setups.ltb import armando_ltb  # noqa: E402
+from rudasys.radar import linhas_radar, radar  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
 
 
@@ -89,6 +90,12 @@ def main() -> None:
                 sb.upsert("candles", linhas_candles(ativo.simbolo, df), "simbolo,data")
                 # armando é de hoje: substitui o de ontem do mesmo ativo/setup ao virar rompimento ou sumir
                 sb.upsert("sinais", linhas_sinais_v3(ativo.simbolo, sinais), "simbolo,setup,data")
+            # 16/12: radar (lista de observação: figura armando, sem entrada/stop) — só ações
+            if ativo.classe.value == "acao":
+                rad = radar(base)
+                resumo["radar"] = resumo.get("radar", 0) + len(rad)
+                if sb and rad:
+                    sb.upsert("sinais", linhas_radar(ativo.simbolo, rad), "simbolo,setup,data")
         except Exception as e:  # um ativo com problema não derruba a rodada
             resumo["erros"].append(f"{ativo.simbolo}: {type(e).__name__}: {e}"[:200])
             print(f"  !! {ativo.simbolo}: {e}")
