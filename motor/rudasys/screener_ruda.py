@@ -137,6 +137,10 @@ PAINEL = {
 }
 # Itens cuja falha NÃO decide a entrada (alerta, qualidade/mão, ou só para a condução).
 NAO_DECIDEM = {10, 11, 12, 13, 24, 25, 26, 27, 28, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56}
+# 16/12: versão "consenso com as entradas do Rudá" (pré-registro docs/diagnostico/pre_registro_consenso_2026-12-16.md).
+# Itens listados em RUDA_REBAIXADOS (ex.: "5,6,9") passam a ser só informação. Vazio = screener original.
+import os as _os
+REBAIXADOS = {int(x) for x in _os.environ.get("RUDA_REBAIXADOS", "").split(",") if x.strip()}
 ORDEM_FIGURAS = ("caixona+caixinha", "ltb+caixinha", "caixinha", "triangulo", "bandeira")
 
 
@@ -562,6 +566,8 @@ class _Itens:
                 texto = base.format(**fmt) if base else ("passa" if passou else "falha")
         if decide is None:
             decide = n not in NAO_DECIDEM
+        if n in REBAIXADOS:
+            decide = False
         self.lista.append({"n": n, "tipo": tipo, "passou": passou, "decide": bool(decide and passou is not None),
                            "texto": texto})
 

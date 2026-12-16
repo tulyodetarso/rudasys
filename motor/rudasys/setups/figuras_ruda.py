@@ -381,3 +381,64 @@ def _retangulos(cx: Contexto, desde_t: int, earnings, L_min=40, L_max=500, passo
 
 
 DETECTORES["retangulo"] = _retangulos
+
+
+# ---------------------------------------------------------------- VCP / caixona com caixinha no topo — 16/12
+def _vcps(cx: Contexto, desde_t: int, earnings, k=1.5, dur_min=15, dur_max=250):
+    """Regra geométrica do VCP (stock-pattern, B. Thadikaran, GPL-3 — reescrita, não copiada), no traçado do Rudá.
+
+        A ≈ C (topos da caixa pelos CORPOS)          A        C
+        B = fundo mais baixo da figura                 \\      /\\    rompe
+        D = fundo mais alto depois de C (caixinha)      \\    /  \\  /
+        rompimento: FECHAMENTO acima de max(A, C)        \\  /    \\/ D
+                                                          \\/ B
+    É a 'caixona com a caixinha no topo' do Rudá: fundos subindo dentro da caixa, apertando antes de romper.
+    Stop: estrutura = D (último fundo); alvo: 100% da figura (nível + altura nível−B). Vetos comuns em montar_sinal.
+    """
+    df = cx.df
+    o, h, l, c, v = cx.o, cx.h, cx.l, cx.c, cx.v
+    pos = {d: i for i, d in enumerate(df.index)}
+    zz = zigzag(df, k=k, por_corpo=True)
+    zi = np.array([pos[d] for d in zz["date"]], dtype=int)
+    zc = np.array([pos[d] for d in zz["confirmado_em"]], dtype=int)
+    zt, zp = zz["tipo"].to_numpy(), zz["preco"].to_numpy(float)
+    out, ultimo = [], -99
+    for t in range(max(dur_min + 5, desde_t), len(df)):
+        a14 = cx.atr[t - 1]
+        if not np.isfinite(a14) or a14 <= 0 or t - ultimo < 15:
+            continue
+        vis = np.where(zc < t)[0]
+        if len(vis) < 4:
+            continue
+        q = vis[-4:] if zt[vis[-1]] == "fundo" else vis[-5:-1]
+        if len(q) < 4 or list(zt[q]) != ["topo", "fundo", "topo", "fundo"]:
+            continue
+        (ia, ib, ic, idd), (A, B, C, D) = zi[q], zp[q]
+        if not (dur_min <= t - ia <= dur_max):
+            continue
+        barra = float(np.median(h[ia:ic + 1] - l[ia:ic + 1]))
+        if C > A and C - A >= 0.5 * barra:
+            continue
+        if not (abs(A - C) <= barra and D - B >= 0.8 * barra and B < min(A, C, D) and D < min(A, C)):
+            continue
+        nivel = float(max(A, C))
+        if np.any(c[ic + 1:t] > nivel) or np.any(c[idd + 1:t] < D):
+            continue                                   # nível já rompido ou caixinha perdida antes de hoje
+        amp = h[t] - l[t]
+        if not (c[t] > nivel and c[t - 1] <= nivel and amp > 0):
+            continue
+        rec = []
+        if v[t] <= np.nanmean(v[t - 20:t]):
+            rec.append("volume baixo no rompimento")
+        if cx.obv[t] <= cx.obv[max(0, t - 10)]:
+            rec.append("OBV não autoriza")
+        out.append(montar_sinal(cx, t, "vcp", float(D), nivel, earnings,
+                                extra={"inicio_figura": df.index[ia], "topo_caixa": nivel, "fundo_caixa": float(B),
+                                       "fundo_caixinha": float(D), "tipo_figura": "vcp"},
+                                recusas_figura=rec, alvo_figura=nivel + (nivel - float(B)),
+                                projecao_sem_obstaculo=True))
+        ultimo = t
+    return out
+
+
+DETECTORES["vcp"] = _vcps
