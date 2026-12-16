@@ -35,3 +35,17 @@ APROVADA só se passar nos 4:
 Reportado sem decidir: dev × cofre, gestão estrutura, sinais por mês, conta de US$ 1.000.
 Ressalva declarada: os casos do Rudá são de 2016–2025 em ações do S&P; a calibração usou só as decisões dele,
 não resultados, mas o período se sobrepõe ao teste.
+
+## Emenda 1 (16/12, depois da 1ª execução — declarada)
+
+A revisão independente (Revisão 5) achou dois erros meus na 1ª execução (run 49841080854):
+1. **Bug:** o pré-filtro do `varrer` (`_prefiltro`) continuava exigindo os itens 5 (OBV adiantado) e 33 (esticado),
+   embora eles estivessem em `RUDA_REBAIXADOS`. A versão rodada não era a registrada (só 6/40 entradas do Rudá
+   passariam, não 20–25/40). Correção: o pré-filtro pula a condição de item rebaixado.
+2. **Base do acaso injusta na gestão Rudá:** comparava os sinais (gestão Rudá) com entradas ao acaso em OUTRA gestão
+   (stop/alvo fixos). Correção: o acaso da gestão Rudá usa `simular_trade_ruda` com pânico, tela e 1ª trava nas mesmas
+   distâncias em % do preço. Isso favorece a regra (o acaso nessa gestão dá ~0R).
+
+Resultado da 1ª execução (versão com bug), já visto: gestão Rudá +0,003R; estrutura +0,232R com acaso +0,238R.
+Itens rebaixados, critérios, períodos e semente continuam iguais. A 2ª execução roda com as duas correções e é a
+que decide. Ressalva: dev e cofre já foram vistos na 1ª execução (com outra versão).

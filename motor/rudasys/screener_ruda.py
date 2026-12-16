@@ -1291,8 +1291,9 @@ def _prefiltro(P: _Prep, t0: int, so_candidatos: bool) -> np.ndarray:
         with np.errstate(invalid="ignore"):
             if P.classe == "acao" and P.fator is not None:
                 ok &= c * P.fator >= 10                                           # item 2 (preço da época, B1)
-            ok &= ~(c > 1.10 * P.m50)                                             # item 33 (NaN passa)
-        if P.usa_volume:
+            if 33 not in REBAIXADOS:                                              # 16/12: rebaixado não pré-filtra
+                ok &= ~(c > 1.10 * P.m50)                                         # item 33 (NaN passa)
+        if P.usa_volume and 5 not in REBAIXADOS:                                 # 16/12: rebaixado não pré-filtra
             cnt = P._cnt_bom
             a = np.maximum.reduce([np.arange(P.n) - 9, np.r_[-1, P._ult_preco_rompe[:-1]] + 1, np.zeros(P.n, int)])
             antes = np.where(a > 0, cnt[np.maximum(a - 1, 0)], 0)
