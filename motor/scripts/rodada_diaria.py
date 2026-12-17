@@ -28,6 +28,8 @@ from rudasys.setups.caixa_ruda import armando_ruda, varrer_ruda  # noqa: E402
 from rudasys.setups.ltb import armando_ltb  # noqa: E402
 from rudasys.radar import linhas_radar, radar  # noqa: E402
 from rudasys.universe import carregar  # noqa: E402
+from rudasys.publicar import linhas_sinais_v3  # noqa: E402
+from rudasys import resumo_radar  # noqa: E402
 
 
 def main() -> None:
@@ -41,7 +43,7 @@ def main() -> None:
     publicar = bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SECRET_KEY"))
     sb = None
     if publicar:
-        from rudasys.publicar import Supabase, linhas_candles, linhas_sinais_v3
+        from rudasys.publicar import Supabase, linhas_candles
         sb = Supabase()
         execucao = sb.inserir("execucoes", {"tarefa": "rodada_diaria"})
 
@@ -49,6 +51,7 @@ def main() -> None:
     hoje = date.today()
     corte = pd.Timestamp(hoje - timedelta(days=a.dias))
     resumo = {"ativos": 0, "sinais": 0, "erros": []}
+    todas: list[dict] = []  # 17/12: resumo público para o agente (branch radar)
 
     earn = {}
     ef = Path(a.dados) / "_earnings.parquet"
@@ -85,6 +88,7 @@ def main() -> None:
             resumo["ativos"] += 1
             resumo["sinais"] += len(sinais)
             print(f"  {ativo.simbolo:8s} {df.index.max().date()}  sinais: {len(sinais)}  alertas graves: {len(graves)}")
+            todas.extend(linhas_sinais_v3(ativo.simbolo, sinais))
             if sb:
                 sb.upsert("ativos", [{"simbolo": ativo.simbolo, "classe": ativo.classe.value}], "simbolo")
                 sb.upsert("candles", linhas_candles(ativo.simbolo, df), "simbolo,data")
@@ -94,6 +98,7 @@ def main() -> None:
             if ativo.classe.value == "acao":
                 rad = radar(base)
                 resumo["radar"] = resumo.get("radar", 0) + len(rad)
+                todas.extend(linhas_radar(ativo.simbolo, rad))
                 if sb and rad:
                     sb.upsert("sinais", linhas_radar(ativo.simbolo, rad), "simbolo,setup,data")
         except Exception as e:  # um ativo com problema não derruba a rodada
@@ -101,6 +106,11 @@ def main() -> None:
             print(f"  !! {ativo.simbolo}: {e}")
 
     print(f"\nativos: {resumo['ativos']}  sinais: {resumo['sinais']}  radar: {resumo.get('radar', 0)}  erros: {len(resumo['erros'])}")
+    try:
+        resumo_radar.escrever(todas, earn, hoje, a.dados, resumo)
+        print("resumo do agente: dados/_radar_do_dia.md")
+    except Exception as e:  # o resumo nunca derruba a rodada
+        print(f"  !! resumo do agente: {e}")
     if sb:
         sb.atualizar("execucoes", {"id": execucao["id"]},
                      {"fim": pd.Timestamp.utcnow().isoformat(), "ok": not resumo["erros"], "resumo": resumo})
