@@ -2,8 +2,9 @@ name: Motor — rodada diária
 
 on:
   schedule:
-    # 22:30 UTC de seg a sex = depois do fechamento de NY (16h) no horário de inverno e de verão
-    - cron: "30 22 * * 1-5"
+    # 17/12: reserva. Quem dispara de verdade é o agente "Radar de trading rudasys" às 19h de Brasília.
+    # 00:00 UTC de ter a sáb = 21h de Brasília de seg a sex
+    - cron: "0 0 * * 2-6"
   workflow_dispatch:
     inputs:
       dias:
