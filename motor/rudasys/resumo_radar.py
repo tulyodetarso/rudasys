@@ -21,8 +21,10 @@ NOMES_SELO = {"obv": "OBV", "acima_mm200": "acima da MM200", "mm200_subindo": "M
 FORA = {"SPY", "QQQ", "IWM", "DIA"}  # ETFs: a lista é só de ações
 
 
-def lista_obv(radar: list[dict]) -> list[dict]:
-    """19/12: uma linha por ação, só com OBV liderando e sem veto de balanço, com os selos da melhor figura."""
+def lista_obv(radar: list[dict], vetados: bool = False) -> list[dict]:
+    """19/12: uma linha por ação, só com OBV liderando, com os selos da melhor figura.
+
+    vetados=False: sem balanço nos próximos 5 pregões. vetados=True: só as que têm, com a data em `proximo_balanco`."""
     g: dict = {}
     for x in radar:
         s = x["simbolo"].replace("-", ".")
@@ -30,13 +32,14 @@ def lista_obv(radar: list[dict]) -> list[dict]:
             g.setdefault(s, []).append(x)
     out = []
     for s, xs in g.items():
-        if any(x.get("vetado_balanco") for x in xs):
+        if any(x.get("vetado_balanco") for x in xs) != vetados:
             continue
         selos = lambda x: {"obv": True, **{k: bool(x["itens"].get(k)) for k in ("acima_mm200", "mm200_subindo", "volume_secando")}}
         xs = sorted(xs, key=lambda x: (-sum(selos(x).values()), x["itens"].get("dist_pct", 99)))
         sl = selos(xs[0])
         out.append({"simbolo": s, "figura": xs[0]["tipo_caixa"], "selos": sl, "n_selos": sum(sl.values()),
-                    "dist_pct": xs[0]["itens"].get("dist_pct"), "nivel": xs[0].get("topo"), "geo": xs[0]["itens"].get("geo")})
+                    "dist_pct": xs[0]["itens"].get("dist_pct"), "nivel": xs[0].get("topo"), "geo": xs[0]["itens"].get("geo"),
+                    "proximo_balanco": xs[0].get("proximo_balanco")})
     return sorted(out, key=lambda x: (-x["n_selos"], x["dist_pct"]))
 
 

@@ -14,14 +14,14 @@ on:
         type: boolean
         default: false
 
-concurrency: rodada-agora
-
 permissions:
   contents: write
   actions: write
 
 jobs:
   agora:
+    # no job, não no workflow: o job 'noite' passa uma hora esperando e travaria o botão do painel
+    concurrency: rodada-agora
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:

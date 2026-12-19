@@ -23,6 +23,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from rudasys import eventos  # noqa: E402
 from rudasys.resumo_radar import NOMES_SELO, lista_obv  # noqa: E402
 
 LIMITE = 3900  # o Telegram aceita 4096 caracteres por mensagem
@@ -52,6 +53,7 @@ def linhas_agora(r: dict) -> list[str]:
     rom, quase = ([x for x in ok if x["estado"] == e] for e in ("rompendo", "quase"))
     aviso = {"simulação": "\n⚠️ SIMULAÇÃO com pregão já fechado", "incompleto": "\n⚠️ Faltou preço de muitas ações"}.get(r["status"], "")
     m = [f"<b>Rompendo agora, {_dia(r['pregao'])}</b>\nPreços das {r['dado_de_ny'][11:]} de NY{aviso}\n"]
+    m += [f"⛔ {e['texto']}" if e["forte"] else f"⚠️ {e['texto']}" for e in eventos.avisos(date.fromisoformat(r["pregao"]))]
     for x in rom:
         at = [t for t, c in (("esticado", x["esticado"]), ("candle não está cheio", not x["candle_cheio"])) if c]
         obv = "OBV antes do preço" if x["obv"] == "antes" else "OBV junto (parcial)"
@@ -113,7 +115,8 @@ def _api(metodo: str, dados: dict, arquivos: dict | None = None) -> None:
         raise RuntimeError(f"{metodo}: {r.status_code} {r.json().get('description', '')}")
 
 
-def enviar_visual(grupos: list, titulo: str, sub: str, legenda: str, agora: bool = False) -> bool:
+def enviar_visual(grupos: list, titulo: str, sub: str, legenda: str, agora: bool = False,
+                  alertas: list[dict] | None = None) -> bool:
     """Tabela em imagem, gráficos das 12 primeiras e botões para o TradingView. True se a tabela chegou."""
     itens = [x for _, g in grupos for x in g]
     if not itens or not (PREVIA or (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))):
@@ -121,7 +124,7 @@ def enviar_visual(grupos: list, titulo: str, sub: str, legenda: str, agora: bool
     pasta = Path(tempfile.mkdtemp())
     try:
         from rudasys.desenho import cartao, tabela
-        img = tabela(grupos, titulo, sub, pasta / "tabela.png", agora)
+        img = tabela(grupos, titulo, sub, pasta / "tabela.png", agora, alertas)
         _api("sendPhoto", {"caption": legenda, "parse_mode": "HTML"}, {"photo": img.read_bytes()})
     except Exception as e:
         print(f"!! tabela em imagem falhou, vai em texto: {type(e).__name__}: {e}")
@@ -144,29 +147,65 @@ def enviar_visual(grupos: list, titulo: str, sub: str, legenda: str, agora: bool
     return True
 
 
+def juntar(*partes: str) -> str:
+    return " · ".join(p for p in partes if p)
+
+
+def com_noticias(itens: list[dict]) -> str:
+    """Põe o alerta de notícia no aviso de cada ação e devolve a linha de links para a legenda."""
+    from rudasys.noticias import alertas
+    try:
+        achou, falhas = alertas([x["simbolo"] for x in itens])
+    except Exception as e:
+        print(f"!! notícias: {type(e).__name__}")
+        return "\nNão consegui checar as notícias hoje."
+    print(f"notícias: {len(achou)} alertas em {len(itens)} ações, {falhas} sem checar")
+    for x in itens:
+        if x["simbolo"] in achou:
+            x["aviso"] = juntar("notícia: " + achou[x["simbolo"]]["tema"], x.get("aviso", ""))
+    links = [f'<a href="{html.escape(a["url"])}">{s}</a>' for s, a in achou.items() if a.get("url")][:12]
+    return ("\n📰 Ler antes: " + ", ".join(links) if links else "") \
+        + ("\nNão consegui checar as notícias de todas." if falhas > len(itens) / 4 else "")
+
+
+def por_balanco(itens: list[dict]) -> list[dict]:
+    for x in itens:
+        x["aviso"] = juntar(f"balanço em {_dia(x['proximo_balanco'])}" if x.get("proximo_balanco") else "balanço perto", x.get("aviso", ""))
+    return itens
+
+
 def visual_agora(r: dict) -> bool:
     if r["status"] == "fechado":
         return False
-    ok = [x for x in r["linhas"] if x["obv"] != "não" and not x["vetado_balanco"]]
-    for x in ok:
+    todas = [x for x in r["linhas"] if x["obv"] != "não"]
+    for x in todas:
         x["aviso"] = " · ".join(t for t, c in (("esticado", x["esticado"]),
-                                ("candle não está cheio", x["estado"] == "rompendo" and not x["candle_cheio"]),
+                                ("sem candle cheio", x["estado"] == "rompendo" and not x["candle_cheio"]),
                                 ("preço do Yahoo", r.get("fonte") == "Tiingo" and not x.get("ao_vivo"))) if c)
+    ok = [x for x in todas if not x["vetado_balanco"]]
+    veto = por_balanco([x for x in todas if x["vetado_balanco"]])
+    noticias = com_noticias(ok)
     grupos = [(f"Rompendo · {sum(x['estado'] == 'rompendo' for x in ok)}", [x for x in ok if x["estado"] == "rompendo"]),
-              ("Quase, até 0,5% do nível", [x for x in ok if x["estado"] == "quase"])]
+              ("Quase, até 0,5% do nível", [x for x in ok if x["estado"] == "quase"]),
+              ("Não entraria: balanço nos próximos 5 pregões", veto)]
+    evs = eventos.avisos(date.fromisoformat(r["pregao"]))
     aviso = {"simulação": "⚠️ <b>TESTE</b>: pregão já fechado, não é de agora.\n", "incompleto": "⚠️ Faltou preço de muitas ações.\n"}.get(r["status"], "")
     return enviar_visual(grupos, "Rompendo agora" + (" (teste)" if r["status"] == "simulação" else ""),
                          f"Pregão de {_dia(r['pregao'])} · preços das {r['dado_de_ny'][11:]} de NY ({r.get('fonte', 'Yahoo')})",
                          aviso + ("" if r.get("fonte") == "Tiingo" else "⚠️ Preços do Yahoo: podem vir atrasados.\n")
                          + "OBV ✓ = rompeu antes do preço. “Junto” = só hoje, volume parcial.\n"
-                         + "Confira o preço às 15h55 de NY: o rompimento pode voltar.", agora=True)
+                         + "Confira o preço às 15h55 de NY: o rompimento pode voltar." + noticias, agora=True, alertas=evs)
 
 
-def visual_lista(titulo: str, r: dict, itens: list[dict]) -> bool:
+def visual_lista(titulo: str, r: dict, itens: list[dict], veto: list[dict], semana: bool) -> bool:
     n = len(itens)
+    prox = eventos.proximo_pregao(date.fromisoformat(r["pregao"]))
+    evs = eventos.da_semana(prox) if semana else eventos.avisos(prox)
+    noticias = com_noticias(itens)
     grupos = [(f"{k} de 4 selos", [x for x in itens if x["n_selos"] == k]) for k in (4, 3, 2, 1)]
+    grupos.append(("Não entraria: balanço nos próximos 5 pregões", por_balanco(veto)))
     return enviar_visual(grupos, titulo, f"{n} {'ação' if n == 1 else 'ações'} armando, com OBV · pregão de {_dia(r['pregao'])}",
-                         "Lista de observação. A decisão de entrada é no fechamento, com o preço acima do nível.")
+                         "Lista de observação. A decisão de entrada é no fechamento, com o preço acima do nível." + noticias, alertas=evs)
 
 
 def main() -> None:
@@ -192,9 +231,9 @@ def main() -> None:
         return
     ef = Path(a.estado)
     est = json.loads(ef.read_text()) if ef.exists() else {"pregao": None, "vistos": []}
-    lista = lista_obv(r["radar"])
+    lista, veto = lista_obv(r["radar"]), lista_obv(r["radar"], vetados=True)
     if a.tipo == "semana":
-        ok = visual_lista("Radar da semana", r, lista) or enviar(
+        ok = visual_lista("Radar da semana", r, lista, veto, True) or enviar(
             linhas_lista(f"Radar, lista da semana (pregão de {_dia(r['pregao'])})", lista))
         vistos = []
     else:
@@ -203,11 +242,11 @@ def main() -> None:
             return
         vistos = est["vistos"]
         novos = [x for x in lista if x["simbolo"] not in vistos]
-        ok = visual_lista("Novidades do radar", r, novos) or enviar(linhas_lista(f"Radar, novidades de {_dia(r['pregao'])}", novos) if novos
+        ok = visual_lista("Novidades do radar", r, novos, [x for x in veto if x["simbolo"] not in vistos], False) or enviar(linhas_lista(f"Radar, novidades de {_dia(r['pregao'])}", novos) if novos
                     else [f"Radar, {_dia(r['pregao'])}: nada novo hoje."])
     if ok:  # só registra o que foi mesmo enviado
         ef.parent.mkdir(parents=True, exist_ok=True)
-        ef.write_text(json.dumps({"pregao": r["pregao"], "vistos": sorted(set(vistos) | {x["simbolo"] for x in lista})}))
+        ef.write_text(json.dumps({"pregao": r["pregao"], "vistos": sorted(set(vistos) | {x["simbolo"] for x in lista + veto})}))
 
 
 if __name__ == "__main__":

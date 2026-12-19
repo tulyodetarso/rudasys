@@ -98,25 +98,32 @@ def _icone(ax, x: float, y: float, figura: str) -> None:
         ax.plot([x - .5, x - .2, x + .1, x + .4], [y - .05, y - .28, y - .02, y - .24], color=SUB, linewidth=1.5, zorder=2)
 
 
-def tabela(grupos: list[tuple[str, list[dict]]], titulo: str, sub: str, arquivo: str | Path, agora: bool = False) -> Path:
+def tabela(grupos: list[tuple[str, list[dict]]], titulo: str, sub: str, arquivo: str | Path, agora: bool = False,
+           alertas: list[dict] | None = None) -> Path:
     """Tabela única: figura desenhada, os quatro selos e a distância até o nível. `grupos` = [(título, ações)].
 
     agora=True: a última coluna é o preço na hora e quanto passou (ou falta) do nível, e os avisos vão sob a figura.
     """
     grupos = [(n, g) for n, g in grupos if g]
-    alt = 4.4 + sum(len(g) + 1.0 for _, g in grupos) + .5
+    alertas = alertas or []
+    extra = .85 * len(alertas)
+    alt = 4.4 + extra + sum(len(g) + 1.0 for _, g in grupos) + .5
     fig = plt.figure(figsize=(10.8, alt * .52), dpi=100, facecolor=FUNDO)
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 20.77); ax.set_ylim(alt, 0); ax.axis("off")
     t = lambda x, y, s, **k: ax.text(x, y, s, va="center", **{"color": TEXTO, "fontsize": 17, **k})
     t(.8, 1.0, titulo, fontsize=29, fontweight="bold")
     t(.8, 2.1, sub, color=SUB, fontsize=15)
+    for i, a in enumerate(alertas):  # motivo para não entrar hoje, antes de qualquer ação
+        cor = BAIXA if a["forte"] else NIVEL
+        ax.add_patch(Rectangle((.4, 2.75 + .85 * i), 19.97, .72, facecolor=cor, alpha=.22, zorder=0))
+        t(.8, 3.11 + .85 * i, a["texto"], fontsize=14 if len(a["texto"]) < 80 else 12, fontweight="bold")
     cols = [("obv", 11.4, "OBV"), ("acima_mm200", 13.1, "Acima\nMM200"), ("mm200_subindo", 14.8, "MM200\nsubindo"),
             ("volume_secando", 16.5, "Volume\nsecando")]
     for _, x, n in cols:
-        t(x, 3.3, n, color=SUB, fontsize=12, ha="center")
-    t(.8, 3.3, "Ação", color=SUB, fontsize=12); t(3.6, 3.3, "Figura", color=SUB, fontsize=12)
-    t(19.97, 3.3, "Preço e\ndistância" if agora else "Falta p/\nromper", color=SUB, fontsize=12, ha="right")
-    y = 4.5
+        t(x, 3.3 + extra, n, color=SUB, fontsize=12, ha="center")
+    t(.8, 3.3 + extra, "Ação", color=SUB, fontsize=12); t(3.6, 3.3 + extra, "Figura", color=SUB, fontsize=12)
+    t(19.97, 3.3 + extra, "Preço e\ndistância" if agora else "Falta p/\nromper", color=SUB, fontsize=12, ha="right")
+    y = 4.5 + extra
     for n, g in grupos:
         t(.8, y, n, color=NIVEL, fontsize=14, fontweight="bold")
         y += 1.0
@@ -128,7 +135,7 @@ def tabela(grupos: list[tuple[str, list[dict]]], titulo: str, sub: str, arquivo:
             aviso = x.get("aviso")
             t(5.2, y - (.17 if aviso else 0), x["figura"], fontsize=14 if len(x["figura"]) < 20 else 12)
             if aviso:
-                t(5.2, y + .24, aviso, fontsize=11, color=NIVEL)
+                t(5.2, y + .24, aviso, fontsize=11 * min(1, 38 / len(aviso)), color=NIVEL)  # cabe antes da coluna do OBV
             for k, cx, _ in cols:
                 if k == "obv" and x.get("obv") == "junto":
                     t(cx, y, "junto", fontsize=13, color=NIVEL, ha="center")
