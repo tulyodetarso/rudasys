@@ -1,0 +1,39 @@
+name: Motor — checklist completo do Rudá
+
+on:
+  workflow_dispatch:
+    inputs:
+      simbolos:
+        description: "Ações separadas por espaço"
+        required: true
+      data:
+        description: "Pregão (AAAA-MM-DD)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -q -e .
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-nunca-${{ github.run_id }}
+          restore-keys: dados-
+      - run: python scripts/checklist.py $SIMBOLOS --data "$DATA"
+        env:
+          SIMBOLOS: ${{ inputs.simbolos }}
+          DATA: ${{ inputs.data }}
