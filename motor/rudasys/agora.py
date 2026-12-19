@@ -56,7 +56,7 @@ def agora(df: pd.DataFrame) -> dict | None:
     for x in figuras:
         n = _nivel_hoje(df, x)
         itens.append({"figura": x["figura"], "nivel": n, "dist_pct": (n - preco) / preco * 100,
-                      "volume_secando": x["volume_secando"]})
+                      "volume_secando": x["volume_secando"], "geo": x["geo"]})
     rompidos = [i for i in itens if i["dist_pct"] < 0]
     perto = [i for i in itens if 0 <= i["dist_pct"] <= QUASE_PCT]
     usados = rompidos or perto
@@ -73,7 +73,7 @@ def agora(df: pd.DataFrame) -> dict | None:
     return {"estado": "rompendo" if rompidos else "quase", "figura": " + ".join(dict.fromkeys(i["figura"] for i in usados)),
             "nivel": round(ref["nivel"], 2), "preco": round(preco, 2), "dist_pct": round(ref["dist_pct"], 2),
             "obv": obv, "selos": selos, "n_selos": sum(selos.values()),
-            "esticado": bool(preco / mm50 - 1 >= 0.10), "candle_cheio": cheio}
+            "geo": ref["geo"], "esticado": bool(preco / mm50 - 1 >= 0.10), "candle_cheio": cheio}
 
 
 def ordenar(linhas: list[dict]) -> list[dict]:

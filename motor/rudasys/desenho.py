@@ -6,6 +6,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+matplotlib.rcParams["font.family"] = ["Inter", "DejaVu Sans"]
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
@@ -88,9 +89,11 @@ def _icone(ax, x: float, y: float, figura: str) -> None:
         ax.plot([x - .5, x - .2, x + .1, x + .4], [y - .05, y - .28, y - .02, y - .24], color=SUB, linewidth=1.5, zorder=2)
 
 
-def tabela(itens: list[dict], titulo: str, sub: str, arquivo: str | Path) -> Path:
-    """Tabela única: figura desenhada, os quatro selos e quanto falta para o nível. Agrupada por número de selos."""
-    grupos = [(n, [x for x in itens if x["n_selos"] == n]) for n in (4, 3, 2, 1)]
+def tabela(grupos: list[tuple[str, list[dict]]], titulo: str, sub: str, arquivo: str | Path, agora: bool = False) -> Path:
+    """Tabela única: figura desenhada, os quatro selos e a distância até o nível. `grupos` = [(título, ações)].
+
+    agora=True: a última coluna é o preço na hora e quanto passou (ou falta) do nível, e os avisos vão sob a figura.
+    """
     grupos = [(n, g) for n, g in grupos if g]
     alt = 4.4 + sum(len(g) + 1.0 for _, g in grupos) + .5
     fig = plt.figure(figsize=(10.8, alt * .52), dpi=100, facecolor=FUNDO)
@@ -98,30 +101,39 @@ def tabela(itens: list[dict], titulo: str, sub: str, arquivo: str | Path) -> Pat
     t = lambda x, y, s, **k: ax.text(x, y, s, va="center", **{"color": TEXTO, "fontsize": 17, **k})
     t(.8, 1.0, titulo, fontsize=29, fontweight="bold")
     t(.8, 2.1, sub, color=SUB, fontsize=15)
-    cols = [("obv", 11.0, "OBV"), ("acima_mm200", 12.9, "Acima\nMM200"), ("mm200_subindo", 14.8, "MM200\nsubindo"),
-            ("volume_secando", 16.7, "Volume\nsecando")]
+    cols = [("obv", 11.4, "OBV"), ("acima_mm200", 13.1, "Acima\nMM200"), ("mm200_subindo", 14.8, "MM200\nsubindo"),
+            ("volume_secando", 16.5, "Volume\nsecando")]
     for _, x, n in cols:
         t(x, 3.3, n, color=SUB, fontsize=12, ha="center")
     t(.8, 3.3, "Ação", color=SUB, fontsize=12); t(3.6, 3.3, "Figura", color=SUB, fontsize=12)
-    t(19.97, 3.3, "Falta p/\nromper", color=SUB, fontsize=12, ha="right")
+    t(19.97, 3.3, "Preço e\ndistância" if agora else "Falta p/\nromper", color=SUB, fontsize=12, ha="right")
     y = 4.5
     for n, g in grupos:
-        t(.8, y, f"{n} de 4 selos", color=NIVEL, fontsize=14, fontweight="bold")
+        t(.8, y, n, color=NIVEL, fontsize=14, fontweight="bold")
         y += 1.0
         for i, x in enumerate(g):
             if i % 2 == 0:
                 ax.add_patch(Rectangle((.4, y - .5), 19.97, 1, facecolor=CARTAO, zorder=0))
             t(.8, y, x["simbolo"], fontweight="bold")
-            ax_y = y
-            _icone_inv(ax, 4.2, ax_y, x["figura"])
-            t(5.2, y, x["figura"], fontsize=14)
+            _icone_inv(ax, 4.2, y, x["figura"])
+            aviso = x.get("aviso")
+            t(5.2, y - (.17 if aviso else 0), x["figura"], fontsize=14 if len(x["figura"]) < 20 else 12)
+            if aviso:
+                t(5.2, y + .24, aviso, fontsize=11, color=NIVEL)
             for k, cx, _ in cols:
-                ok = x["selos"][k]
-                if ok:
+                if k == "obv" and x.get("obv") == "junto":
+                    t(cx, y, "junto", fontsize=13, color=NIVEL, ha="center")
+                elif x["selos"][k]:
                     ax.plot([cx - .2, cx - .04, cx + .26], [y + .02, y + .2, y - .2], color=ALTA, linewidth=3, solid_capstyle="round")
                 else:
                     ax.plot([cx - .14, cx + .14], [y, y], color="#4A5568", linewidth=2.4, solid_capstyle="round")
-            t(19.97, y, f"{x['dist_pct']:.1f}%".replace(".", ","), ha="right", fontweight="bold")
+            if agora:
+                d = -x["dist_pct"]
+                t(19.97, y - .18, f"{x['preco']:.2f}".replace(".", ","), ha="right", fontsize=15, fontweight="bold")
+                t(19.97, y + .24, f"{'+' if d >= 0 else '−'}{abs(d):.1f}%".replace(".", ","), ha="right", fontsize=12,
+                  color=ALTA if d > 0 else SUB)
+            else:
+                t(19.97, y, f"{x['dist_pct']:.1f}%".replace(".", ","), ha="right", fontweight="bold")
             y += 1
     fig.savefig(arquivo, facecolor=FUNDO)
     plt.close(fig)

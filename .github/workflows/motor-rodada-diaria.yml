@@ -33,6 +33,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: motor/pyproject.toml
+      - run: sudo apt-get install -y -q fonts-inter >/dev/null 2>&1 || true  # letra das imagens do Telegram
       - run: pip install -e .
       # histórico guardado entre rodadas: só baixa os dias novos
       - uses: actions/cache/restore@v4

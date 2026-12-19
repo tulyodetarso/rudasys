@@ -14,12 +14,14 @@ import html
 import json
 import os
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rudasys.resumo_radar import NOMES_SELO, lista_obv  # noqa: E402
 
@@ -93,6 +95,70 @@ def enviar(linhas: list[str]) -> bool:
     return bool(tok and chat)
 
 
+def _api(metodo: str, dados: dict, arquivos: dict | None = None) -> None:
+    tok, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{tok}/{metodo}", data={"chat_id": chat, **dados}, files=arquivos, timeout=60)
+    except requests.RequestException as e:  # o texto do erro traz a URL com o token: só o tipo sai daqui
+        raise RuntimeError(f"falha de rede ({type(e).__name__})") from None
+    if not r.ok:
+        raise RuntimeError(f"{metodo}: {r.status_code} {r.json().get('description', '')}")
+
+
+def enviar_visual(grupos: list, titulo: str, sub: str, legenda: str, agora: bool = False) -> bool:
+    """Tabela em imagem, gráficos das 12 primeiras e botões para o TradingView. True se a tabela chegou."""
+    itens = [x for _, g in grupos for x in g]
+    if not itens or not (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")):
+        return False
+    pasta = Path(tempfile.mkdtemp())
+    try:
+        from rudasys.desenho import cartao, tabela
+        img = tabela(grupos, titulo, sub, pasta / "tabela.png", agora)
+        _api("sendPhoto", {"caption": legenda, "parse_mode": "HTML"}, {"photo": img.read_bytes()})
+    except Exception as e:
+        print(f"!! tabela em imagem falhou, vai em texto: {type(e).__name__}: {e}")
+        return False
+    try:  # daqui para baixo é extra: se falhar, a tabela já chegou
+        botoes = [{"text": x["simbolo"], "url": f"https://www.tradingview.com/chart/?symbol={x['simbolo']}"} for x in itens[:60]]
+        _api("sendMessage", {"text": "Abrir no TradingView:", "reply_markup": json.dumps(
+            {"inline_keyboard": [botoes[i:i + 4] for i in range(0, len(botoes), 4)]})})
+        from rodada_agora import baixar
+        top = [x for x in itens if x.get("geo")][:12]
+        dfs = {k.replace("-", "."): v for k, v in baixar([x["simbolo"].replace(".", "-") for x in top]).items()}
+        for x in top:
+            d = x["dist_pct"]
+            x["nota"] = f"{x['n_selos']}/4 · {'falta ' if d >= 0 else '+'}{abs(d):.1f}%".replace(".", ",")
+        for i in range(0, len(top), 6):
+            f = cartao(top[i:i + 6], dfs, titulo, sub, pasta / f"c{i}.png")
+            _api("sendPhoto", {}, {"photo": f.read_bytes()})
+    except Exception as e:
+        print(f"!! gráficos ou botões falharam: {type(e).__name__}: {e}")
+    return True
+
+
+def visual_agora(r: dict) -> bool:
+    if r["status"] == "fechado":
+        return False
+    ok = [x for x in r["linhas"] if x["obv"] != "não" and not x["vetado_balanco"]]
+    for x in ok:
+        x["aviso"] = " · ".join(t for t, c in (("esticado", x["esticado"]),
+                                ("candle não está cheio", x["estado"] == "rompendo" and not x["candle_cheio"])) if c)
+    grupos = [(f"Rompendo · {sum(x['estado'] == 'rompendo' for x in ok)}", [x for x in ok if x["estado"] == "rompendo"]),
+              ("Quase, até 0,5% do nível", [x for x in ok if x["estado"] == "quase"])]
+    aviso = {"simulação": "⚠️ <b>TESTE</b>: pregão já fechado, não é de agora.\n", "incompleto": "⚠️ Faltou preço de muitas ações.\n"}.get(r["status"], "")
+    return enviar_visual(grupos, "Rompendo agora" + (" (teste)" if r["status"] == "simulação" else ""),
+                         f"Pregão de {_dia(r['pregao'])} · preços das {r['dado_de_ny'][11:]} de NY", aviso
+                         + "OBV ✓ = rompeu antes do preço. “Junto” = só hoje, volume parcial.\n"
+                         + "Confira o preço às 15h55 de NY: o rompimento pode voltar.", agora=True)
+
+
+def visual_lista(titulo: str, r: dict, itens: list[dict]) -> bool:
+    n = len(itens)
+    grupos = [(f"{k} de 4 selos", [x for x in itens if x["n_selos"] == k]) for k in (4, 3, 2, 1)]
+    return enviar_visual(grupos, titulo, f"{n} {'ação' if n == 1 else 'ações'} armando, com OBV · pregão de {_dia(r['pregao'])}",
+                         "Lista de observação. A decisão de entrada é no fechamento, com o preço acima do nível.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("tipo", choices=["agora", "noite", "semana"])
@@ -101,13 +167,15 @@ def main() -> None:
     a = ap.parse_args()
     r = json.loads(Path(a.json).read_text(encoding="utf-8"))
     if a.tipo == "agora":
-        enviar(linhas_agora(r))
+        if not visual_agora(r):
+            enviar(linhas_agora(r))
         return
     ef = Path(a.estado)
     est = json.loads(ef.read_text()) if ef.exists() else {"pregao": None, "vistos": []}
     lista = lista_obv(r["radar"])
     if a.tipo == "semana":
-        ok = enviar(linhas_lista(f"Radar, lista da semana (pregão de {_dia(r['pregao'])})", lista))
+        ok = visual_lista("Radar da semana", r, lista) or enviar(
+            linhas_lista(f"Radar, lista da semana (pregão de {_dia(r['pregao'])})", lista))
         vistos = []
     else:
         if est["pregao"] == r["pregao"]:  # a reserva e o botão não repetem a mensagem do mesmo pregão
@@ -115,7 +183,7 @@ def main() -> None:
             return
         vistos = est["vistos"]
         novos = [x for x in lista if x["simbolo"] not in vistos]
-        ok = enviar(linhas_lista(f"Radar, novidades de {_dia(r['pregao'])}", novos) if novos
+        ok = visual_lista("Novidades do radar", r, novos) or enviar(linhas_lista(f"Radar, novidades de {_dia(r['pregao'])}", novos) if novos
                     else [f"Radar, {_dia(r['pregao'])}: nada novo hoje."])
     if ok:  # só registra o que foi mesmo enviado
         ef.parent.mkdir(parents=True, exist_ok=True)
