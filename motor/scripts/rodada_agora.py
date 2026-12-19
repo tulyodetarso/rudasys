@@ -50,32 +50,37 @@ def hora_do_dado() -> pd.Timestamp | None:
     return None if d.empty else d.index[-1].tz_convert(NY)
 
 
-def dados_alpaca(ativos, dados: str, ao_vivo: bool):
-    """Histórico da rodada da noite + candle de hoje da Alpaca. O Yahoo só entra para quem ficou sem histórico bom."""
-    from rudasys.data import alpaca
+def precos_ao_vivo(ativos: dict, dfs: dict, dados: str, hoje, agora_ny, simular: bool) -> tuple[dict[str, pd.DataFrame], int]:
+    """{yh: df com o preço do Tiingo}, só para quem tem figura armada e OBV. Nunca vai para o arquivo público."""
+    from rudasys.agora import estado_obv
+    from rudasys.data import tiingo
     from rudasys.data.store import Armazem
-    arm = Armazem(dados)
-    h = alpaca.hoje([a.simbolo.replace("-", ".") for a in ativos.values()], ao_vivo)
-    dfs, reserva = {}, []
+    from rudasys.radar import radar
+    arm, hist, pedir = Armazem(dados), {}, []
     for yh, a in ativos.items():
-        s = a.simbolo.replace("-", ".")
-        c = h["candles"].get(s)
-        if not c:
+        df = dfs.get(yh)
+        bom = df is not None and df.index[-1].date() == hoje
+        ontem = (df.iloc[:-1] if bom else arm.ler(a)).tail(700)
+        ontem = ontem[ontem.index < pd.Timestamp(hoje)]
+        if len(ontem) < 221 or not radar(ontem):
             continue
-        df = alpaca.com_hoje(arm.ler(a), c, h["dia"], h["anterior"], h["fech_ant"].get(s))
-        if df is None:
-            reserva.append(yh)
-        else:
-            dfs[yh] = df
-    if reserva:
-        for yh, x in baixar(reserva).items():
-            s = ativos[yh].simbolo.replace("-", ".")
-            df = alpaca.com_hoje(x, h["candles"][s], h["dia"], h["anterior"], h["fech_ant"].get(s))
-            if df is not None:
-                dfs[yh] = df
-    vivos = sum(c["ao_vivo"] for c in h["candles"].values())
-    print(f"Alpaca: {len(h['candles'])} candles de hoje, {vivos} com preço ao vivo, {len(reserva)} com histórico pelo Yahoo")
-    return dfs, h["dia"], h["hora"]
+        ref = df.tail(700) if bom else ontem
+        if estado_obv(ref["close"].to_numpy(float), ref["volume"].to_numpy(float)) == "não":
+            continue
+        pedir.append(yh)
+        if not bom:
+            hist[yh] = ontem
+    simb = {yh: ativos[yh].simbolo.replace("-", ".") for yh in pedir}
+    q = tiingo.cotacoes(list(simb.values())) if pedir else {}
+    out = {}
+    for yh, s in simb.items():
+        if not tiingo.vale(q.get(s), agora_ny, hoje, None if simular else 10):
+            continue
+        d = tiingo.candle_de_reserva(hist[yh], q[s], hoje) if yh in hist else tiingo.com_preco(dfs[yh], q[s])
+        if d is not None:
+            out[yh] = d
+    print(f"Tiingo: {len(out)} de {len(pedir)} ações com preço ao vivo ({len(hist)} sem Yahoo)")
+    return out, len(pedir)
 
 
 def markdown(r: dict) -> str:
@@ -105,62 +110,72 @@ def main() -> None:
     ap.add_argument("--lista", default="universo/diario.csv")
     ap.add_argument("--dados", default="dados")
     ap.add_argument("--saida", required=True)
+    ap.add_argument("--privado", help="arquivo com os preços do Tiingo, só para o Telegram; fora da pasta publicada")
     ap.add_argument("--simular", action="store_true")
     a = ap.parse_args()
-    from rudasys.data import alpaca
+    from rudasys.data import tiingo
     agora_ny = pd.Timestamp.now(tz=NY)
-    fonte_yahoo = Yahoo()
+    conversor = Yahoo()
     ativos = {}
     for x in carregar(a.lista):
         if x.classe.value == "acao" and x.simbolo not in FORA:
-            ativos.setdefault(fonte_yahoo._simbolo(x), x)
-    dfs, dado, aberto, fonte = None, None, None, "Yahoo"
-    if alpaca.configurada():
+            ativos.setdefault(conversor._simbolo(x), x)
+    dado = hora_do_dado()
+    if dado is None and tiingo.configurado():  # Yahoo fora do ar: o SPY do Tiingo diz se há negócio agora
         try:
-            aberto = alpaca.pregao_aberto()
-            if aberto or a.simular:
-                dfs, dia, dado = dados_alpaca(ativos, a.dados, ao_vivo=aberto and not a.simular)
-            else:
-                dado = agora_ny
-            fonte = "Alpaca"
-        except Exception as e:  # sem Alpaca a lista ainda sai, pelo Yahoo, e a mensagem diz isso
-            print(f"!! Alpaca falhou, usando o Yahoo: {type(e).__name__}: {e}")
-            dfs, dado, aberto = None, None, None
-    if fonte == "Yahoo":
-        dado = hora_do_dado()
-        aberto = dado is not None and dado.date() == agora_ny.date() and agora_ny - dado < pd.Timedelta(minutes=30) \
-            and agora_ny.hour < 16
+            q = tiingo.cotacoes(["SPY"]).get("SPY")
+            dado = q["hora"] if q else None
+        except RuntimeError as e:
+            print(f"!! {e}")
+    aberto = dado is not None and dado.date() == agora_ny.date() and agora_ny - dado < pd.Timedelta(minutes=30) \
+        and agora_ny.hour < 16
     status = "simulação" if a.simular else "aberto" if aberto else "fechado"
-    r = {"status": status, "fonte": fonte, "gerado_em_ny": f"{agora_ny:%Y-%m-%d %H:%M}",
-         "dado_de_ny": f"{dado:%Y-%m-%d %H:%M}" if dado is not None else "—",
-         "pregao": (dado if dado is not None else agora_ny).date().isoformat(), "ativos": 0, "faltaram": 0, "linhas": []}
+    base = {"status": status, "gerado_em_ny": f"{agora_ny:%Y-%m-%d %H:%M}",
+            "dado_de_ny": f"{dado:%Y-%m-%d %H:%M}" if dado is not None else "—",
+            "pregao": (dado if dado is not None else agora_ny).date().isoformat()}
+    publico = {**base, "fonte": "Yahoo", "ativos": 0, "faltaram": 0, "linhas": []}
+    privado = publico
     if status != "fechado":
         hoje = dado.date()
         ef = Path(a.dados) / "_earnings.parquet"
         earn = {k: g["data"].to_numpy() for k, g in pd.read_parquet(ef).groupby("simbolo")} if ef.exists() else {}
-        r["balancos_ok"] = bool(earn)
-        if dfs is None:
-            dfs = baixar(list(ativos))
-        for yh, ativo in ativos.items():
-            simb = ativo.simbolo.replace("-", ".")
-            df = dfs.get(yh)
-            if df is None or df.index[-1].date() != hoje:  # sem candle de hoje: não dá para afirmar nada
-                r["faltaram"] += 1
-                continue
-            r["ativos"] += 1
+
+        def linha(yh: str, df: pd.DataFrame) -> dict | None:
+            simb = ativos[yh].simbolo.replace("-", ".")
             x = agora(df.tail(700))
-            if x:
-                b = proximo_balanco(earn.get(simb, earn.get(yh)), hoje)
-                n = pregoes_ate(b, hoje)
-                r["linhas"].append({"simbolo": simb, **x, "proximo_balanco": b, "vetado_balanco": n is not None and n <= 5})
-        r["linhas"] = ordenar(r["linhas"])
-        if r["ativos"] < 0.8 * len(ativos):
-            r["status"] = "incompleto"
+            if not x:
+                return None
+            b = proximo_balanco(earn.get(simb, earn.get(yh)), hoje)
+            n = pregoes_ate(b, hoje)
+            return {"simbolo": simb, **x, "proximo_balanco": b, "vetado_balanco": n is not None and n <= 5}
+
+        dfs = {yh: d for yh, d in baixar(list(ativos)).items() if d.index[-1].date() == hoje}
+        do_yahoo = {yh: linha(yh, d) for yh, d in dfs.items()}
+        publico.update(balancos_ok=bool(earn), ativos=len(dfs), faltaram=len(ativos) - len(dfs),
+                       linhas=ordenar([x for x in do_yahoo.values() if x]))
+        privado = dict(publico)
+        vivos: dict = {}
+        if tiingo.configurado():
+            try:
+                vivos, pedidos = precos_ao_vivo(ativos, dfs, a.dados, hoje, agora_ny, a.simular)
+                if vivos and len(vivos) >= 0.8 * pedidos:
+                    juntas = {**do_yahoo, **{yh: linha(yh, d) for yh, d in vivos.items()}}
+                    privado.update(fonte="Tiingo", linhas=ordenar([{**x, "ao_vivo": yh in vivos} for yh, x in juntas.items() if x]))
+                    if not a.simular:
+                        privado["dado_de_ny"] = base["gerado_em_ny"]
+            except RuntimeError as e:  # a lista ainda sai, com os preços do Yahoo, e a mensagem avisa
+                print(f"!! {e}; a lista sai com os preços do Yahoo")
+        if len(set(dfs) | set(vivos)) < 0.8 * len(ativos) and privado.get("fonte") != "Tiingo":
+            privado["status"] = "incompleto"
+        if len(dfs) < 0.8 * len(ativos):
+            publico["status"] = "incompleto"
     s = Path(a.saida)
     s.mkdir(parents=True, exist_ok=True)
-    (s / "agora.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
-    (s / "agora.md").write_text(markdown(r), encoding="utf-8")
-    print(markdown(r))
+    (s / "agora.json").write_text(json.dumps(publico, ensure_ascii=False, indent=1), encoding="utf-8")
+    (s / "agora.md").write_text(markdown(publico), encoding="utf-8")
+    if a.privado:
+        Path(a.privado).write_text(json.dumps(privado, ensure_ascii=False), encoding="utf-8")
+    print(markdown(publico))
 
 
 if __name__ == "__main__":

@@ -83,7 +83,7 @@ def enviar(linhas: list[str]) -> bool:
     tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     for msg in partir(linhas):
         if not (tok and chat):
-            print("(Telegram ainda não configurado; a mensagem seria:)\n" + msg)
+            print(f"(Telegram não configurado; mensagem de {len(msg)} caracteres não enviada)")  # o log é público
             continue
         try:
             r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
@@ -150,13 +150,14 @@ def visual_agora(r: dict) -> bool:
     ok = [x for x in r["linhas"] if x["obv"] != "não" and not x["vetado_balanco"]]
     for x in ok:
         x["aviso"] = " · ".join(t for t, c in (("esticado", x["esticado"]),
-                                ("candle não está cheio", x["estado"] == "rompendo" and not x["candle_cheio"])) if c)
+                                ("candle não está cheio", x["estado"] == "rompendo" and not x["candle_cheio"]),
+                                ("preço do Yahoo", r.get("fonte") == "Tiingo" and not x.get("ao_vivo"))) if c)
     grupos = [(f"Rompendo · {sum(x['estado'] == 'rompendo' for x in ok)}", [x for x in ok if x["estado"] == "rompendo"]),
               ("Quase, até 0,5% do nível", [x for x in ok if x["estado"] == "quase"])]
     aviso = {"simulação": "⚠️ <b>TESTE</b>: pregão já fechado, não é de agora.\n", "incompleto": "⚠️ Faltou preço de muitas ações.\n"}.get(r["status"], "")
     return enviar_visual(grupos, "Rompendo agora" + (" (teste)" if r["status"] == "simulação" else ""),
                          f"Pregão de {_dia(r['pregao'])} · preços das {r['dado_de_ny'][11:]} de NY ({r.get('fonte', 'Yahoo')})",
-                         aviso + ("" if r.get("fonte") == "Alpaca" else "⚠️ Preços do Yahoo: podem vir atrasados.\n")
+                         aviso + ("" if r.get("fonte") == "Tiingo" else "⚠️ Preços do Yahoo: podem vir atrasados.\n")
                          + "OBV ✓ = rompeu antes do preço. “Junto” = só hoje, volume parcial.\n"
                          + "Confira o preço às 15h55 de NY: o rompimento pode voltar.", agora=True)
 

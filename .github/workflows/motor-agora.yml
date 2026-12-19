@@ -46,11 +46,10 @@ jobs:
           restore-keys: dados-
       - id: r
         run: |
-          python scripts/rodada_agora.py --saida /tmp/agora ${{ inputs.simular && '--simular' || '' }}
+          python scripts/rodada_agora.py --saida /tmp/agora --privado /tmp/privado.json ${{ inputs.simular && '--simular' || '' }}
           echo "status=$(python -c "import json;print(json.load(open('/tmp/agora/agora.json'))['status'])")" >> "$GITHUB_OUTPUT"
         env:
-          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TIINGO_TOKEN: ${{ secrets.TIINGO_TOKEN }}
       - name: Publicar no branch agora
         run: |
           cd /tmp/agora && git init -q -b agora && git add -A
@@ -65,7 +64,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:previa
       - name: Telegram
         if: ${{ !inputs.previa }}
-        run: python scripts/telegram.py agora --json /tmp/agora/agora.json
+        run: python scripts/telegram.py agora --json /tmp/privado.json
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

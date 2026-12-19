@@ -100,6 +100,7 @@ export default function Agora() {
         <p className="sub" style={{ margin: 0 }}>
           São as figuras que estavam armando no fechamento anterior. O candle de hoje ainda não fechou: <b>confira o preço
           no gráfico às 15h55 de Nova York</b>, porque o rompimento pode voltar. Volume e OBV do dia são parciais.
+          Aqui os preços são do Yahoo e podem atrasar; no Telegram eles vêm ao vivo.
         </p>
         <div className="botoes" style={{ marginTop: 8 }}>
           <button className={soObv ? 'chip on' : 'chip'} onClick={() => setSoObv(!soObv)}>Só com OBV</button>
