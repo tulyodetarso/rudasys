@@ -17,6 +17,29 @@ import numpy as np
 import pandas as pd
 
 
+NOMES_SELO = {"obv": "OBV", "acima_mm200": "acima da MM200", "mm200_subindo": "MM200 subindo", "volume_secando": "volume secando"}
+FORA = {"SPY", "QQQ", "IWM", "DIA"}  # ETFs: a lista é só de ações
+
+
+def lista_obv(radar: list[dict]) -> list[dict]:
+    """19/12: uma linha por ação, só com OBV liderando e sem veto de balanço, com os selos da melhor figura."""
+    g: dict = {}
+    for x in radar:
+        s = x["simbolo"].replace("-", ".")
+        if s not in FORA and x["itens"].get("obv_lidera"):
+            g.setdefault(s, []).append(x)
+    out = []
+    for s, xs in g.items():
+        if any(x.get("vetado_balanco") for x in xs):
+            continue
+        selos = lambda x: {"obv": True, **{k: bool(x["itens"].get(k)) for k in ("acima_mm200", "mm200_subindo", "volume_secando")}}
+        xs = sorted(xs, key=lambda x: (-sum(selos(x).values()), x["itens"].get("dist_pct", 99)))
+        sl = selos(xs[0])
+        out.append({"simbolo": s, "figura": xs[0]["tipo_caixa"], "selos": sl, "n_selos": sum(sl.values()),
+                    "dist_pct": xs[0]["itens"].get("dist_pct")})
+    return sorted(out, key=lambda x: (-x["n_selos"], x["dist_pct"]))
+
+
 def proximo_balanco(datas, hoje: date) -> str | None:
     if datas is None or len(datas) == 0:
         return None
@@ -58,7 +81,17 @@ def escrever(linhas: list[dict], earn: dict, hoje: date, pasta: str | Path, exec
          f"Gerado em {pd.Timestamp.utcnow():%Y-%m-%d %H:%M} UTC. Ativos varridos: {execucao.get('ativos', 0)}. "
          f"Erros: {len(execucao.get('erros', []))}.", "",
          "Vetado = balanço nos próximos 5 pregões (regra do Rudá). Só ações e só compra.", "",
-         "## Sinais do motor (rompimento / pullback / armando, últimos 3 pregões)", ""]
+         "## Lista com OBV (uma linha por ação, sem balanço nos próximos 5 pregões)", ""]
+    com_obv = lista_obv(radar)
+    if com_obv:
+        m += ["| Ativo | Figura | Selos | Faltando | Falta p/ romper | Gráfico |", "|---|---|---|---|---|---|"]
+        for x in com_obv:
+            falta = ", ".join(NOMES_SELO[k] for k, ok in x["selos"].items() if not ok) or "—"
+            m.append(f"| {x['simbolo']} | {x['figura']} | {x['n_selos']}/4 | {falta} | {_n(x['dist_pct'], 1)}% "
+                     f"| [abrir](https://www.tradingview.com/chart/?symbol={x['simbolo']}) |")
+    else:
+        m.append("Nenhuma ação com OBV liderando.")
+    m += ["", "## Sinais do motor (rompimento / pullback / armando, últimos 3 pregões)", ""]
     if sinais:
         m += ["| Ativo | Setup | Data | Fase | Classe | Nota | Topo | Fundo | Espaço (R) | Próx. balanço | Vetado | Observações |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]

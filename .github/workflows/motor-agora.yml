@@ -1,0 +1,64 @@
+name: Motor — rompendo agora (pré-fechamento)
+
+# 19/12: disparado pela tarefa agendada às 15h20 de NY (17h20 em Brasília no inverno de lá, 16h20 no verão).
+# Não usa cron do GitHub: ele tem atrasado mais de 3 horas, e aqui o horário importa.
+on:
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Tratar o último pregão como se fosse hoje (teste)"
+        type: boolean
+        default: false
+
+concurrency: rodada-agora
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  agora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      status: ${{ steps.r.outputs.status }}
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -q -e .
+      # só leitura: daqui sai o calendário de balanços; nada é salvo de volta
+      - uses: actions/cache/restore@v4
+        with:
+          path: motor/dados
+          key: dados-nunca-${{ github.run_id }}
+          restore-keys: dados-
+      - id: r
+        run: |
+          python scripts/rodada_agora.py --saida /tmp/agora ${{ inputs.simular && '--simular' || '' }}
+          echo "status=$(python -c "import json;print(json.load(open('/tmp/agora/agora.json'))['status'])")" >> "$GITHUB_OUTPUT"
+      - name: Publicar no branch agora
+        run: |
+          cd /tmp/agora && git init -q -b agora && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "agora $(date -u +%FT%H:%M)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:agora
+
+  # espera o fechamento e dispara a rodada da noite, para a lista das 20h45 sempre achar dado do dia
+  noite:
+    needs: agora
+    if: needs.agora.outputs.status == 'aberto' || needs.agora.outputs.status == 'incompleto'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - run: |
+          alvo=$(TZ=America/New_York date -d "today 16:25" +%s); falta=$((alvo - $(date +%s)))
+          if [ $falta -gt 0 ]; then sleep $falta; fi
+          gh workflow run motor-rodada-diaria.yml -R ${{ github.repository }} --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -7,6 +7,7 @@ import Ativo from './pages/Ativo'
 import Diario from './pages/Diario'
 import Rotular from './pages/Rotular'
 import Radar from './pages/Radar'
+import Agora from './pages/Agora'
 
 // Rotas simples por hash: #/ · #/ativo/NVDA?sinal=12 · #/diario
 function useRota() {
@@ -36,6 +37,7 @@ export default function App() {
   const pagina = partes[0] ?? ''
   const menu = [
     { href: '#/', rotulo: 'Painel da semana', ativo: pagina === '' },
+    { href: '#/agora', rotulo: 'Rompendo agora (17h20)', ativo: pagina === 'agora' },
     { href: '#/radar', rotulo: 'Radar (armando)', ativo: pagina === 'radar' },
     { href: '#/diario', rotulo: 'Diário e desempenho', ativo: pagina === 'diario' },
     { href: '#/rotular', rotulo: 'Treinar o olho', ativo: pagina === 'rotular' },
@@ -58,6 +60,7 @@ export default function App() {
         {pagina === 'ativo' && partes[1] && <Ativo simbolo={partes[1]} sinalId={Number(params.get('sinal')) || null} />}
         {pagina === 'diario' && <Diario novo={params} />}
         {pagina === 'rotular' && <Rotular />}
+        {pagina === 'agora' && <Agora />}
         {pagina === 'radar' && <Radar />}
       </main>
     </div>
