@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rudasys.data.base import padronizar  # noqa: E402
 from rudasys.noticias import alertas  # noqa: E402
-from rudasys.screener_ruda import ETFS_SETOR, Contexto, avaliar  # noqa: E402
+from rudasys.screener_ruda import ETFS_SETOR, Contexto, _fura_e_volta, avaliar, preparar  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("simbolos", nargs="+")
@@ -42,10 +42,16 @@ for s in a.simbolos:
           f" | volume {v.iloc[-1] / v.iloc[-21:-1].mean():.2f}x | altas seguidas {u5} | EMA5 {'dentro' if b.low <= e5 <= b.high else 'FORA'}"
           f" | vs MM50 {(c.iloc[-1] / c.iloc[-50:].mean() - 1) * 100:+.1f}% vs MM200 {(c.iloc[-1] / c.iloc[-200:].mean() - 1) * 100:+.1f}%"
           f" | notícia: {news.get(s, {}).get('tema', '-')}")
+    P = preparar(x, s, "acao", ctx)
+    m200 = c.iloc[-200:].mean()
+    topo20 = c.iloc[-61:-1].max()
+    print(f"   MM200 {m200:.2f} · maior fechamento dos 60 pregões antes {topo20:.2f} · fura e volta em 60 pregões: {_fura_e_volta(P, len(x) - 1)}"
+          f" · risco até a mínima do candle {(c.iloc[-1] - b.low) / c.iloc[-1] * 100:.1f}% · espaço até a MM200 {(m200 / c.iloc[-1] - 1) * 100:.1f}%"
+          f" · link {news.get(s, {}).get('url', '-')}")
     r = avaliar(x, s, "acao", len(x) - 1, ctx)
     if not r:
         print("   checklist: nenhuma figura pelo screener fiel"); continue
-    num = lambda k: "-" if r.get(k) is None else f"{r[k]:.2f}"
+    num = lambda k: "-" if r.get(k) is None else f"{r[k]:.2f}" if isinstance(r[k], (int, float)) else str(r[k])
     print(f"   {r['status'].upper()} · {r['figura']['tipo']} linha {r['figura']['linha']:.2f} · espaço {num('espaco_r')}R · trava {num('trava_1')}")
     print("   VETOS:", " | ".join(r["vetos"]) or "nenhum")
     print("   falhou sem vetar:", " | ".join(i["texto"] for i in r["itens"] if i["passou"] is False and not i["decide"]) or "nada")
