@@ -13,6 +13,7 @@ create table if not exists privado.disparos (
   em timestamptz not null default now(),
   pedido bigint  -- id em net._http_response, para conferir a resposta do GitHub
 );
+alter table privado.disparos enable row level security;
 
 create or replace function privado.disparar(p_workflow text) returns void
 language plpgsql security definer set search_path = '' as $$
