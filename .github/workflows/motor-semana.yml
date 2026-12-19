@@ -1,0 +1,39 @@
+name: Motor — lista da semana no Telegram
+
+# Domingo à noite, disparado pelo agendador do Supabase. Só lê o resultado do último pregão.
+on:
+  workflow_dispatch:
+
+concurrency: rodada-diaria
+
+permissions:
+  contents: write
+
+jobs:
+  semana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: motor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: motor/pyproject.toml
+      - run: pip install -q -e .
+      - name: Telegram
+        run: |
+          git clone -q --depth 1 -b radar https://github.com/${{ github.repository }}.git /tmp/radar
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          rm -rf /tmp/tg && mkdir -p /tmp/tg
+          git clone -q --depth 1 -b telegram "$URL" /tmp/tg 2>/dev/null || git init -q -b telegram /tmp/tg
+          python scripts/telegram.py semana --json /tmp/radar/radar_do_dia.json --estado /tmp/tg/estado.json
+          cd /tmp/tg && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "telegram $(date -u +%F)" || exit 0
+          git push -q "$URL" HEAD:telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

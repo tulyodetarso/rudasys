@@ -33,10 +33,10 @@ export default function Agora() {
     setRodando(true); setSemToken(false); setAviso('Disparando a rodada…')
     const antes = r?.gerado_em_ny
     try {
-      const { data } = await supabase.auth.getSession()
-      const x = await fetch('/api/rodar', { method: 'POST', headers: { authorization: `Bearer ${data.session?.access_token ?? ''}` } })
-      if (x.status === 501) { setSemToken(true); setAviso(null); return }
-      if (!x.ok) throw new Error((await x.json().catch(() => null))?.erro ?? `erro ${x.status}`)
+      const { error } = await supabase.rpc('rodar_agora')
+      // PGRST202 = a função ainda não existe no banco; "sem token" = falta guardar o token do GitHub
+      if (error && (error.code === 'PGRST202' || error.message.includes('sem token'))) { setSemToken(true); setAviso(null); return }
+      if (error) throw error
       setAviso('Rodando. A lista aparece aqui em alguns minutos; pode deixar a tela aberta.')
       for (let i = 0; i < 40; i++) {
         await new Promise((f) => setTimeout(f, 15000))

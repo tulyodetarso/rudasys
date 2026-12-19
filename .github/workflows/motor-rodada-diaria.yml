@@ -70,6 +70,21 @@ jobs:
           git add -A
           git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "radar $(date -u +%F)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:radar
+      # 19/12: só as novidades do dia; não repete se a reserva rodar de novo
+      - name: Telegram
+        if: success()
+        run: |
+          test -f dados/_radar_do_dia.json || exit 0
+          URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          rm -rf /tmp/tg && mkdir -p /tmp/tg
+          git clone -q --depth 1 -b telegram "$URL" /tmp/tg 2>/dev/null || git init -q -b telegram /tmp/tg
+          python scripts/telegram.py noite --json dados/_radar_do_dia.json --estado /tmp/tg/estado.json
+          cd /tmp/tg && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "telegram $(date -u +%F)" || exit 0
+          git push -q "$URL" HEAD:telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - uses: actions/cache/save@v4
         if: always()
         with:

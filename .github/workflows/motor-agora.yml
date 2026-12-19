@@ -1,6 +1,6 @@
 name: Motor — rompendo agora (pré-fechamento)
 
-# 19/12: disparado pela tarefa agendada às 15h20 de NY (17h20 em Brasília no inverno de lá, 16h20 no verão).
+# 19/12: disparado pelo agendador do Supabase (ou pelo botão do painel) às 15h20 de NY (17h20 em Brasília no inverno de lá, 16h20 no verão).
 # Não usa cron do GitHub: ele tem atrasado mais de 3 horas, e aqui o horário importa.
 on:
   workflow_dispatch:
@@ -48,6 +48,11 @@ jobs:
           cd /tmp/agora && git init -q -b agora && git add -A
           git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "agora $(date -u +%FT%H:%M)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:agora
+      - name: Telegram
+        run: python scripts/telegram.py agora --json /tmp/agora/agora.json
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
   # espera o fechamento e dispara a rodada da noite, para a lista das 20h45 sempre achar dado do dia
   noite:
