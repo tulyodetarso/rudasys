@@ -36,7 +36,7 @@ def lista_obv(radar: list[dict]) -> list[dict]:
         xs = sorted(xs, key=lambda x: (-sum(selos(x).values()), x["itens"].get("dist_pct", 99)))
         sl = selos(xs[0])
         out.append({"simbolo": s, "figura": xs[0]["tipo_caixa"], "selos": sl, "n_selos": sum(sl.values()),
-                    "dist_pct": xs[0]["itens"].get("dist_pct")})
+                    "dist_pct": xs[0]["itens"].get("dist_pct"), "nivel": xs[0].get("topo"), "geo": xs[0]["itens"].get("geo")})
     return sorted(out, key=lambda x: (-x["n_selos"], x["dist_pct"]))
 
 

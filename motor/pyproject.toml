@@ -12,6 +12,7 @@ dependencies = [
   "yfinance>=0.2.50",
   "tabulate>=0.9",
   "lxml>=5",
+  "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]

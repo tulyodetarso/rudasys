@@ -3,6 +3,11 @@ name: Motor — lista da semana no Telegram
 # Domingo à noite, disparado pelo agendador do Supabase. Só lê o resultado do último pregão.
 on:
   workflow_dispatch:
+    inputs:
+      previa:
+        description: "Só montar a prévia do formato (branch previa), sem mandar nada"
+        type: boolean
+        default: false
 
 concurrency: rodada-diaria
 
@@ -24,7 +29,16 @@ jobs:
           cache: pip
           cache-dependency-path: motor/pyproject.toml
       - run: pip install -q -e .
+      - name: Prévia
+        if: inputs.previa
+        run: |
+          git clone -q --depth 1 -b radar https://github.com/${{ github.repository }}.git /tmp/radar
+          python scripts/previa_telegram.py --json /tmp/radar/radar_do_dia.json --saida /tmp/previa
+          cd /tmp/previa && git init -q -b previa && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m previa
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:previa
       - name: Telegram
+        if: ${{ !inputs.previa }}
         run: |
           git clone -q --depth 1 -b radar https://github.com/${{ github.repository }}.git /tmp/radar
           URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
