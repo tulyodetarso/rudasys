@@ -72,3 +72,66 @@ def cartao(itens: list[dict], dfs: dict[str, pd.DataFrame], titulo: str, sub: st
     fig.savefig(arquivo, facecolor=FUNDO)
     plt.close(fig)
     return Path(arquivo)
+
+
+def _icone(ax, x: float, y: float, figura: str) -> None:
+    """Desenho da figura: caixa, LTB (linha descendo) ou triângulo ascendente. Unidades: 1 = altura da linha."""
+    est = dict(color=FIGURA, linewidth=2.4, solid_capstyle="round", solid_joinstyle="round", zorder=3)
+    if "caix" in figura:
+        ax.add_patch(Rectangle((x - .55, y - .24), 1.1, .48, fill=False, edgecolor=FIGURA, linewidth=2.4, zorder=3))
+        if "+" in figura:
+            ax.add_patch(Rectangle((x + .1, y - .02), .45, .26, facecolor=FIGURA, zorder=3))
+    elif figura.startswith("tri"):
+        ax.plot([x - .55, x + .55, x - .55], [y + .24, y + .24, y - .26], **est)
+    else:
+        ax.plot([x - .55, x + .55], [y + .26, y - .12], **est)
+        ax.plot([x - .5, x - .2, x + .1, x + .4], [y - .05, y - .28, y - .02, y - .24], color=SUB, linewidth=1.5, zorder=2)
+
+
+def tabela(itens: list[dict], titulo: str, sub: str, arquivo: str | Path) -> Path:
+    """Tabela única: figura desenhada, os quatro selos e quanto falta para o nível. Agrupada por número de selos."""
+    grupos = [(n, [x for x in itens if x["n_selos"] == n]) for n in (4, 3, 2, 1)]
+    grupos = [(n, g) for n, g in grupos if g]
+    alt = 4.4 + sum(len(g) + 1.0 for _, g in grupos) + .5
+    fig = plt.figure(figsize=(10.8, alt * .52), dpi=100, facecolor=FUNDO)
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 20.77); ax.set_ylim(alt, 0); ax.axis("off")
+    t = lambda x, y, s, **k: ax.text(x, y, s, va="center", **{"color": TEXTO, "fontsize": 17, **k})
+    t(.8, 1.0, titulo, fontsize=29, fontweight="bold")
+    t(.8, 2.1, sub, color=SUB, fontsize=15)
+    cols = [("obv", 11.0, "OBV"), ("acima_mm200", 12.9, "Acima\nMM200"), ("mm200_subindo", 14.8, "MM200\nsubindo"),
+            ("volume_secando", 16.7, "Volume\nsecando")]
+    for _, x, n in cols:
+        t(x, 3.3, n, color=SUB, fontsize=12, ha="center")
+    t(.8, 3.3, "Ação", color=SUB, fontsize=12); t(3.6, 3.3, "Figura", color=SUB, fontsize=12)
+    t(19.97, 3.3, "Falta p/\nromper", color=SUB, fontsize=12, ha="right")
+    y = 4.5
+    for n, g in grupos:
+        t(.8, y, f"{n} de 4 selos", color=NIVEL, fontsize=14, fontweight="bold")
+        y += 1.0
+        for i, x in enumerate(g):
+            if i % 2 == 0:
+                ax.add_patch(Rectangle((.4, y - .5), 19.97, 1, facecolor=CARTAO, zorder=0))
+            t(.8, y, x["simbolo"], fontweight="bold")
+            ax_y = y
+            _icone_inv(ax, 4.2, ax_y, x["figura"])
+            t(5.2, y, x["figura"], fontsize=14)
+            for k, cx, _ in cols:
+                ok = x["selos"][k]
+                if ok:
+                    ax.plot([cx - .2, cx - .04, cx + .26], [y + .02, y + .2, y - .2], color=ALTA, linewidth=3, solid_capstyle="round")
+                else:
+                    ax.plot([cx - .14, cx + .14], [y, y], color="#4A5568", linewidth=2.4, solid_capstyle="round")
+            t(19.97, y, f"{x['dist_pct']:.1f}%".replace(".", ","), ha="right", fontweight="bold")
+            y += 1
+    fig.savefig(arquivo, facecolor=FUNDO)
+    plt.close(fig)
+    return Path(arquivo)
+
+
+def _icone_inv(ax, x: float, y: float, figura: str) -> None:
+    """O eixo da tabela cresce para baixo; espelha o ícone para ele sair de pé."""
+    class Esp:
+        def plot(self, xs, ys, **k): ax.plot(xs, [2 * y - v for v in ys], **k)
+        def add_patch(self, r):
+            r.set_y(2 * y - r.get_y() - r.get_height()); ax.add_patch(r)
+    _icone(Esp(), x, y, figura)
