@@ -7,12 +7,17 @@ import matplotlib
 
 matplotlib.use("Agg")
 matplotlib.rcParams["font.family"] = ["Inter", "DejaVu Sans"]
+import matplotlib.patheffects as pe  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 
 FUNDO, CARTAO, TEXTO, SUB = "#0E1116", "#161B24", "#F2F5FA", "#9AA6B8"
 ALTA, BAIXA, FIGURA, NIVEL = "#2EBD85", "#E0525E", "#5B9DFF", "#FFC247"
+
+# gráfico no padrão do Rudá (conferido na tela da Aula 21, igual ao painel): fundo claro, alta branca com contorno
+# preto, baixa preta. A figura vai em amarelo com contorno preto, para saltar aos olhos.
+GRAF, GRADE, PRETO, AMARELO, AZUL = "#F4F4F4", "#E2E2E2", "#111111", "#FFC800", "#1E4FD8"
 
 
 def _pos(idx: pd.DatetimeIndex, d: str) -> int:
@@ -27,28 +32,32 @@ def _mini(ax, df: pd.DataFrame, x: dict) -> None:
     d = df.iloc[i0:]
     n, idx = len(d), d.index
     o, h, l, c = (d[k].to_numpy(float) for k in ("open", "high", "low", "close"))
-    cor = [ALTA if b >= a else BAIXA for a, b in zip(o, c)]
-    ax.vlines(range(n), l, h, colors=cor, linewidth=0.9, zorder=2)
-    ax.bar(range(n), [max(abs(b - a), (h.max() - l.min()) * 0.002) for a, b in zip(o, c)], bottom=[min(a, b) for a, b in zip(o, c)],
-           color=cor, width=0.7, zorder=3)
+    corpo_min = (h.max() - l.min()) * 0.003
+    ax.vlines(range(n), l, h, colors=PRETO, linewidth=0.9, zorder=3)
+    ax.bar(range(n), [max(abs(b - a), corpo_min) for a, b in zip(o, c)], bottom=[min(a, b) for a, b in zip(o, c)],
+           color=["#FFFFFF" if b >= a else PRETO for a, b in zip(o, c)], edgecolor=PRETO, linewidth=0.8, width=0.72, zorder=4)
+    borda = [pe.Stroke(linewidth=5.2, foreground=PRETO), pe.Normal()]
     for k in geo.get("caixas", []):
         a, b = _pos(idx, k["de"]), min(_pos(idx, k["ate"]), n - 1)
-        ax.add_patch(Rectangle((a - .5, k["fundo"]), b - a + 1, k["topo"] - k["fundo"], facecolor=FIGURA, alpha=.16, zorder=1))
-        ax.add_patch(Rectangle((a - .5, k["fundo"]), b - a + 1, k["topo"] - k["fundo"], fill=False, edgecolor=FIGURA, linewidth=1.8, zorder=4))
+        ax.add_patch(Rectangle((a - .5, k["fundo"]), b - a + 1, k["topo"] - k["fundo"], facecolor=AMARELO, alpha=.20, zorder=1))
+        for nivel in (k["topo"], k["fundo"]):
+            ax.plot([a - .5, b + .5], [nivel] * 2, color=AMARELO, linewidth=3.2, zorder=5, path_effects=borda, solid_capstyle="butt")
     for nome in ("linha", "lta"):
         p = geo.get(nome)
         if p:
-            todos = df.index
-            xa, xb = _pos(todos, p[0]["data"]) - i0, _pos(todos, p[-1]["data"]) - i0
+            xa, xb = _pos(df.index, p[0]["data"]) - i0, _pos(df.index, p[-1]["data"]) - i0
             m = (p[-1]["preco"] - p[0]["preco"]) / (xb - xa)
             ini = max(xa, 0)
-            ax.plot([ini, n + 4], [p[0]["preco"] + m * (ini - xa), p[0]["preco"] + m * (n + 4 - xa)], color=FIGURA, linewidth=2.2, zorder=5)
-    ax.plot([n * .55, n + 5], [x["nivel"]] * 2, color=NIVEL, linewidth=1.2, linestyle=(0, (4, 3)), zorder=5)
+            ax.plot([ini, n + 4], [p[0]["preco"] + m * (ini - xa), p[0]["preco"] + m * (n + 4 - xa)], color=AMARELO,
+                    linewidth=3.2, zorder=6, path_effects=borda, solid_capstyle="butt")
+    ax.plot([n * .55, n + 5], [x["nivel"]] * 2, color=AZUL, linewidth=1.6, linestyle=(0, (4, 3)), zorder=7)
     folga = (h.max() - l.min()) * .08
     ax.set_ylim(min(l.min(), x["nivel"]) - folga, max(h.max(), x["nivel"]) + folga)
     ax.set_xlim(-1, n + 5)
-    ax.set_facecolor(CARTAO)
-    ax.set_xticks([]); ax.set_yticks([])
+    ax.set_facecolor(GRAF)
+    ax.set_axisbelow(True)
+    ax.grid(color=GRADE, linewidth=.8)
+    ax.tick_params(length=0, labelbottom=False, labelleft=False)
     for s in ax.spines.values():
         s.set_visible(False)
 

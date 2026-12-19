@@ -9,6 +9,10 @@ on:
         description: "Tratar o último pregão como se fosse hoje (teste)"
         type: boolean
         default: false
+      previa:
+        description: "Só gerar as imagens no branch previa, sem mandar ao Telegram"
+        type: boolean
+        default: false
 
 concurrency: rodada-agora
 
@@ -49,7 +53,15 @@ jobs:
           cd /tmp/agora && git init -q -b agora && git add -A
           git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "agora $(date -u +%FT%H:%M)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:agora
+      - name: Prévia das imagens
+        if: ${{ inputs.previa }}
+        run: |
+          python scripts/telegram.py agora --json /tmp/agora/agora.json --previa /tmp/previa
+          cd /tmp/previa && git init -q -b previa && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m previa
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:previa
       - name: Telegram
+        if: ${{ !inputs.previa }}
         run: python scripts/telegram.py agora --json /tmp/agora/agora.json
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

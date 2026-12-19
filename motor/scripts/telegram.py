@@ -95,7 +95,15 @@ def enviar(linhas: list[str]) -> bool:
     return bool(tok and chat)
 
 
+PREVIA: Path | None = None  # com --previa, as imagens vão para uma pasta e nada é enviado
+
+
 def _api(metodo: str, dados: dict, arquivos: dict | None = None) -> None:
+    if PREVIA:
+        if arquivos:
+            PREVIA.mkdir(parents=True, exist_ok=True)
+            (PREVIA / f"{len(list(PREVIA.glob('*.png'))) + 1}.png").write_bytes(arquivos["photo"])
+        return
     tok, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
     try:
         r = requests.post(f"https://api.telegram.org/bot{tok}/{metodo}", data={"chat_id": chat, **dados}, files=arquivos, timeout=60)
@@ -108,7 +116,7 @@ def _api(metodo: str, dados: dict, arquivos: dict | None = None) -> None:
 def enviar_visual(grupos: list, titulo: str, sub: str, legenda: str, agora: bool = False) -> bool:
     """Tabela em imagem, gráficos das 12 primeiras e botões para o TradingView. True se a tabela chegou."""
     itens = [x for _, g in grupos for x in g]
-    if not itens or not (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")):
+    if not itens or not (PREVIA or (os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))):
         return False
     pasta = Path(tempfile.mkdtemp())
     try:
@@ -164,10 +172,16 @@ def main() -> None:
     ap.add_argument("tipo", choices=["agora", "noite", "semana"])
     ap.add_argument("--json", required=True)
     ap.add_argument("--estado")
+    ap.add_argument("--previa", help="pasta para salvar as imagens em vez de enviar (só no tipo agora)")
     a = ap.parse_args()
+    if a.previa:
+        global PREVIA
+        PREVIA = Path(a.previa)
+        if a.tipo != "agora":
+            ap.error("--previa só funciona com o tipo agora")
     r = json.loads(Path(a.json).read_text(encoding="utf-8"))
     if a.tipo == "agora":
-        if not visual_agora(r):
+        if not visual_agora(r) and not PREVIA:
             enviar(linhas_agora(r))
         return
     ef = Path(a.estado)
