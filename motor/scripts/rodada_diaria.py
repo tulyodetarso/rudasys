@@ -51,6 +51,7 @@ def main() -> None:
     hoje = date.today()
     corte = pd.Timestamp(hoje - timedelta(days=a.dias))
     resumo = {"ativos": 0, "sinais": 0, "erros": []}
+    pregao = None  # 19/12: data do último candle das ações; date.today() é UTC e vira o dia na rodada da madrugada
     todas: list[dict] = []  # 17/12: resumo público para o agente (branch radar)
 
     earn = {}
@@ -96,6 +97,8 @@ def main() -> None:
                 sb.upsert("sinais", linhas_sinais_v3(ativo.simbolo, sinais), "simbolo,setup,data")
             # 16/12: radar (lista de observação: figura armando, sem entrada/stop) — só ações
             if ativo.classe.value == "acao":
+                ult = df.index.max().date()
+                pregao = ult if pregao is None else max(pregao, ult)
                 rad = radar(base)
                 resumo["radar"] = resumo.get("radar", 0) + len(rad)
                 todas.extend(linhas_radar(ativo.simbolo, rad))
@@ -107,7 +110,7 @@ def main() -> None:
 
     print(f"\nativos: {resumo['ativos']}  sinais: {resumo['sinais']}  radar: {resumo.get('radar', 0)}  erros: {len(resumo['erros'])}")
     try:
-        resumo_radar.escrever(todas, earn, hoje, a.dados, resumo)
+        resumo_radar.escrever(todas, earn, pregao or hoje, a.dados, resumo)
         print("resumo do agente: dados/_radar_do_dia.md")
     except Exception as e:  # o resumo nunca derruba a rodada
         print(f"  !! resumo do agente: {e}")
