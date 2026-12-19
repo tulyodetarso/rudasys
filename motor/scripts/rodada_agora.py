@@ -50,9 +50,37 @@ def hora_do_dado() -> pd.Timestamp | None:
     return None if d.empty else d.index[-1].tz_convert(NY)
 
 
+def dados_alpaca(ativos, dados: str, ao_vivo: bool):
+    """Histórico da rodada da noite + candle de hoje da Alpaca. O Yahoo só entra para quem ficou sem histórico bom."""
+    from rudasys.data import alpaca
+    from rudasys.data.store import Armazem
+    arm = Armazem(dados)
+    h = alpaca.hoje([a.simbolo.replace("-", ".") for a in ativos.values()], ao_vivo)
+    dfs, reserva = {}, []
+    for yh, a in ativos.items():
+        s = a.simbolo.replace("-", ".")
+        c = h["candles"].get(s)
+        if not c:
+            continue
+        df = alpaca.com_hoje(arm.ler(a), c, h["dia"], h["anterior"], h["fech_ant"].get(s))
+        if df is None:
+            reserva.append(yh)
+        else:
+            dfs[yh] = df
+    if reserva:
+        for yh, x in baixar(reserva).items():
+            s = ativos[yh].simbolo.replace("-", ".")
+            df = alpaca.com_hoje(x, h["candles"][s], h["dia"], h["anterior"], h["fech_ant"].get(s))
+            if df is not None:
+                dfs[yh] = df
+    vivos = sum(c["ao_vivo"] for c in h["candles"].values())
+    print(f"Alpaca: {len(h['candles'])} candles de hoje, {vivos} com preço ao vivo, {len(reserva)} com histórico pelo Yahoo")
+    return dfs, h["dia"], h["hora"]
+
+
 def markdown(r: dict) -> str:
     m = [f"# Rompendo agora — pregão de {r['pregao']}", "", f"status: {r['status']}", f"gerado_em_ny: {r['gerado_em_ny']}",
-         f"dado_de_ny: {r['dado_de_ny']}", f"ativos: {r['ativos']}", f"faltaram: {r['faltaram']}", ""]
+         f"dado_de_ny: {r['dado_de_ny']}", f"fonte: {r.get('fonte', '—')}", f"ativos: {r['ativos']}", f"faltaram: {r['faltaram']}", ""]
     for est, tit in (("rompendo", "Rompendo agora"), ("quase", "Quase rompendo (até 0,5%)")):
         ls = [x for x in r["linhas"] if x["estado"] == est and x["obv"] != "não" and not x["vetado_balanco"]]
         m += [f"## {tit}, com OBV", ""]
@@ -79,25 +107,42 @@ def main() -> None:
     ap.add_argument("--saida", required=True)
     ap.add_argument("--simular", action="store_true")
     a = ap.parse_args()
+    from rudasys.data import alpaca
     agora_ny = pd.Timestamp.now(tz=NY)
-    dado = hora_do_dado()
-    aberto = dado is not None and dado.date() == agora_ny.date() and agora_ny - dado < pd.Timedelta(minutes=30) \
-        and agora_ny.hour < 16
+    fonte_yahoo = Yahoo()
+    ativos = {}
+    for x in carregar(a.lista):
+        if x.classe.value == "acao" and x.simbolo not in FORA:
+            ativos.setdefault(fonte_yahoo._simbolo(x), x)
+    dfs, dado, aberto, fonte = None, None, None, "Yahoo"
+    if alpaca.configurada():
+        try:
+            aberto = alpaca.pregao_aberto()
+            if aberto or a.simular:
+                dfs, dia, dado = dados_alpaca(ativos, a.dados, ao_vivo=aberto and not a.simular)
+            else:
+                dado = agora_ny
+            fonte = "Alpaca"
+        except Exception as e:  # sem Alpaca a lista ainda sai, pelo Yahoo, e a mensagem diz isso
+            print(f"!! Alpaca falhou, usando o Yahoo: {type(e).__name__}: {e}")
+            dfs, dado, aberto = None, None, None
+    if fonte == "Yahoo":
+        dado = hora_do_dado()
+        aberto = dado is not None and dado.date() == agora_ny.date() and agora_ny - dado < pd.Timedelta(minutes=30) \
+            and agora_ny.hour < 16
     status = "simulação" if a.simular else "aberto" if aberto else "fechado"
-    r = {"status": status, "gerado_em_ny": f"{agora_ny:%Y-%m-%d %H:%M}", "dado_de_ny": f"{dado:%Y-%m-%d %H:%M}" if dado is not None else "—",
+    r = {"status": status, "fonte": fonte, "gerado_em_ny": f"{agora_ny:%Y-%m-%d %H:%M}",
+         "dado_de_ny": f"{dado:%Y-%m-%d %H:%M}" if dado is not None else "—",
          "pregao": (dado if dado is not None else agora_ny).date().isoformat(), "ativos": 0, "faltaram": 0, "linhas": []}
     if status != "fechado":
         hoje = dado.date()
         ef = Path(a.dados) / "_earnings.parquet"
         earn = {k: g["data"].to_numpy() for k, g in pd.read_parquet(ef).groupby("simbolo")} if ef.exists() else {}
         r["balancos_ok"] = bool(earn)
-        fonte = Yahoo()
-        ativos = {}
-        for x in carregar(a.lista):
-            if x.classe.value == "acao" and x.simbolo not in FORA:
-                ativos.setdefault(fonte._simbolo(x), x.simbolo.replace("-", "."))
-        dfs = baixar(list(ativos))
-        for yh, simb in ativos.items():
+        if dfs is None:
+            dfs = baixar(list(ativos))
+        for yh, ativo in ativos.items():
+            simb = ativo.simbolo.replace("-", ".")
             df = dfs.get(yh)
             if df is None or df.index[-1].date() != hoje:  # sem candle de hoje: não dá para afirmar nada
                 r["faltaram"] += 1

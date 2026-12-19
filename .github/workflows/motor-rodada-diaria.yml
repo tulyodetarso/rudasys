@@ -86,6 +86,18 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # sinal de vida: o Supabase confere este branch e avisa no Telegram se ele não for atualizado no horário
+      - name: Sinal de vida
+        run: |
+          rm -rf /tmp/sinal && mkdir -p /tmp/sinal && cd /tmp/sinal && git init -q -b sinal-noite && date -u > ok && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "ok $(date -u +%FT%H:%M)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:sinal-noite
+      - name: Avisar no Telegram se deu erro
+        if: failure()
+        run: python scripts/telegram.py falhou
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - uses: actions/cache/save@v4
         if: always()
         with:

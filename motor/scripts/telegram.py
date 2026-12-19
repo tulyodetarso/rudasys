@@ -155,7 +155,8 @@ def visual_agora(r: dict) -> bool:
               ("Quase, até 0,5% do nível", [x for x in ok if x["estado"] == "quase"])]
     aviso = {"simulação": "⚠️ <b>TESTE</b>: pregão já fechado, não é de agora.\n", "incompleto": "⚠️ Faltou preço de muitas ações.\n"}.get(r["status"], "")
     return enviar_visual(grupos, "Rompendo agora" + (" (teste)" if r["status"] == "simulação" else ""),
-                         f"Pregão de {_dia(r['pregao'])} · preços das {r['dado_de_ny'][11:]} de NY", aviso
+                         f"Pregão de {_dia(r['pregao'])} · preços das {r['dado_de_ny'][11:]} de NY ({r.get('fonte', 'Yahoo')})",
+                         aviso + ("" if r.get("fonte") == "Alpaca" else "⚠️ Preços do Yahoo: podem vir atrasados.\n")
                          + "OBV ✓ = rompeu antes do preço. “Junto” = só hoje, volume parcial.\n"
                          + "Confira o preço às 15h55 de NY: o rompimento pode voltar.", agora=True)
 
@@ -169,11 +170,15 @@ def visual_lista(titulo: str, r: dict, itens: list[dict]) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("tipo", choices=["agora", "noite", "semana"])
-    ap.add_argument("--json", required=True)
+    ap.add_argument("tipo", choices=["agora", "noite", "semana", "falhou"])
+    ap.add_argument("--json")
     ap.add_argument("--estado")
     ap.add_argument("--previa", help="pasta para salvar as imagens em vez de enviar (só no tipo agora)")
     a = ap.parse_args()
+    if a.tipo == "falhou":
+        enviar(["⚠️ <b>A rodada do radar deu erro</b>\nA lista não saiu. Tente o botão “Rodar agora” no painel:\n"
+                "https://rudasys.vercel.app/#/agora"])
+        return
     if a.previa:
         global PREVIA
         PREVIA = Path(a.previa)

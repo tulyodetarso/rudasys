@@ -48,6 +48,9 @@ jobs:
         run: |
           python scripts/rodada_agora.py --saida /tmp/agora ${{ inputs.simular && '--simular' || '' }}
           echo "status=$(python -c "import json;print(json.load(open('/tmp/agora/agora.json'))['status'])")" >> "$GITHUB_OUTPUT"
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
       - name: Publicar no branch agora
         run: |
           cd /tmp/agora && git init -q -b agora && git add -A
@@ -66,11 +69,25 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      # sinal de vida: o Supabase confere este branch e avisa no Telegram se ele não for atualizado no horário
+      - name: Sinal de vida
+        if: ${{ !inputs.simular }}
+        run: |
+          rm -rf /tmp/sinal && mkdir -p /tmp/sinal && cd /tmp/sinal && git init -q -b sinal-agora && date -u > ok && git add -A
+          git -c user.name="rudasys-bot" -c user.email="rudasys-bot@users.noreply.github.com" commit -q -m "ok $(date -u +%FT%H:%M)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:sinal-agora
+      - name: Avisar no Telegram se deu erro
+        if: failure()
+        run: python scripts/telegram.py falhou
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
   # espera o fechamento e dispara a rodada da noite, para a lista das 20h45 sempre achar dado do dia
   noite:
     needs: agora
-    if: needs.agora.outputs.status == 'aberto' || needs.agora.outputs.status == 'incompleto'
+    # roda mesmo se a de cima falhar, e também em meio pregão (às 15h20 já fechou, mas teve candle do dia)
+    if: ${{ !cancelled() && !inputs.simular }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
