@@ -36,12 +36,12 @@ def _mini(ax, df: pd.DataFrame, x: dict) -> None:
     ax.vlines(range(n), l, h, colors=PRETO, linewidth=0.9, zorder=3)
     ax.bar(range(n), [max(abs(b - a), corpo_min) for a, b in zip(o, c)], bottom=[min(a, b) for a, b in zip(o, c)],
            color=["#FFFFFF" if b >= a else PRETO for a, b in zip(o, c)], edgecolor=PRETO, linewidth=0.8, width=0.72, zorder=4)
-    borda = [pe.Stroke(linewidth=5.2, foreground=PRETO), pe.Normal()]
+    borda = [pe.Stroke(linewidth=3.4, foreground=PRETO), pe.Normal()]
     for k in geo.get("caixas", []):
         a, b = _pos(idx, k["de"]), min(_pos(idx, k["ate"]), n - 1)
         ax.add_patch(Rectangle((a - .5, k["fundo"]), b - a + 1, k["topo"] - k["fundo"], facecolor=AMARELO, alpha=.20, zorder=1))
         for nivel in (k["topo"], k["fundo"]):
-            ax.plot([a - .5, b + .5], [nivel] * 2, color=AMARELO, linewidth=3.2, zorder=5, path_effects=borda, solid_capstyle="butt")
+            ax.plot([a - .5, b + .5], [nivel] * 2, color=AMARELO, linewidth=2.1, zorder=5, path_effects=borda, solid_capstyle="butt")
     for nome in ("linha", "lta"):
         p = geo.get(nome)
         if p:
@@ -49,7 +49,7 @@ def _mini(ax, df: pd.DataFrame, x: dict) -> None:
             m = (p[-1]["preco"] - p[0]["preco"]) / (xb - xa)
             ini = max(xa, 0)
             ax.plot([ini, n + 4], [p[0]["preco"] + m * (ini - xa), p[0]["preco"] + m * (n + 4 - xa)], color=AMARELO,
-                    linewidth=3.2, zorder=6, path_effects=borda, solid_capstyle="butt")
+                    linewidth=2.1, zorder=6, path_effects=borda, solid_capstyle="butt")
     ax.plot([n * .55, n + 5], [x["nivel"]] * 2, color=AZUL, linewidth=1.6, linestyle=(0, (4, 3)), zorder=7)
     folga = (h.max() - l.min()) * .08
     ax.set_ylim(min(l.min(), x["nivel"]) - folga, max(h.max(), x["nivel"]) + folga)
