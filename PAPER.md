@@ -8,5 +8,5 @@ Fechados: R médio -1.05, acerto 0%, soma -1.1R.
 
 | Ativo | Sinal | Entrada | Stop | Alvo | Status | R |
 |---|---|---:|---:|---:|---|---:|
-| FLEX | 2026-12-23 | 85.43 | 82.18 | 113.40 | aberto | -0.05 |
+| FLEX | 2026-12-23 | 85.43 | 82.18 | 113.40 | aberto | +0.58 |
 | GE | 2026-12-11 | 340.00 | 333.73 | 376.30 | stop | -1.05 |
