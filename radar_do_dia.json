@@ -1,0 +1,8105 @@
+{
+ "gerado_em": "2027-01-02T04:47:43.037048+00:00",
+ "pregao": "2026-12-31",
+ "execucao": {
+  "ativos": 524,
+  "sinais": 141,
+  "erros": [
+   "EURUSD: RuntimeError: candles: 400 {\"code\":\"23502\",\"details\":\"Failing row contains (EURUSD, 2026-12-25, 1.06963312625885, 1.07135212421417, 1.06689429283142, null, 0).\",\"hint\":null,\"message\":\"null val",
+   "EURJPY: RuntimeError: candles: 400 {\"code\":\"23502\",\"details\":\"Failing row contains (EURJPY, 2026-12-25, 172.77099609375, 174.100006103516, 172.77099609375, null, 0).\",\"hint\":null,\"message\":\"null value",
+   "AUDJPY: RuntimeError: candles: 400 {\"code\":\"23502\",\"details\":\"Failing row contains (AUDJPY, 2026-12-25, 105.169998168945, 105.98999786377, 104.817001342773, null, 0).\",\"hint\":null,\"message\":\"null valu",
+   "USDJPY: RuntimeError: candles: 400 {\"code\":\"23502\",\"details\":\"Failing row contains (USDJPY, 2026-12-25, 161.843002319336, 162.912002563477, 161.796997070312, null, 0).\",\"hint\":null,\"message\":\"null val"
+  ],
+  "radar": 139
+ },
+ "sinais": [
+  {
+   "simbolo": "GNRC",
+   "setup": "caixa_ruda",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 234.77000427246094,
+   "fundo": 172.3300018310547,
+   "inicio_caixa": "2026-07-13",
+   "candles_caixa": 116,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "A",
+   "entrada": 242.2100067138672,
+   "stop": 227.77132038340608,
+   "risco_por_acao": 14.43868633046111,
+   "obstaculo": 276.79998779296875,
+   "espaco_r": 2.395645994894115,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": "True",
+    "alvo": 297.2100067138672
+   },
+   "observacoes": "armando: fechar acima de 242.21 dispara; espaço gráfico 2.4R; no rompimento: precisa de volume >= 1.3x a média",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NDX",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 28003.509765625,
+   "fundo": 25725.859375,
+   "inicio_caixa": "2026-10-06",
+   "candles_caixa": 60,
+   "tipo_caixa": "armando",
+   "nota": 4,
+   "classe_trade": "B",
+   "entrada": 28003.509765625,
+   "stop": 25667.27948576962,
+   "risco_por_acao": 2336.230279855379,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": true,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 28003.51 dispara; LTB: só alerta (sem vantagem na carteira); OBV na máxima antes do preço",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "JP225",
+   "setup": "ltb",
+   "data": "2026-12-30",
+   "fase": "armando",
+   "topo": 61438.76171875,
+   "fundo": 56803.62890625,
+   "inicio_caixa": "2026-10-29",
+   "candles_caixa": 42,
+   "tipo_caixa": "armando",
+   "nota": 4,
+   "classe_trade": "B",
+   "entrada": 61438.76171875,
+   "stop": 56687.70189168727,
+   "risco_por_acao": 4751.059827062731,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": true,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 61438.76 dispara; LTB: só alerta (sem vantagem na carteira); OBV na máxima antes do preço",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FFIV",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 477.30312728881836,
+   "fundo": 441.79998779296875,
+   "inicio_caixa": "2026-10-12",
+   "candles_caixa": 56,
+   "tipo_caixa": "armando",
+   "nota": 4,
+   "classe_trade": "B",
+   "entrada": 477.30312728881836,
+   "stop": 439.147847315192,
+   "risco_por_acao": 38.155279973626364,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": true,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 477.30 dispara; LTB: só alerta (sem vantagem na carteira); OBV na máxima antes do preço",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TMO",
+   "setup": "caixa_ruda",
+   "data": "2026-12-29",
+   "fase": "rompendo",
+   "topo": 721.6300048828125,
+   "fundo": 662.6699829101562,
+   "inicio_caixa": "2026-10-13",
+   "candles_caixa": 46,
+   "tipo_caixa": "caixona + caixinha",
+   "nota": 4,
+   "classe_trade": "B",
+   "entrada": 729.6500244140625,
+   "stop": 705.1972499580619,
+   "risco_por_acao": 24.45277445600061,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": false,
+    "obv": true,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": 780.5900268554688
+   },
+   "observacoes": "stop no fundo da caixinha (pânico); o candle de rompimento fica só como alerta: 721.54; topo histórico: meia mão (depende do regime; perdeu em 2008/11/15/18/22/25); OBV rompe junto, sem volume (fraco); classe B: só observar (não somou na carteira)",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AMD",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 512.8400268554688,
+   "fundo": 402.69000244140625,
+   "inicio_caixa": "2026-11-12",
+   "candles_caixa": 33,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 512.8400268554688,
+   "stop": 399.8019194168982,
+   "risco_por_acao": 113.03810743857053,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 512.84 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NU",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 13.40999984741211,
+   "fundo": 12.229999542236328,
+   "inicio_caixa": "2026-10-12",
+   "candles_caixa": 56,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 13.40999984741211,
+   "stop": 12.187734410949783,
+   "risco_por_acao": 1.222265436462326,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 13.41 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PEP",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 141.92999267578125,
+   "fundo": 136.50999450683594,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 31,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 141.92999267578125,
+   "stop": 136.25315680219202,
+   "risco_por_acao": 5.676835873589226,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 141.93 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CRWD",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 274.1651194502668,
+   "fundo": 222.0500030517578,
+   "inicio_caixa": "2026-10-06",
+   "candles_caixa": 60,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 274.1651194502668,
+   "stop": 220.74692142815852,
+   "risco_por_acao": 53.41819802210827,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 274.17 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-03-02",
+   "pregoes_ate_balanco": 43,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "QQQ",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 680.8400268554688,
+   "fundo": 626.3400268554688,
+   "inicio_caixa": "2026-10-06",
+   "candles_caixa": 60,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 680.8400268554688,
+   "stop": 624.9043280246341,
+   "risco_por_acao": 55.93569883083467,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 680.84 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WTI",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 81.18000030517578,
+   "fundo": 76.18000030517578,
+   "inicio_caixa": "2026-10-20",
+   "candles_caixa": 50,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 81.18000030517578,
+   "stop": 75.86195230408907,
+   "risco_por_acao": 5.318048001086709,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": true,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 81.18 dispara; LTB: só alerta (sem vantagem na carteira); OBV na máxima antes do preço",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ABNB",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 187.42999267578125,
+   "fundo": 177.97000122070312,
+   "inicio_caixa": "2026-11-09",
+   "candles_caixa": 36,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 187.42999267578125,
+   "stop": 177.4961426181782,
+   "risco_por_acao": 9.933850057603053,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 187.43 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-11",
+   "pregoes_ate_balanco": 30,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AKAM",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 129.77685662035674,
+   "fundo": 105.44000244140625,
+   "inicio_caixa": "2026-05-13",
+   "candles_caixa": 160,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 129.77685662035674,
+   "stop": 104.9411150584182,
+   "risco_por_acao": 24.835741561938534,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 129.78 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-18",
+   "pregoes_ate_balanco": 35,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AME",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 243.0403887939453,
+   "fundo": 223.75,
+   "inicio_caixa": "2026-11-13",
+   "candles_caixa": 32,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 243.0403887939453,
+   "stop": 223.18305685181264,
+   "risco_por_acao": 19.857331942132674,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 243.04 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BR",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 198.49000549316406,
+   "fundo": 186.0,
+   "inicio_caixa": "2026-01-12",
+   "candles_caixa": 244,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 198.49000549316406,
+   "stop": 185.60430389632683,
+   "risco_por_acao": 12.885701596837237,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 198.49 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CHTR",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 185.87016757698945,
+   "fundo": 171.4600067138672,
+   "inicio_caixa": "2026-04-23",
+   "candles_caixa": 174,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 185.87016757698945,
+   "stop": 170.2960206124419,
+   "risco_por_acao": 15.574146964547538,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 185.87 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-29",
+   "pregoes_ate_balanco": 21,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CPAY",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 476.33200988769534,
+   "fundo": 451.8900146484375,
+   "inicio_caixa": "2026-11-05",
+   "candles_caixa": 38,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 476.33200988769534,
+   "stop": 448.8736864783003,
+   "risco_por_acao": 27.458323409395007,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 476.33 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CSCO",
+   "setup": "caixa_ruda",
+   "data": "2026-12-29",
+   "fase": "rompendo",
+   "topo": 131.5,
+   "fundo": 90.63999938964844,
+   "inicio_caixa": "2026-05-05",
+   "candles_caixa": 164,
+   "tipo_caixa": "pullback",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 134.9499969482422,
+   "stop": 131.23629591793534,
+   "risco_por_acao": 3.7137010303068507,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": false,
+    "obv": true,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": 172.36000061035156
+   },
+   "observacoes": "stop no fundo da caixinha (pânico); o candle de rompimento fica só como alerta: 131.24; longe da MM50; topo histórico: meia mão (depende do regime; perdeu em 2008/11/15/18/22/25); OBV rompeu a máxima de 20 antes do preço (advanced breakout); classe B: só observar (não somou na carteira)",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CSCO",
+   "setup": "caixa_ruda",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 130.97000122070312,
+   "fundo": 89.81999969482422,
+   "inicio_caixa": "2026-04-30",
+   "candles_caixa": 162,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 137.3800048828125,
+   "stop": 129.93726730482,
+   "risco_por_acao": 7.442737577992489,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": 172.12000274658203
+   },
+   "observacoes": "armando: fechar acima de 137.38 dispara; sem obstáculo à esquerda (topo histórico): só observar; no rompimento: precisa de volume >= 1.3x a média",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CTSH",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 63.90766932169596,
+   "fundo": 56.61000061035156,
+   "inicio_caixa": "2026-10-22",
+   "candles_caixa": 48,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 63.90766932169596,
+   "stop": 56.42942420153305,
+   "risco_por_acao": 7.47824512016291,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 63.91 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DAL",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 85.24588416604435,
+   "fundo": 78.73999786376953,
+   "inicio_caixa": "2026-11-10",
+   "candles_caixa": 35,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 85.24588416604435,
+   "stop": 78.49163542774967,
+   "risco_por_acao": 6.754248738294677,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 85.25 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-12",
+   "pregoes_ate_balanco": 8,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DPZ",
+   "setup": "caixa_ruda",
+   "data": "2026-12-28",
+   "fase": "rompendo",
+   "topo": 373.29998779296875,
+   "fundo": 283.0299987792969,
+   "inicio_caixa": "2026-04-09",
+   "candles_caixa": 176,
+   "tipo_caixa": "caixona + caixinha",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 380.3999938964844,
+   "stop": 363.01624354491173,
+   "risco_por_acao": 17.383750351572644,
+   "obstaculo": 417.7200012207031,
+   "espaco_r": 2.146832908287972,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": false,
+    "obv": true,
+    "medias": false,
+    "ignicao": true,
+    "espaco": true,
+    "alvo": 463.5699768066406
+   },
+   "observacoes": "stop no fundo da caixinha (pânico); o candle de rompimento fica só como alerta: 375.90; OBV rompeu a máxima de 20 antes do preço (advanced breakout); volume do rompimento 0.8x (< 1.3x): só observar; classe B: só observar (não somou na carteira)",
+   "proximo_balanco": "2027-02-22",
+   "pregoes_ate_balanco": 37,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DPZ",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 383.79886208117847,
+   "fundo": 351.07000732421875,
+   "inicio_caixa": "2026-02-24",
+   "candles_caixa": 215,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 383.79886208117847,
+   "stop": 350.25361115802207,
+   "risco_por_acao": 33.5452509231564,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 383.80 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-22",
+   "pregoes_ate_balanco": 37,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "EME",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 694.3866373697916,
+   "fundo": 629.3099975585938,
+   "inicio_caixa": "2026-10-29",
+   "candles_caixa": 43,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 694.3866373697916,
+   "stop": 627.360731071366,
+   "risco_por_acao": 67.02590629842564,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 694.39 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "EQIX",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 1082.1476686711896,
+   "fundo": 976.4000244140625,
+   "inicio_caixa": "2026-04-24",
+   "candles_caixa": 173,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 1082.1476686711896,
+   "stop": 974.0500735246092,
+   "risco_por_acao": 108.09759514658049,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 1082.15 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FIX",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 1222.030029296875,
+   "fundo": 1066.219970703125,
+   "inicio_caixa": "2026-10-06",
+   "candles_caixa": 60,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 1222.030029296875,
+   "stop": 1061.4514555184144,
+   "risco_por_acao": 160.57857377846062,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 1222.03 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-18",
+   "pregoes_ate_balanco": 35,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "GEV",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 824.9000244140625,
+   "fundo": 681.7999877929688,
+   "inicio_caixa": "2026-10-16",
+   "candles_caixa": 52,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 824.9000244140625,
+   "stop": 678.4442151297719,
+   "risco_por_acao": 146.45580928429058,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 824.90 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "GRMN",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 293.61195150235807,
+   "fundo": 267.0,
+   "inicio_caixa": "2026-08-10",
+   "candles_caixa": 100,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 293.61195150235807,
+   "stop": 266.32575905038783,
+   "risco_por_acao": 27.286192451970237,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 293.61 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "HUBB",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 447.4800109863281,
+   "fundo": 409.4801025390625,
+   "inicio_caixa": "2026-06-25",
+   "candles_caixa": 131,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 447.4800109863281,
+   "stop": 408.3186304920871,
+   "risco_por_acao": 39.16138049424103,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 447.48 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "IBM",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 285.5899963378906,
+   "fundo": 262.2900085449219,
+   "inicio_caixa": "2026-06-02",
+   "candles_caixa": 147,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 285.5899963378906,
+   "stop": 261.5066987576352,
+   "risco_por_acao": 24.08329758025542,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 285.59 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "IRM",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 115.87000274658203,
+   "fundo": 101.66000366210938,
+   "inicio_caixa": "2026-07-24",
+   "candles_caixa": 111,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 115.87000274658203,
+   "stop": 101.35741263180692,
+   "risco_por_acao": 14.512590114775108,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 115.87 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-11",
+   "pregoes_ate_balanco": 30,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "KR",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 70.14379653930663,
+   "fundo": 65.30000305175781,
+   "inicio_caixa": "2026-03-12",
+   "candles_caixa": 203,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 70.14379653930663,
+   "stop": 65.1461331248913,
+   "risco_por_acao": 4.997663414415328,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 70.14 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-03-04",
+   "pregoes_ate_balanco": 45,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MLM",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 566.5423838067378,
+   "fundo": 532.1500244140625,
+   "inicio_caixa": "2026-02-10",
+   "candles_caixa": 224,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 566.5423838067378,
+   "stop": 530.854850801065,
+   "risco_por_acao": 35.687533005672776,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 566.54 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MSCI",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 663.2486310686384,
+   "fundo": 619.5399780273438,
+   "inicio_caixa": "2026-11-05",
+   "candles_caixa": 38,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 663.2486310686384,
+   "stop": 618.4033655460078,
+   "risco_por_acao": 44.8452655226306,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 663.25 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NFLX",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 65.12000274658203,
+   "fundo": 57.95000076293945,
+   "inicio_caixa": "2026-04-16",
+   "candles_caixa": 179,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 65.12000274658203,
+   "stop": 57.7791256940352,
+   "risco_por_acao": 7.34087705254683,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 65.12 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-21",
+   "pregoes_ate_balanco": 15,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NUE",
+   "setup": "caixa_ruda",
+   "data": "2026-12-28",
+   "fase": "rompendo",
+   "topo": 278.5400085449219,
+   "fundo": 219.02000427246094,
+   "inicio_caixa": "2026-04-28",
+   "candles_caixa": 164,
+   "tipo_caixa": "caixona + caixinha",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 278.6600036621094,
+   "stop": 264.86472662990417,
+   "risco_por_acao": 13.795277032205206,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": false,
+    "obv": true,
+    "medias": false,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": 338.0600128173828
+   },
+   "observacoes": "stop no fundo da caixinha (pânico); o candle de rompimento fica só como alerta: 273.31; topo histórico: meia mão (depende do regime; perdeu em 2008/11/15/18/22/25); OBV rompeu a máxima de 20 antes do preço (advanced breakout); classe B: só observar (não somou na carteira)",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NWS",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 30.520000457763672,
+   "fundo": 28.6299991607666,
+   "inicio_caixa": "2026-10-23",
+   "candles_caixa": 47,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 30.520000457763672,
+   "stop": 28.570078743563172,
+   "risco_por_acao": 1.9499217142004994,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 30.52 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "OKTA",
+   "setup": "caixa_ruda",
+   "data": "2026-12-29",
+   "fase": "rompendo",
+   "topo": 235.0,
+   "fundo": 163.14999389648438,
+   "inicio_caixa": "2026-08-28",
+   "candles_caixa": 76,
+   "tipo_caixa": "caixona + caixinha",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 242.5,
+   "stop": 207.96238513456564,
+   "risco_por_acao": 34.537614865434364,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": false,
+    "volume": false,
+    "obv": true,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": 306.8500061035156
+   },
+   "observacoes": "gap; stop no fundo da caixinha (pânico); o candle de rompimento fica só como alerta: 231.84; longe da MM50; topo histórico: meia mão (depende do regime; perdeu em 2008/11/15/18/22/25); OBV rompeu a máxima de 20 antes do preço (advanced breakout); classe B: só observar (não somou na carteira)",
+   "proximo_balanco": "2027-03-03",
+   "pregoes_ate_balanco": 44,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PH",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 959.0599975585938,
+   "fundo": 897.0700073242188,
+   "inicio_caixa": "2026-08-06",
+   "candles_caixa": 102,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 959.0599975585938,
+   "stop": 895.0484705379097,
+   "risco_por_acao": 64.01152702068407,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 959.06 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PWR",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 689.3546769651648,
+   "fundo": 578.969970703125,
+   "inicio_caixa": "2026-05-06",
+   "candles_caixa": 165,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 689.3546769651648,
+   "stop": 576.63996147116,
+   "risco_por_acao": 112.71471549400485,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 689.35 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-18",
+   "pregoes_ate_balanco": 35,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ROK",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 404.94000244140625,
+   "fundo": 368.510009765625,
+   "inicio_caixa": "2026-10-29",
+   "candles_caixa": 43,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 404.94000244140625,
+   "stop": 367.50893587017697,
+   "risco_por_acao": 37.43106657122928,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 404.94 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "SMCI",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 27.68000030517578,
+   "fundo": 21.059999465942383,
+   "inicio_caixa": "2026-10-07",
+   "candles_caixa": 59,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 27.68000030517578,
+   "stop": 20.90584866415013,
+   "risco_por_acao": 6.77415164102565,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 27.68 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "SOLV",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 90.2978138923645,
+   "fundo": 83.61699676513672,
+   "inicio_caixa": "2026-09-01",
+   "candles_caixa": 84,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 90.2978138923645,
+   "stop": 83.42612668018745,
+   "risco_por_acao": 6.871687212177051,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 90.30 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TMO",
+   "setup": "caixa_ruda",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 721.6300048828125,
+   "fundo": 662.6699829101562,
+   "inicio_caixa": "2026-10-13",
+   "candles_caixa": 46,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 730.0,
+   "stop": 705.3660672881994,
+   "risco_por_acao": 24.63393271180064,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": 780.5900268554688
+   },
+   "observacoes": "armando: fechar acima de 730.00 dispara; sem obstáculo à esquerda (topo histórico): só observar; no rompimento: precisa de volume >= 1.3x a média",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TXN",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 299.8999938964844,
+   "fundo": 258.7300109863281,
+   "inicio_caixa": "2026-11-04",
+   "candles_caixa": 39,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 299.8999938964844,
+   "stop": 257.585220926773,
+   "risco_por_acao": 42.314772969711385,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 299.90 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "UHS",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 200.32385631876255,
+   "fundo": 171.6300048828125,
+   "inicio_caixa": "2026-02-12",
+   "candles_caixa": 222,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 200.32385631876255,
+   "stop": 171.11197600699475,
+   "risco_por_acao": 29.2118803117678,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 200.32 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-24",
+   "pregoes_ate_balanco": 39,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VRSK",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 215.7989186552382,
+   "fundo": 203.05999755859375,
+   "inicio_caixa": "2026-03-05",
+   "candles_caixa": 208,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 215.7989186552382,
+   "stop": 202.57519114912705,
+   "risco_por_acao": 13.223727506111146,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 215.80 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VRT",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 195.0800018310547,
+   "fundo": 166.16000366210938,
+   "inicio_caixa": "2026-09-08",
+   "candles_caixa": 80,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 195.0800018310547,
+   "stop": 165.12906847735923,
+   "risco_por_acao": 29.95093335369546,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 195.08 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WMB",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 75.11000061035156,
+   "fundo": 67.41999816894531,
+   "inicio_caixa": "2026-05-20",
+   "candles_caixa": 155,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 75.11000061035156,
+   "stop": 67.24254809170348,
+   "risco_por_acao": 7.867452518648079,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 75.11 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ZBRA",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 337.91249084472656,
+   "fundo": 317.30999755859375,
+   "inicio_caixa": "2026-11-04",
+   "candles_caixa": 39,
+   "tipo_caixa": "armando",
+   "nota": 3,
+   "classe_trade": "B",
+   "entrada": 337.91249084472656,
+   "stop": 314.32691743869555,
+   "risco_por_acao": 23.585573406031017,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 337.91 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AMAT",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 303.989990234375,
+   "fundo": 289.95001220703125,
+   "inicio_caixa": "2026-10-02",
+   "candles_caixa": 62,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 303.989990234375,
+   "stop": 284.49345723802514,
+   "risco_por_acao": 19.496532996349856,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 303.99 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-11",
+   "pregoes_ate_balanco": 30,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ADI",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 368.2200012207031,
+   "fundo": 322.8800048828125,
+   "inicio_caixa": "2026-11-23",
+   "candles_caixa": 26,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 368.2200012207031,
+   "stop": 321.4159707722699,
+   "risco_por_acao": 46.80403044843325,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 368.22 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CAT",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 588.780029296875,
+   "fundo": 528.0,
+   "inicio_caixa": "2026-10-21",
+   "candles_caixa": 49,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 588.780029296875,
+   "stop": 526.2378390386301,
+   "risco_por_acao": 62.54219025824489,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 588.78 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DPZ",
+   "setup": "caixa_ruda",
+   "data": "2026-12-29",
+   "fase": "rompendo",
+   "topo": 373.29998779296875,
+   "fundo": 283.0299987792969,
+   "inicio_caixa": "2026-04-09",
+   "candles_caixa": 176,
+   "tipo_caixa": "caixona + caixinha",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 382.0199890136719,
+   "stop": 363.0280114097283,
+   "risco_por_acao": 18.991977603943553,
+   "obstaculo": 417.7200012207031,
+   "espaco_r": 1.8797416968108887,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": false,
+    "obv": true,
+    "medias": false,
+    "ignicao": true,
+    "espaco": true,
+    "alvo": 463.5699768066406
+   },
+   "observacoes": "stop no fundo da caixinha (pânico); o candle de rompimento fica só como alerta: 379.63; OBV rompe junto, sem volume (fraco); volume do rompimento 0.8x (< 1.3x): só observar; classe B: só observar (não somou na carteira)",
+   "proximo_balanco": "2027-02-22",
+   "pregoes_ate_balanco": 37,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DPZ",
+   "setup": "caixa_ruda",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 372.3900146484375,
+   "fundo": 283.0299987792969,
+   "inicio_caixa": "2026-04-10",
+   "candles_caixa": 178,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 382.4200134277344,
+   "stop": 366.1936135994283,
+   "risco_por_acao": 16.226399828306057,
+   "obstaculo": 417.7200012207031,
+   "espaco_r": 2.175466410693879,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": "True",
+    "alvo": 461.7500305175781
+   },
+   "observacoes": "armando: fechar acima de 382.42 dispara; espaço gráfico 2.2R; no rompimento: precisa de volume >= 1.3x a média; MM200 não está subindo: só observar",
+   "proximo_balanco": "2027-02-22",
+   "pregoes_ate_balanco": 37,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "GPN",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 90.33000183105469,
+   "fundo": 83.88999938964844,
+   "inicio_caixa": "2026-11-10",
+   "candles_caixa": 35,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 90.33000183105469,
+   "stop": 83.63548708534793,
+   "risco_por_acao": 6.694514745706755,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 90.33 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "IFF",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 79.63869675346042,
+   "fundo": 83.29000091552734,
+   "inicio_caixa": "2026-11-02",
+   "candles_caixa": 41,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 79.63869675346042,
+   "stop": 77.01802140465789,
+   "risco_por_acao": 2.6206753488025356,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 79.64 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "INTU",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 284.4100036621094,
+   "fundo": 264.4599914550781,
+   "inicio_caixa": "2026-11-04",
+   "candles_caixa": 39,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 284.4100036621094,
+   "stop": 263.52943329764014,
+   "risco_por_acao": 20.880570364469236,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 284.41 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "KLAC",
+   "setup": "ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 142.13175430297852,
+   "fundo": 132.64999389648438,
+   "inicio_caixa": "2026-06-30",
+   "candles_caixa": 128,
+   "tipo_caixa": "armando",
+   "nota": 2,
+   "classe_trade": "B",
+   "entrada": 142.13175430297852,
+   "stop": 131.88262089435645,
+   "risco_por_acao": 10.249133408622072,
+   "obstaculo": null,
+   "espaco_r": null,
+   "itens": {
+    "faixa": true,
+    "estrutura": true,
+    "volume": true,
+    "obv": false,
+    "medias": true,
+    "ignicao": true,
+    "espaco": false,
+    "alvo": null
+   },
+   "observacoes": "armando: LT + caixinha; fechar acima de 142.13 dispara; LTB: só alerta (sem vantagem na carteira)",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  }
+ ],
+ "radar": [
+  {
+   "simbolo": "ALB",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 81.18,
+   "fundo": 76.34,
+   "inicio_caixa": "2026-09-22",
+   "candles_caixa": 71,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-09-22",
+       "preco": 117.59
+      },
+      {
+       "data": "2026-12-21",
+       "preco": 84.82
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 81.1789
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.02,
+    "dist_pct": 0.07,
+    "fechamento": 81.12,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.1% (0.02 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "LULU",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 98.74,
+   "fundo": 87.81,
+   "inicio_caixa": "2026-11-09",
+   "candles_caixa": 37,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-09",
+       "preco": 114.69
+      },
+      {
+       "data": "2026-11-27",
+       "preco": 108.93
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 98.7392
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.03,
+    "dist_pct": 0.08,
+    "fechamento": 98.66,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.1% (0.03 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-03-16",
+   "pregoes_ate_balanco": 53,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CVX",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 216.13,
+   "fundo": 191.42,
+   "inicio_caixa": "2026-11-17",
+   "candles_caixa": 30,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-17",
+       "ate": "2026-12-30",
+       "topo": 216.13,
+       "fundo": 191.42
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.06,
+    "dist_pct": 0.12,
+    "fechamento": 215.87,
+    "volume_secando": true,
+    "deriva": 0.19,
+    "altura_pct": 12.9,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.1% (0.06 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-29",
+   "pregoes_ate_balanco": 21,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CME",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 324.22,
+   "fundo": 304.43,
+   "inicio_caixa": "2026-11-09",
+   "candles_caixa": 36,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-09",
+       "ate": "2026-12-30",
+       "topo": 324.22,
+       "fundo": 304.43
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.1,
+    "dist_pct": 0.13,
+    "fechamento": 323.8,
+    "volume_secando": true,
+    "deriva": 0.45,
+    "altura_pct": 6.5,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.1% (0.10 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FSLR",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 147.35,
+   "fundo": 134.55,
+   "inicio_caixa": "2026-11-06",
+   "candles_caixa": 38,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-06",
+       "preco": 207.65
+      },
+      {
+       "data": "2026-12-23",
+       "preco": 155.5
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 147.3516
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.05,
+    "dist_pct": 0.21,
+    "fechamento": 147.05,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.2% (0.05 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-23",
+   "pregoes_ate_balanco": 38,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MTB",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 189.22,
+   "fundo": 183.48,
+   "inicio_caixa": "2026-11-27",
+   "candles_caixa": 24,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-27",
+       "preco": 218.18
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 193.0
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 189.223
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.19,
+    "dist_pct": 0.31,
+    "fechamento": 188.63,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.3% (0.19 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-01-19",
+   "pregoes_ate_balanco": 13,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VLO",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 379.83,
+   "fundo": 323.0,
+   "inicio_caixa": "2026-11-04",
+   "candles_caixa": 39,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-04",
+       "ate": "2026-12-30",
+       "topo": 379.83,
+       "fundo": 323.0
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.12,
+    "dist_pct": 0.34,
+    "fechamento": 378.55,
+    "volume_secando": true,
+    "deriva": 0.08,
+    "altura_pct": 17.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.3% (0.12 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "XLE",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 63.02,
+   "fundo": 56.71,
+   "inicio_caixa": "2026-11-13",
+   "candles_caixa": 33,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-13",
+       "preco": 64.97
+      },
+      {
+       "data": "2026-12-02",
+       "preco": 64.24
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 63.0233
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.25,
+    "dist_pct": 0.45,
+    "fechamento": 62.74,
+    "volume_secando": true,
+    "obv_lidera": true,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 0.5% (0.25 ATR) do rompimento; OBV liderando, acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NOC",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 589.14,
+   "fundo": 473.46,
+   "inicio_caixa": "2026-07-13",
+   "candles_caixa": 120,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-07-13",
+       "ate": "2026-12-30",
+       "topo": 589.14,
+       "fundo": 473.46
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.22,
+    "dist_pct": 0.5,
+    "fechamento": 586.22,
+    "volume_secando": true,
+    "deriva": 0.22,
+    "altura_pct": 24.4,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona a 0.5% (0.22 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TSLA",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 392.03,
+   "fundo": 343.6,
+   "inicio_caixa": "2026-12-03",
+   "candles_caixa": 20,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-03",
+       "preco": 430.5
+      },
+      {
+       "data": "2026-12-21",
+       "preco": 406.2
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 392.025
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.16,
+    "dist_pct": 0.52,
+    "fechamento": 389.99,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.5% (0.16 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TSN",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 64.54,
+   "fundo": 60.46,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 32,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-16",
+       "preco": 65.34
+      },
+      {
+       "data": "2026-12-07",
+       "preco": 64.98
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 64.5429
+      }
+     ]
+    },
+    "toques": 4,
+    "dist_atr": 0.29,
+    "dist_pct": 0.53,
+    "fechamento": 64.2,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 0.5% (0.29 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-08",
+   "pregoes_ate_balanco": 27,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VZ",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 51.45,
+   "fundo": 41.65,
+   "inicio_caixa": "2026-07-13",
+   "candles_caixa": 120,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-07-13",
+       "ate": "2026-12-30",
+       "topo": 51.45,
+       "fundo": 41.65
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.4,
+    "dist_pct": 0.57,
+    "fechamento": 51.16,
+    "volume_secando": true,
+    "deriva": 0.15,
+    "altura_pct": 23.5,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona a 0.6% (0.40 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PSX",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 261.85,
+   "fundo": 229.95,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 31,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-16",
+       "ate": "2026-12-30",
+       "topo": 261.85,
+       "fundo": 229.95
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.24,
+    "dist_pct": 0.6,
+    "fechamento": 260.28,
+    "volume_secando": true,
+    "deriva": 0.18,
+    "altura_pct": 13.9,
+    "obv_lidera": true,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.6% (0.24 ATR) do rompimento; OBV liderando, acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PAYX",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 114.61,
+   "fundo": 104.25,
+   "inicio_caixa": "2026-11-05",
+   "candles_caixa": 39,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-05",
+       "preco": 122.72
+      },
+      {
+       "data": "2026-11-27",
+       "preco": 119.52
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 114.6133
+      }
+     ]
+    },
+    "toques": 4,
+    "dist_atr": 0.25,
+    "dist_pct": 0.64,
+    "fechamento": 113.88,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 0.6% (0.25 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-03-24",
+   "pregoes_ate_balanco": 59,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "HBAN",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 13.31,
+   "fundo": 12.54,
+   "inicio_caixa": "2026-12-09",
+   "candles_caixa": 16,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-09",
+       "preco": 14.41
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 13.6
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 13.3055
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.26,
+    "dist_pct": 0.65,
+    "fechamento": 13.22,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.7% (0.26 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-01-21",
+   "pregoes_ate_balanco": 15,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "RSG",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 251.84,
+   "fundo": 240.72,
+   "inicio_caixa": "2026-11-30",
+   "candles_caixa": 22,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-30",
+       "ate": "2026-12-30",
+       "topo": 251.84,
+       "fundo": 240.72
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.54,
+    "dist_pct": 0.72,
+    "fechamento": 250.05,
+    "volume_secando": true,
+    "deriva": 0.17,
+    "altura_pct": 4.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.7% (0.54 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-16",
+   "pregoes_ate_balanco": 33,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CAH",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 283.01,
+   "fundo": 260.28,
+   "inicio_caixa": "2026-11-05",
+   "candles_caixa": 39,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-05",
+       "preco": 286.29
+      },
+      {
+       "data": "2026-11-25",
+       "preco": 285.08
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 283.0057
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.48,
+    "dist_pct": 0.73,
+    "fechamento": 280.96,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 0.7% (0.48 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "INTU",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 277.03,
+   "fundo": 263.13,
+   "inicio_caixa": "2026-11-04",
+   "candles_caixa": 40,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-04",
+       "preco": 366.47
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 286.2
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 277.0263
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.28,
+    "dist_pct": 0.74,
+    "fechamento": 274.99,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.7% (0.28 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ADSK",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 220.18,
+   "fundo": 215.8,
+   "inicio_caixa": "2026-12-21",
+   "candles_caixa": 7,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-21",
+       "ate": "2026-12-30",
+       "topo": 220.18,
+       "fundo": 215.8
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.27,
+    "dist_pct": 0.79,
+    "fechamento": 218.45,
+    "volume_secando": true,
+    "deriva": 0.09,
+    "altura_pct": 2.0,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixinha a 0.8% (0.27 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FIS",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 24.17,
+   "fundo": 22.41,
+   "inicio_caixa": "2026-11-03",
+   "candles_caixa": 41,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-03",
+       "preco": 40.79
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 25.42
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 24.1738
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.29,
+    "dist_pct": 0.81,
+    "fechamento": 23.98,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.8% (0.29 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-02-23",
+   "pregoes_ate_balanco": 38,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "GRMN",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 287.82,
+   "fundo": 271.03,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 17,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-07",
+       "ate": "2026-12-30",
+       "topo": 287.82,
+       "fundo": 271.03
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.39,
+    "dist_pct": 0.81,
+    "fechamento": 285.51,
+    "volume_secando": false,
+    "deriva": 0.19,
+    "altura_pct": 6.2,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 0.8% (0.39 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FIX",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 1163.37,
+   "fundo": 945.01,
+   "inicio_caixa": "2026-10-06",
+   "candles_caixa": 61,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-06",
+       "preco": 1835.04
+      },
+      {
+       "data": "2026-12-21",
+       "preco": 1241.73
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 1163.3683
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.26,
+    "dist_pct": 0.84,
+    "fechamento": 1153.66,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.8% (0.26 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-02-18",
+   "pregoes_ate_balanco": 35,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "LHX",
+   "setup": "radar_caixona_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 275.91,
+   "fundo": 272.31,
+   "inicio_caixa": "2026-12-21",
+   "candles_caixa": 7,
+   "tipo_caixa": "caixona + caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona + caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-08-19",
+       "ate": "2026-12-30",
+       "topo": 278.96,
+       "fundo": 233.63
+      },
+      {
+       "de": "2026-12-21",
+       "ate": "2026-12-30",
+       "topo": 275.91,
+       "fundo": 272.31
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.45,
+    "dist_pct": 0.88,
+    "fechamento": 273.5,
+    "volume_secando": true,
+    "deriva": 0.46,
+    "altura_pct": 1.3,
+    "caixona_topo": 278.9599914550781,
+    "caixona_candles": 93,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona + caixinha a 0.9% (0.45 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "COP",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 140.68,
+   "fundo": 123.04,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 31,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-16",
+       "ate": "2026-12-30",
+       "topo": 140.68,
+       "fundo": 123.04
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.41,
+    "dist_pct": 0.9,
+    "fechamento": 139.42,
+    "volume_secando": true,
+    "deriva": 0.24,
+    "altura_pct": 14.3,
+    "obv_lidera": true,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.9% (0.41 ATR) do rompimento; OBV liderando, acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "GD",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 384.29,
+   "fundo": 326.63,
+   "inicio_caixa": "2026-08-21",
+   "candles_caixa": 91,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-08-21",
+       "ate": "2026-12-30",
+       "topo": 384.29,
+       "fundo": 326.63
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.58,
+    "dist_pct": 0.91,
+    "fechamento": 380.81,
+    "volume_secando": false,
+    "deriva": 0.3,
+    "altura_pct": 17.7,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.9% (0.58 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "OXY",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 53.62,
+   "fundo": 47.66,
+   "inicio_caixa": "2026-11-13",
+   "candles_caixa": 33,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-13",
+       "preco": 59.03
+      },
+      {
+       "data": "2026-12-02",
+       "preco": 57.0
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 53.6167
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.42,
+    "dist_pct": 0.92,
+    "fechamento": 53.13,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 0.9% (0.42 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PGR",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 232.33,
+   "fundo": 220.11,
+   "inicio_caixa": "2026-11-30",
+   "candles_caixa": 22,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-30",
+       "ate": "2026-12-30",
+       "topo": 232.33,
+       "fundo": 220.11
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.6,
+    "dist_pct": 0.93,
+    "fechamento": 230.18,
+    "volume_secando": false,
+    "deriva": 0.02,
+    "altura_pct": 5.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.9% (0.60 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CRWD",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 272.1,
+   "fundo": 217.2,
+   "inicio_caixa": "2026-11-27",
+   "candles_caixa": 23,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-27",
+       "ate": "2026-12-30",
+       "topo": 272.1,
+       "fundo": 217.2
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.23,
+    "dist_pct": 0.94,
+    "fechamento": 269.57,
+    "volume_secando": true,
+    "deriva": 0.45,
+    "altura_pct": 25.3,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.9% (0.23 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-03-02",
+   "pregoes_ate_balanco": 43,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FOXA",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 74.25,
+   "fundo": 57.72,
+   "inicio_caixa": "2026-07-28",
+   "candles_caixa": 109,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-07-28",
+       "ate": "2026-12-30",
+       "topo": 74.25,
+       "fundo": 57.72
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.46,
+    "dist_pct": 0.95,
+    "fechamento": 73.55,
+    "volume_secando": true,
+    "deriva": 0.42,
+    "altura_pct": 28.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 0.9% (0.46 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VRSK",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 215.53,
+   "fundo": 193.67,
+   "inicio_caixa": "2026-11-05",
+   "candles_caixa": 39,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-05",
+       "preco": 216.42
+      },
+      {
+       "data": "2026-12-10",
+       "preco": 215.86
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 215.5333
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.5,
+    "dist_pct": 0.96,
+    "fechamento": 213.49,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.0% (0.50 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "LHX",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 276.16,
+   "fundo": 232.34,
+   "inicio_caixa": "2026-08-10",
+   "candles_caixa": 101,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-08-10",
+       "preco": 294.14
+      },
+      {
+       "data": "2026-10-30",
+       "preco": 283.71
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 276.1572
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.5,
+    "dist_pct": 0.97,
+    "fechamento": 273.5,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.0% (0.50 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ELV",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 394.92,
+   "fundo": 356.3,
+   "inicio_caixa": "2026-11-19",
+   "candles_caixa": 28,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-19",
+       "ate": "2026-12-30",
+       "topo": 394.92,
+       "fundo": 356.3
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.44,
+    "dist_pct": 0.98,
+    "fechamento": 391.07,
+    "volume_secando": true,
+    "deriva": 0.23,
+    "altura_pct": 10.8,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.0% (0.44 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VZ",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 51.66,
+   "fundo": 40.76,
+   "inicio_caixa": "2026-03-24",
+   "candles_caixa": 196,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-03-24",
+       "preco": 51.68
+      },
+      {
+       "data": "2026-09-15",
+       "preco": 51.67
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 51.6637
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.69,
+    "dist_pct": 0.98,
+    "fechamento": 51.16,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.0% (0.69 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CVS",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 80.43,
+   "fundo": 76.74,
+   "inicio_caixa": "2026-12-11",
+   "candles_caixa": 13,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-11",
+       "ate": "2026-12-30",
+       "topo": 80.43,
+       "fundo": 76.74
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.52,
+    "dist_pct": 1.0,
+    "fechamento": 79.63,
+    "volume_secando": true,
+    "deriva": 0.4,
+    "altura_pct": 4.8,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.0% (0.52 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BRK-B",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 592.94,
+   "fundo": 540.34,
+   "inicio_caixa": "2026-10-22",
+   "candles_caixa": 48,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-10-22",
+       "ate": "2026-12-30",
+       "topo": 592.94,
+       "fundo": 540.34
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.92,
+    "dist_pct": 1.01,
+    "fechamento": 587.01,
+    "volume_secando": false,
+    "deriva": 0.5,
+    "altura_pct": 9.7,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.0% (0.92 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BRK.B",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 592.94,
+   "fundo": 540.34,
+   "inicio_caixa": "2026-10-22",
+   "candles_caixa": 48,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-10-22",
+       "ate": "2026-12-30",
+       "topo": 592.94,
+       "fundo": 540.34
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.92,
+    "dist_pct": 1.01,
+    "fechamento": 587.01,
+    "volume_secando": false,
+    "deriva": 0.5,
+    "altura_pct": 9.7,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.0% (0.92 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-03-01",
+   "pregoes_ate_balanco": 42,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TSLA",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 394.02,
+   "fundo": 363.56,
+   "inicio_caixa": "2026-12-16",
+   "candles_caixa": 10,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-16",
+       "ate": "2026-12-30",
+       "topo": 394.02,
+       "fundo": 363.56
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.32,
+    "dist_pct": 1.03,
+    "fechamento": 389.99,
+    "volume_secando": true,
+    "deriva": 0.44,
+    "altura_pct": 8.4,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixinha a 1.0% (0.32 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CAH",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 283.85,
+   "fundo": 244.76,
+   "inicio_caixa": "2026-10-22",
+   "candles_caixa": 48,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-10-22",
+       "ate": "2026-12-30",
+       "topo": 283.85,
+       "fundo": 244.76
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.68,
+    "dist_pct": 1.03,
+    "fechamento": 280.96,
+    "volume_secando": true,
+    "deriva": 0.49,
+    "altura_pct": 16.0,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.0% (0.68 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BIIB",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 305.87,
+   "fundo": 294.4,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 18,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-04",
+       "ate": "2026-12-30",
+       "topo": 305.87,
+       "fundo": 294.4
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.45,
+    "dist_pct": 1.05,
+    "fechamento": 302.69,
+    "volume_secando": true,
+    "deriva": 0.38,
+    "altura_pct": 3.9,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.1% (0.45 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "JNJ",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 259.8,
+   "fundo": 252.92,
+   "inicio_caixa": "2026-12-10",
+   "candles_caixa": 14,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-10",
+       "ate": "2026-12-30",
+       "topo": 259.8,
+       "fundo": 252.92
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.68,
+    "dist_pct": 1.05,
+    "fechamento": 257.09,
+    "volume_secando": true,
+    "deriva": 0.22,
+    "altura_pct": 2.7,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.1% (0.68 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "KDP",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 33.36,
+   "fundo": 31.68,
+   "inicio_caixa": "2026-11-11",
+   "candles_caixa": 35,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-11",
+       "preco": 38.29
+      },
+      {
+       "data": "2026-12-04",
+       "preco": 35.97
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 33.36
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.5,
+    "dist_pct": 1.06,
+    "fechamento": 33.01,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.1% (0.50 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-23",
+   "pregoes_ate_balanco": 38,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NTRS",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 154.78,
+   "fundo": 149.1,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 21,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-02",
+       "preco": 173.87
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 157.64
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 154.7759
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.61,
+    "dist_pct": 1.07,
+    "fechamento": 153.14,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.1% (0.61 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-21",
+   "pregoes_ate_balanco": 15,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FOX",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 66.27,
+   "fundo": 51.63,
+   "inicio_caixa": "2026-07-28",
+   "candles_caixa": 109,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-07-28",
+       "ate": "2026-12-30",
+       "topo": 66.27,
+       "fundo": 51.63
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.53,
+    "dist_pct": 1.08,
+    "fechamento": 65.56,
+    "volume_secando": true,
+    "deriva": 0.44,
+    "altura_pct": 28.4,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.1% (0.53 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "XEL",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 79.44,
+   "fundo": 75.45,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 19,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-04",
+       "preco": 82.96
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 80.22
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 79.4371
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.74,
+    "dist_pct": 1.12,
+    "fechamento": 78.56,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.1% (0.74 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MRK",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 138.95,
+   "fundo": 131.36,
+   "inicio_caixa": "2026-10-22",
+   "candles_caixa": 49,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-22",
+       "preco": 154.02
+      },
+      {
+       "data": "2026-11-12",
+       "preco": 149.31
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 138.948
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.64,
+    "dist_pct": 1.13,
+    "fechamento": 137.39,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.1% (0.64 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "HII",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 323.3,
+   "fundo": 255.36,
+   "inicio_caixa": "2026-05-14",
+   "candles_caixa": 160,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-05-14",
+       "preco": 339.76
+      },
+      {
+       "data": "2026-10-29",
+       "preco": 327.75
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 323.298
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.47,
+    "dist_pct": 1.14,
+    "fechamento": 319.66,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.1% (0.47 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BAC",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 47.03,
+   "fundo": 43.55,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 21,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-02",
+       "preco": 49.35
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 47.49
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 47.025
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.67,
+    "dist_pct": 1.15,
+    "fechamento": 46.49,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.1% (0.67 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-01-15",
+   "pregoes_ate_balanco": 11,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "RSG",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 252.94,
+   "fundo": 238.0,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 32,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-16",
+       "preco": 256.79
+      },
+      {
+       "data": "2026-12-07",
+       "preco": 255.05
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 252.9371
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.87,
+    "dist_pct": 1.15,
+    "fechamento": 250.05,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.1% (0.87 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-02-16",
+   "pregoes_ate_balanco": 33,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "HII",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 323.45,
+   "fundo": 257.05,
+   "inicio_caixa": "2026-08-17",
+   "candles_caixa": 95,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-08-17",
+       "ate": "2026-12-30",
+       "topo": 323.45,
+       "fundo": 257.05
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.49,
+    "dist_pct": 1.19,
+    "fechamento": 319.66,
+    "volume_secando": true,
+    "deriva": 0.46,
+    "altura_pct": 25.8,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona a 1.2% (0.49 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MNST",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 44.38,
+   "fundo": 41.76,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 32,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-16",
+       "preco": 47.33
+      },
+      {
+       "data": "2026-12-18",
+       "preco": 45.14
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 44.3783
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.63,
+    "dist_pct": 1.2,
+    "fechamento": 43.85,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.2% (0.63 ATR) do rompimento; MM200 subindo",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WMT",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 124.71,
+   "fundo": 119.43,
+   "inicio_caixa": "2026-12-10",
+   "candles_caixa": 14,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-10",
+       "ate": "2026-12-30",
+       "topo": 124.71,
+       "fundo": 119.43
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.79,
+    "dist_pct": 1.22,
+    "fechamento": 123.21,
+    "volume_secando": true,
+    "deriva": 0.33,
+    "altura_pct": 4.4,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixinha a 1.2% (0.79 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-02-18",
+   "pregoes_ate_balanco": 35,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NDAQ",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 116.02,
+   "fundo": 108.68,
+   "inicio_caixa": "2026-11-30",
+   "candles_caixa": 22,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-30",
+       "ate": "2026-12-30",
+       "topo": 116.02,
+       "fundo": 108.68
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.83,
+    "dist_pct": 1.25,
+    "fechamento": 114.59,
+    "volume_secando": true,
+    "deriva": 0.44,
+    "altura_pct": 6.8,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.2% (0.83 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MCK",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 1106.82,
+   "fundo": 960.56,
+   "inicio_caixa": "2026-10-23",
+   "candles_caixa": 47,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-10-23",
+       "ate": "2026-12-30",
+       "topo": 1106.8199,
+       "fundo": 960.56
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.74,
+    "dist_pct": 1.26,
+    "fechamento": 1093.0,
+    "volume_secando": true,
+    "deriva": 0.5,
+    "altura_pct": 15.2,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.3% (0.74 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TPR",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 133.83,
+   "fundo": 117.61,
+   "inicio_caixa": "2026-11-11",
+   "candles_caixa": 34,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-11",
+       "ate": "2026-12-30",
+       "topo": 133.83,
+       "fundo": 117.61
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.44,
+    "dist_pct": 1.27,
+    "fechamento": 132.15,
+    "volume_secando": false,
+    "deriva": 0.34,
+    "altura_pct": 13.8,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona a 1.3% (0.44 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ADP",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 321.89,
+   "fundo": 296.01,
+   "inicio_caixa": "2026-11-03",
+   "candles_caixa": 40,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-03",
+       "ate": "2026-12-30",
+       "topo": 321.89,
+       "fundo": 296.01
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.68,
+    "dist_pct": 1.3,
+    "fechamento": 317.76,
+    "volume_secando": true,
+    "deriva": 0.5,
+    "altura_pct": 8.7,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.3% (0.68 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CPRT",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 34.37,
+   "fundo": 25.72,
+   "inicio_caixa": "2026-04-21",
+   "candles_caixa": 177,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-04-21",
+       "preco": 34.52
+      },
+      {
+       "data": "2026-09-03",
+       "preco": 34.44
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 34.3702
+      }
+     ]
+    },
+    "toques": 4,
+    "dist_atr": 0.62,
+    "dist_pct": 1.3,
+    "fechamento": 33.93,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.3% (0.62 ATR) do rompimento; acima da MM200",
+   "proximo_balanco": "2027-02-18",
+   "pregoes_ate_balanco": 35,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MRK",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 139.17,
+   "fundo": 134.27,
+   "inicio_caixa": "2026-12-11",
+   "candles_caixa": 13,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-11",
+       "ate": "2026-12-30",
+       "topo": 139.17,
+       "fundo": 134.27
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.73,
+    "dist_pct": 1.3,
+    "fechamento": 137.39,
+    "volume_secando": true,
+    "deriva": 0.09,
+    "altura_pct": 3.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.3% (0.73 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TRV",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 388.14,
+   "fundo": 368.75,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 18,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-07",
+       "preco": 415.29
+      },
+      {
+       "data": "2026-12-30",
+       "preco": 389.74
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 388.1431
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.87,
+    "dist_pct": 1.32,
+    "fechamento": 383.08,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.3% (0.87 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-21",
+   "pregoes_ate_balanco": 15,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AMGN",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 476.59,
+   "fundo": 464.08,
+   "inicio_caixa": "2026-12-10",
+   "candles_caixa": 14,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-10",
+       "ate": "2026-12-30",
+       "topo": 476.59,
+       "fundo": 464.08
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.74,
+    "dist_pct": 1.33,
+    "fechamento": 470.33,
+    "volume_secando": true,
+    "deriva": 0.37,
+    "altura_pct": 2.7,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.3% (0.74 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "COP",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 141.3,
+   "fundo": 122.0,
+   "inicio_caixa": "2026-11-17",
+   "candles_caixa": 31,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-17",
+       "preco": 143.55
+      },
+      {
+       "data": "2026-12-02",
+       "preco": 142.8
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 141.3
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.62,
+    "dist_pct": 1.35,
+    "fechamento": 139.42,
+    "volume_secando": true,
+    "obv_lidera": true,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.4% (0.62 ATR) do rompimento; OBV liderando, acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CRL",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 363.49,
+   "fundo": 313.02,
+   "inicio_caixa": "2026-10-30",
+   "candles_caixa": 42,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-10-30",
+       "ate": "2026-12-30",
+       "topo": 363.49,
+       "fundo": 313.02
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.53,
+    "dist_pct": 1.37,
+    "fechamento": 358.59,
+    "volume_secando": true,
+    "deriva": 0.27,
+    "altura_pct": 16.1,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.4% (0.53 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "HCA",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 515.71,
+   "fundo": 353.99,
+   "inicio_caixa": "2026-03-04",
+   "candles_caixa": 210,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-03-04",
+       "preco": 547.43
+      },
+      {
+       "data": "2026-11-05",
+       "preco": 521.48
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 515.7133
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.63,
+    "dist_pct": 1.37,
+    "fechamento": 508.76,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.4% (0.63 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PPL",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 33.09,
+   "fundo": 32.03,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 19,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-04",
+       "preco": 36.21
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 33.61
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 33.09
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.93,
+    "dist_pct": 1.41,
+    "fechamento": 32.63,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.4% (0.93 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-02-19",
+   "pregoes_ate_balanco": 36,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FLEX",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 87.19,
+   "fundo": 60.93,
+   "inicio_caixa": "2026-06-30",
+   "candles_caixa": 129,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-06-30",
+       "preco": 165.82
+      },
+      {
+       "data": "2026-10-12",
+       "preco": 121.59
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 87.1889
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.28,
+    "dist_pct": 1.42,
+    "fechamento": 85.97,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.4% (0.28 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ROP",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 458.84,
+   "fundo": 445.35,
+   "inicio_caixa": "2026-12-14",
+   "candles_caixa": 12,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-14",
+       "ate": "2026-12-30",
+       "topo": 458.84,
+       "fundo": 445.35
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.7,
+    "dist_pct": 1.43,
+    "fechamento": 452.36,
+    "volume_secando": false,
+    "deriva": 0.5,
+    "altura_pct": 3.0,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.4% (0.70 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "RVTY",
+   "setup": "radar_caixona_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 158.55,
+   "fundo": 156.12,
+   "inicio_caixa": "2026-12-16",
+   "candles_caixa": 10,
+   "tipo_caixa": "caixona + caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona + caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-10",
+       "ate": "2026-12-30",
+       "topo": 159.1,
+       "fundo": 145.22
+      },
+      {
+       "de": "2026-12-16",
+       "ate": "2026-12-30",
+       "topo": 158.55,
+       "fundo": 156.12
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.58,
+    "dist_pct": 1.43,
+    "fechamento": 156.31,
+    "volume_secando": true,
+    "deriva": 0.1,
+    "altura_pct": 1.6,
+    "caixona_topo": 159.10000610351562,
+    "caixona_candles": 35,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona + caixinha a 1.4% (0.58 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-01",
+   "pregoes_ate_balanco": 22,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CNC",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 65.27,
+   "fundo": 58.88,
+   "inicio_caixa": "2026-12-01",
+   "candles_caixa": 21,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-01",
+       "ate": "2026-12-30",
+       "topo": 65.27,
+       "fundo": 58.88
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.47,
+    "dist_pct": 1.45,
+    "fechamento": 64.34,
+    "volume_secando": true,
+    "deriva": 0.08,
+    "altura_pct": 10.9,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.4% (0.47 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ABBV",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 295.04,
+   "fundo": 280.53,
+   "inicio_caixa": "2026-11-25",
+   "candles_caixa": 24,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-25",
+       "ate": "2026-12-30",
+       "topo": 295.04,
+       "fundo": 280.53
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.78,
+    "dist_pct": 1.47,
+    "fechamento": 290.78,
+    "volume_secando": true,
+    "deriva": 0.07,
+    "altura_pct": 5.2,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.5% (0.78 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "EL",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 102.3,
+   "fundo": 99.76,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 21,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-02",
+       "preco": 118.58
+      },
+      {
+       "data": "2026-12-18",
+       "preco": 108.81
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 102.2967
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.56,
+    "dist_pct": 1.49,
+    "fechamento": 100.79,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.5% (0.56 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "XLE",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 63.69,
+   "fundo": 56.96,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 31,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-16",
+       "ate": "2026-12-30",
+       "topo": 63.69,
+       "fundo": 56.96
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.83,
+    "dist_pct": 1.51,
+    "fechamento": 62.74,
+    "volume_secando": true,
+    "deriva": 0.16,
+    "altura_pct": 11.8,
+    "obv_lidera": true,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.5% (0.83 ATR) do rompimento; OBV liderando, acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ADBE",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 205.26,
+   "fundo": 194.89,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 18,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-07",
+       "preco": 227.29
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 210.44
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 205.2554
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.54,
+    "dist_pct": 1.51,
+    "fechamento": 202.2,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.5% (0.54 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-03-11",
+   "pregoes_ate_balanco": 50,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "GM",
+   "setup": "radar_caixona_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 91.67,
+   "fundo": 89.3,
+   "inicio_caixa": "2026-12-21",
+   "candles_caixa": 7,
+   "tipo_caixa": "caixona + caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona + caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-05",
+       "ate": "2026-12-30",
+       "topo": 91.67,
+       "fundo": 78.71
+      },
+      {
+       "de": "2026-12-21",
+       "ate": "2026-12-30",
+       "topo": 91.67,
+       "fundo": 89.3
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.49,
+    "dist_pct": 1.51,
+    "fechamento": 90.31,
+    "volume_secando": true,
+    "deriva": 0.04,
+    "altura_pct": 2.7,
+    "caixona_topo": 91.66999816894531,
+    "caixona_candles": 38,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona + caixinha a 1.5% (0.49 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MTD",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 1685.46,
+   "fundo": 1599.43,
+   "inicio_caixa": "2026-12-09",
+   "candles_caixa": 16,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-09",
+       "preco": 1749.15
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 1698.2
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 1685.4624
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.76,
+    "dist_pct": 1.51,
+    "fechamento": 1660.33,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.5% (0.76 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CMI",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 449.93,
+   "fundo": 400.51,
+   "inicio_caixa": "2026-10-28",
+   "candles_caixa": 45,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-28",
+       "preco": 537.97
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 457.93
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 449.926
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.76,
+    "dist_pct": 1.52,
+    "fechamento": 443.19,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.5% (0.76 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "LDOS",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 142.15,
+   "fundo": 133.41,
+   "inicio_caixa": "2026-12-11",
+   "candles_caixa": 13,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-11",
+       "ate": "2026-12-30",
+       "topo": 142.15,
+       "fundo": 133.41
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.57,
+    "dist_pct": 1.52,
+    "fechamento": 140.02,
+    "volume_secando": false,
+    "deriva": 0.34,
+    "altura_pct": 6.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixinha a 1.5% (0.57 ATR) do rompimento; acima da MM200",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MNST",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 44.52,
+   "fundo": 43.57,
+   "inicio_caixa": "2026-12-16",
+   "candles_caixa": 10,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-16",
+       "ate": "2026-12-30",
+       "topo": 44.52,
+       "fundo": 43.57
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.8,
+    "dist_pct": 1.53,
+    "fechamento": 43.85,
+    "volume_secando": true,
+    "deriva": 0.37,
+    "altura_pct": 2.2,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.5% (0.80 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AMZN",
+   "setup": "radar_caixona_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 274.21,
+   "fundo": 269.62,
+   "inicio_caixa": "2026-12-21",
+   "candles_caixa": 7,
+   "tipo_caixa": "caixona + caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona + caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-08-11",
+       "ate": "2026-12-30",
+       "topo": 274.21,
+       "fundo": 240.35
+      },
+      {
+       "de": "2026-12-21",
+       "ate": "2026-12-30",
+       "topo": 274.21,
+       "fundo": 269.62
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.78,
+    "dist_pct": 1.55,
+    "fechamento": 270.02,
+    "volume_secando": true,
+    "deriva": 0.46,
+    "altura_pct": 1.7,
+    "caixona_topo": 274.2099914550781,
+    "caixona_candles": 99,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona + caixinha a 1.6% (0.78 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DPZ",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 383.95,
+   "fundo": 282.0,
+   "inicio_caixa": "2026-03-09",
+   "candles_caixa": 207,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-03-09",
+       "preco": 416.59
+      },
+      {
+       "data": "2026-12-29",
+       "preco": 384.27
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 383.9531
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.75,
+    "dist_pct": 1.55,
+    "fechamento": 378.11,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.6% (0.75 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-02-22",
+   "pregoes_ate_balanco": 37,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "IQV",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 277.23,
+   "fundo": 243.98,
+   "inicio_caixa": "2026-10-28",
+   "candles_caixa": 45,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-28",
+       "preco": 282.42
+      },
+      {
+       "data": "2026-11-11",
+       "preco": 281.24
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 277.2279
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.81,
+    "dist_pct": 1.56,
+    "fechamento": 272.96,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.6% (0.81 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-11",
+   "pregoes_ate_balanco": 30,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "JKHY",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 157.33,
+   "fundo": 141.35,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 18,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-07",
+       "preco": 178.0
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 160.98
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 157.3329
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.52,
+    "dist_pct": 1.56,
+    "fechamento": 154.92,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.6% (0.52 ATR) do rompimento; acima da MM200",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BDX",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 214.56,
+   "fundo": 203.96,
+   "inicio_caixa": "2026-12-08",
+   "candles_caixa": 16,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-08",
+       "ate": "2026-12-30",
+       "topo": 214.56,
+       "fundo": 203.96
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.9,
+    "dist_pct": 1.59,
+    "fechamento": 211.2,
+    "volume_secando": true,
+    "deriva": 0.36,
+    "altura_pct": 5.2,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.6% (0.90 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "KO",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 94.75,
+   "fundo": 91.69,
+   "inicio_caixa": "2026-12-09",
+   "candles_caixa": 16,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-09",
+       "preco": 97.19
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 95.24
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 94.7525
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.28,
+    "dist_pct": 1.62,
+    "fechamento": 93.24,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.6% (1.28 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AMCR",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 40.76,
+   "fundo": 39.79,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 19,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-04",
+       "preco": 46.06
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 41.64
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 40.756
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.8,
+    "dist_pct": 1.64,
+    "fechamento": 40.1,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.6% (0.80 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VLTO",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 117.87,
+   "fundo": 112.79,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 19,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-04",
+       "preco": 122.0
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 118.56
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 117.872
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.14,
+    "dist_pct": 1.65,
+    "fechamento": 115.96,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.6% (1.14 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "JPM",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 310.42,
+   "fundo": 288.09,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 21,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-02",
+       "preco": 329.91
+      },
+      {
+       "data": "2026-12-29",
+       "preco": 312.37
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 310.4211
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.07,
+    "dist_pct": 1.68,
+    "fechamento": 305.29,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.7% (1.07 ATR) do rompimento; MM200 subindo",
+   "proximo_balanco": "2027-01-14",
+   "pregoes_ate_balanco": 10,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "SWKS",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 77.8,
+   "fundo": 73.4,
+   "inicio_caixa": "2026-11-12",
+   "candles_caixa": 34,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-12",
+       "preco": 93.24
+      },
+      {
+       "data": "2026-12-18",
+       "preco": 81.54
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 77.796
+      }
+     ]
+    },
+    "toques": 4,
+    "dist_atr": 0.52,
+    "dist_pct": 1.68,
+    "fechamento": 76.51,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.7% (0.52 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CAT",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 577.32,
+   "fundo": 508.11,
+   "inicio_caixa": "2026-10-28",
+   "candles_caixa": 45,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-28",
+       "preco": 732.73
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 591.45
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 577.322
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.69,
+    "dist_pct": 1.69,
+    "fechamento": 567.74,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.7% (0.69 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "GL",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 143.27,
+   "fundo": 138.4,
+   "inicio_caixa": "2026-12-14",
+   "candles_caixa": 12,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-14",
+       "ate": "2026-12-30",
+       "topo": 143.27,
+       "fundo": 138.4
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.77,
+    "dist_pct": 1.69,
+    "fechamento": 140.89,
+    "volume_secando": false,
+    "deriva": 0.23,
+    "altura_pct": 3.5,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.7% (0.77 ATR) do rompimento; MM200 subindo",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "LDOS",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 142.38,
+   "fundo": 98.86,
+   "inicio_caixa": "2026-02-11",
+   "candles_caixa": 224,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-02-11",
+       "preco": 196.0
+      },
+      {
+       "data": "2026-12-09",
+       "preco": 145.99
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 142.3835
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.64,
+    "dist_pct": 1.69,
+    "fechamento": 140.02,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.7% (0.64 ATR) do rompimento; acima da MM200",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DDOG",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 204.14,
+   "fundo": 186.3,
+   "inicio_caixa": "2026-12-15",
+   "candles_caixa": 11,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-15",
+       "ate": "2026-12-30",
+       "topo": 204.14,
+       "fundo": 186.3
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.32,
+    "dist_pct": 1.7,
+    "fechamento": 200.73,
+    "volume_secando": true,
+    "deriva": 0.36,
+    "altura_pct": 9.6,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.7% (0.32 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-11",
+   "pregoes_ate_balanco": 30,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MCO",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 482.52,
+   "fundo": 449.42,
+   "inicio_caixa": "2026-12-09",
+   "candles_caixa": 16,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-09",
+       "preco": 508.88
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 487.79
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 482.5175
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.9,
+    "dist_pct": 1.71,
+    "fechamento": 474.39,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.7% (0.90 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-02-17",
+   "pregoes_ate_balanco": 34,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "COO",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 59.14,
+   "fundo": 57.89,
+   "inicio_caixa": "2026-12-15",
+   "candles_caixa": 11,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-15",
+       "ate": "2026-12-30",
+       "topo": 59.14,
+       "fundo": 57.89
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.85,
+    "dist_pct": 1.75,
+    "fechamento": 58.12,
+    "volume_secando": true,
+    "deriva": 0.18,
+    "altura_pct": 2.2,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixinha a 1.8% (0.85 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-03-11",
+   "pregoes_ate_balanco": 50,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "SJM",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 130.72,
+   "fundo": 123.8,
+   "inicio_caixa": "2026-12-11",
+   "candles_caixa": 13,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-11",
+       "ate": "2026-12-30",
+       "topo": 130.72,
+       "fundo": 123.8
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.75,
+    "dist_pct": 1.75,
+    "fechamento": 128.47,
+    "volume_secando": true,
+    "deriva": 0.46,
+    "altura_pct": 5.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.8% (0.75 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-25",
+   "pregoes_ate_balanco": 40,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FDS",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 315.58,
+   "fundo": 291.32,
+   "inicio_caixa": "2026-12-10",
+   "candles_caixa": 14,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-10",
+       "ate": "2026-12-30",
+       "topo": 315.58,
+       "fundo": 291.32
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.48,
+    "dist_pct": 1.76,
+    "fechamento": 310.12,
+    "volume_secando": false,
+    "deriva": 0.29,
+    "altura_pct": 8.3,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.8% (0.48 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-03-30",
+   "pregoes_ate_balanco": 63,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ALLE",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 183.39,
+   "fundo": 176.97,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 19,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-04",
+       "preco": 195.51
+      },
+      {
+       "data": "2026-12-30",
+       "preco": 184.06
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 183.3865
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.09,
+    "dist_pct": 1.77,
+    "fechamento": 180.2,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.8% (1.09 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-16",
+   "pregoes_ate_balanco": 33,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WM",
+   "setup": "radar_caixona_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 244.45,
+   "fundo": 234.32,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 20,
+   "tipo_caixa": "caixona + caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona + caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-30",
+       "ate": "2026-12-30",
+       "topo": 245.1,
+       "fundo": 234.32
+      },
+      {
+       "de": "2026-12-02",
+       "ate": "2026-12-30",
+       "topo": 244.45,
+       "fundo": 234.32
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.18,
+    "dist_pct": 1.77,
+    "fechamento": 240.21,
+    "volume_secando": true,
+    "deriva": 0.42,
+    "altura_pct": 4.3,
+    "caixona_topo": 245.10000610351562,
+    "caixona_candles": 22,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona + caixinha a 1.8% (1.18 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CRWD",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 274.38,
+   "fundo": 194.7,
+   "inicio_caixa": "2026-10-06",
+   "candles_caixa": 61,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-06",
+       "preco": 286.99
+      },
+      {
+       "data": "2026-12-03",
+       "preco": 278.37
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 274.3754
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.43,
+    "dist_pct": 1.78,
+    "fechamento": 269.57,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.8% (0.43 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-03-02",
+   "pregoes_ate_balanco": 43,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "LLY",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 1350.39,
+   "fundo": 1314.47,
+   "inicio_caixa": "2026-12-15",
+   "candles_caixa": 11,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-15",
+       "ate": "2026-12-30",
+       "topo": 1350.39,
+       "fundo": 1314.47
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.99,
+    "dist_pct": 1.78,
+    "fechamento": 1326.73,
+    "volume_secando": true,
+    "deriva": 0.47,
+    "altura_pct": 2.7,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.8% (0.99 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DVA",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 163.87,
+   "fundo": 152.17,
+   "inicio_caixa": "2026-11-05",
+   "candles_caixa": 39,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-05",
+       "preco": 196.2
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 166.42
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 163.8674
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.8,
+    "dist_pct": 1.79,
+    "fechamento": 160.98,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.8% (0.80 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-01",
+   "pregoes_ate_balanco": 22,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FLEX",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 87.51,
+   "fundo": 84.53,
+   "inicio_caixa": "2026-12-21",
+   "candles_caixa": 7,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-21",
+       "ate": "2026-12-30",
+       "topo": 87.51,
+       "fundo": 84.53
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.35,
+    "dist_pct": 1.79,
+    "fechamento": 85.97,
+    "volume_secando": false,
+    "deriva": 0.09,
+    "altura_pct": 3.5,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.8% (0.35 ATR) do rompimento; MM200 subindo",
+   "proximo_balanco": "2027-01-27",
+   "pregoes_ate_balanco": 19,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "IT",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 178.99,
+   "fundo": 168.97,
+   "inicio_caixa": "2026-12-11",
+   "candles_caixa": 13,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-11",
+       "ate": "2026-12-30",
+       "topo": 178.99,
+       "fundo": 168.97
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.58,
+    "dist_pct": 1.8,
+    "fechamento": 175.83,
+    "volume_secando": true,
+    "deriva": 0.19,
+    "altura_pct": 5.9,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.8% (0.58 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "EQT",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 47.83,
+   "fundo": 45.33,
+   "inicio_caixa": "2026-12-01",
+   "candles_caixa": 22,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-01",
+       "preco": 53.23
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 48.86
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 47.8318
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.65,
+    "dist_pct": 1.81,
+    "fechamento": 46.98,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.8% (0.65 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-02-23",
+   "pregoes_ate_balanco": 38,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ISRG",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 438.28,
+   "fundo": 395.64,
+   "inicio_caixa": "2026-11-16",
+   "candles_caixa": 31,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-16",
+       "ate": "2026-12-30",
+       "topo": 438.28,
+       "fundo": 395.64
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.81,
+    "dist_pct": 1.82,
+    "fechamento": 430.44,
+    "volume_secando": true,
+    "deriva": 0.12,
+    "altura_pct": 10.8,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona a 1.8% (0.81 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-01-21",
+   "pregoes_ate_balanco": 15,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BR",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 199.8,
+   "fundo": 133.83,
+   "inicio_caixa": "2026-02-03",
+   "candles_caixa": 230,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-02-03",
+       "preco": 201.62
+      },
+      {
+       "data": "2026-12-11",
+       "preco": 199.9
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 199.7965
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.98,
+    "dist_pct": 1.83,
+    "fechamento": 196.21,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.8% (0.98 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "L",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 107.37,
+   "fundo": 101.26,
+   "inicio_caixa": "2026-11-13",
+   "candles_caixa": 33,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-13",
+       "preco": 113.34
+      },
+      {
+       "data": "2026-12-07",
+       "preco": 110.54
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 107.3667
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 1.34,
+    "dist_pct": 1.86,
+    "fechamento": 105.41,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (1.34 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-02-08",
+   "pregoes_ate_balanco": 27,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "UHS",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 198.59,
+   "fundo": 167.49,
+   "inicio_caixa": "2026-09-02",
+   "candles_caixa": 83,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-09-02",
+       "ate": "2026-12-30",
+       "topo": 198.59,
+       "fundo": 167.49
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.79,
+    "dist_pct": 1.86,
+    "fechamento": 194.96,
+    "volume_secando": false,
+    "deriva": 0.5,
+    "altura_pct": 18.6,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona a 1.9% (0.79 ATR) do rompimento; acima da MM200",
+   "proximo_balanco": "2027-02-24",
+   "pregoes_ate_balanco": 39,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "SYF",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 62.91,
+   "fundo": 58.81,
+   "inicio_caixa": "2026-11-05",
+   "candles_caixa": 39,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-05",
+       "preco": 76.8
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 64.37
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 62.9076
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.87,
+    "dist_pct": 1.87,
+    "fechamento": 61.75,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (0.87 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "D",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 66.88,
+   "fundo": 62.32,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 21,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-02",
+       "preco": 70.34
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 67.4
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 66.8812
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.26,
+    "dist_pct": 1.88,
+    "fechamento": 65.65,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (1.26 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-22",
+   "pregoes_ate_balanco": 37,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "NTAP",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 206.18,
+   "fundo": 200.26,
+   "inicio_caixa": "2026-12-22",
+   "candles_caixa": 6,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-22",
+       "ate": "2026-12-30",
+       "topo": 206.18,
+       "fundo": 200.26
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.55,
+    "dist_pct": 1.89,
+    "fechamento": 202.35,
+    "volume_secando": true,
+    "deriva": 0.48,
+    "altura_pct": 3.0,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.9% (0.55 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-03-04",
+   "pregoes_ate_balanco": 45,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WEC",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 118.19,
+   "fundo": 112.51,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 19,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-04",
+       "preco": 121.5
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 118.74
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 118.188
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.38,
+    "dist_pct": 1.89,
+    "fechamento": 116.0,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (1.38 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "COIN",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 96.26,
+   "fundo": 84.7,
+   "inicio_caixa": "2026-10-16",
+   "candles_caixa": 53,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-16",
+       "preco": 183.4
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 102.96
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 96.2567
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.36,
+    "dist_pct": 1.9,
+    "fechamento": 94.46,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (0.36 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-11",
+   "pregoes_ate_balanco": 30,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MRSH",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 215.69,
+   "fundo": 205.65,
+   "inicio_caixa": "2026-12-08",
+   "candles_caixa": 16,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-08",
+       "ate": "2026-12-30",
+       "topo": 215.69,
+       "fundo": 205.65
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.12,
+    "dist_pct": 1.9,
+    "fechamento": 211.67,
+    "volume_secando": true,
+    "deriva": 0.3,
+    "altura_pct": 4.9,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 1.9% (1.12 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "DUK",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 129.51,
+   "fundo": 123.31,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 18,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-07",
+       "preco": 133.12
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 130.15
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 129.5136
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.44,
+    "dist_pct": 1.91,
+    "fechamento": 127.08,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (1.44 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-02-09",
+   "pregoes_ate_balanco": 28,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "HSY",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 179.75,
+   "fundo": 156.16,
+   "inicio_caixa": "2026-03-02",
+   "candles_caixa": 212,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-03-02",
+       "preco": 239.48
+      },
+      {
+       "data": "2026-12-11",
+       "preco": 183.43
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 179.7499
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.74,
+    "dist_pct": 1.91,
+    "fechamento": 176.38,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (0.74 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-04",
+   "pregoes_ate_balanco": 25,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MRNA",
+   "setup": "radar_caixona_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 259.88,
+   "fundo": 218.63,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 20,
+   "tipo_caixa": "caixona + caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona + caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-11-23",
+       "ate": "2026-12-30",
+       "topo": 259.88,
+       "fundo": 212.08
+      },
+      {
+       "de": "2026-12-02",
+       "ate": "2026-12-30",
+       "topo": 259.88,
+       "fundo": 218.63
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.26,
+    "dist_pct": 1.91,
+    "fechamento": 255.01,
+    "volume_secando": false,
+    "deriva": 0.03,
+    "altura_pct": 18.9,
+    "caixona_topo": 259.8800048828125,
+    "caixona_candles": 26,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona + caixinha a 1.9% (0.26 ATR) do rompimento; acima da MM200, MM200 subindo",
+   "proximo_balanco": "2027-02-12",
+   "pregoes_ate_balanco": 31,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PEP",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 141.93,
+   "fundo": 133.97,
+   "inicio_caixa": "2026-12-01",
+   "candles_caixa": 21,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-01",
+       "ate": "2026-12-30",
+       "topo": 141.93,
+       "fundo": 133.97
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.04,
+    "dist_pct": 1.92,
+    "fechamento": 139.26,
+    "volume_secando": true,
+    "deriva": 0.2,
+    "altura_pct": 5.9,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixona a 1.9% (1.04 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ATO",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 166.73,
+   "fundo": 160.5,
+   "inicio_caixa": "2026-11-30",
+   "candles_caixa": 23,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-30",
+       "preco": 174.77
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 167.83
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 166.7342
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.36,
+    "dist_pct": 1.92,
+    "fechamento": 163.6,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (1.36 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ED",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 118.03,
+   "fundo": 112.95,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 18,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-07",
+       "preco": 122.64
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 118.84
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 118.0257
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.4,
+    "dist_pct": 1.92,
+    "fechamento": 115.8,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (1.40 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-18",
+   "pregoes_ate_balanco": 35,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TMUS",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 172.06,
+   "fundo": 143.75,
+   "inicio_caixa": "2026-03-17",
+   "candles_caixa": 201,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-03-17",
+       "preco": 218.27
+      },
+      {
+       "data": "2026-07-17",
+       "preco": 198.86
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 172.0557
+      }
+     ]
+    },
+    "toques": 5,
+    "dist_atr": 0.81,
+    "dist_pct": 1.92,
+    "fechamento": 168.82,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (0.81 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "SPY",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 737.36,
+   "fundo": 686.75,
+   "inicio_caixa": "2026-11-12",
+   "candles_caixa": 34,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-12",
+       "preco": 763.04
+      },
+      {
+       "data": "2026-12-24",
+       "preco": 740.47
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 737.3569
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.37,
+    "dist_pct": 1.93,
+    "fechamento": 723.41,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (1.37 ATR) do rompimento; MM200 subindo",
+   "proximo_balanco": null,
+   "pregoes_ate_balanco": null,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "AEE",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 109.38,
+   "fundo": 103.71,
+   "inicio_caixa": "2026-11-27",
+   "candles_caixa": 24,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-27",
+       "preco": 115.65
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 110.2
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 109.3825
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.21,
+    "dist_pct": 1.93,
+    "fechamento": 107.31,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (1.21 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "FE",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 45.79,
+   "fundo": 43.7,
+   "inicio_caixa": "2026-12-04",
+   "candles_caixa": 19,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-04",
+       "preco": 47.67
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 46.1
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 45.786
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.37,
+    "dist_pct": 1.93,
+    "fechamento": 44.92,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 1.9% (1.37 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-16",
+   "pregoes_ate_balanco": 33,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "APD",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 294.7,
+   "fundo": 278.95,
+   "inicio_caixa": "2026-12-03",
+   "candles_caixa": 20,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-03",
+       "preco": 325.29
+      },
+      {
+       "data": "2026-12-29",
+       "preco": 297.92
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 294.7
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.22,
+    "dist_pct": 1.94,
+    "fechamento": 289.08,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (1.22 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-29",
+   "pregoes_ate_balanco": 21,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "CL",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 95.88,
+   "fundo": 92.93,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 18,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-07",
+       "preco": 100.41
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 96.68
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 95.8807
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.12,
+    "dist_pct": 1.94,
+    "fechamento": 94.06,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (1.12 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-29",
+   "pregoes_ate_balanco": 21,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "KHC",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 24.54,
+   "fundo": 22.94,
+   "inicio_caixa": "2026-12-11",
+   "candles_caixa": 14,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-11",
+       "preco": 25.63
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 24.79
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 24.538
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.81,
+    "dist_pct": 1.94,
+    "fechamento": 24.07,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (0.81 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "RTX",
+   "setup": "radar_caixona",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 211.71,
+   "fundo": 180.26,
+   "inicio_caixa": "2026-08-28",
+   "candles_caixa": 86,
+   "tipo_caixa": "caixona",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-08-28",
+       "ate": "2026-12-30",
+       "topo": 211.71,
+       "fundo": 180.26
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.08,
+    "dist_pct": 1.95,
+    "fechamento": 207.66,
+    "volume_secando": true,
+    "deriva": 0.37,
+    "altura_pct": 17.4,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona a 1.9% (1.08 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "TROW",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 93.72,
+   "fundo": 89.5,
+   "inicio_caixa": "2026-11-19",
+   "candles_caixa": 29,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-19",
+       "preco": 110.92
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 95.56
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 93.7168
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.97,
+    "dist_pct": 1.95,
+    "fechamento": 91.92,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 1.9% (0.97 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "ORLY",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 90.41,
+   "fundo": 84.0,
+   "inicio_caixa": "2026-11-25",
+   "candles_caixa": 25,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-25",
+       "preco": 97.37
+      },
+      {
+       "data": "2026-12-29",
+       "preco": 90.99
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 90.41
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.99,
+    "dist_pct": 1.96,
+    "fechamento": 88.67,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 2.0% (0.99 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "EXC",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 44.02,
+   "fundo": 42.35,
+   "inicio_caixa": "2026-11-25",
+   "candles_caixa": 25,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-25",
+       "preco": 46.9
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 44.38
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 44.02
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.32,
+    "dist_pct": 1.97,
+    "fechamento": 43.17,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 2.0% (1.32 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-11",
+   "pregoes_ate_balanco": 30,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "MDT",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 94.45,
+   "fundo": 89.86,
+   "inicio_caixa": "2026-12-03",
+   "candles_caixa": 19,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-03",
+       "ate": "2026-12-30",
+       "topo": 94.45,
+       "fundo": 89.86
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 1.12,
+    "dist_pct": 2.0,
+    "fechamento": 92.6,
+    "volume_secando": true,
+    "deriva": 0.08,
+    "altura_pct": 5.1,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": false
+   },
+   "observacoes": "caixinha a 2.0% (1.12 ATR) do rompimento; acima da MM200, volume secando",
+   "proximo_balanco": "2027-02-23",
+   "pregoes_ate_balanco": 38,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WFC",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 79.62,
+   "fundo": 72.52,
+   "inicio_caixa": "2026-12-02",
+   "candles_caixa": 21,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-02",
+       "preco": 83.69
+      },
+      {
+       "data": "2026-12-29",
+       "preco": 80.03
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 79.6233
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.15,
+    "dist_pct": 2.0,
+    "fechamento": 78.06,
+    "volume_secando": false,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 2.0% (1.15 ATR) do rompimento; sem sinais de qualidade",
+   "proximo_balanco": "2027-01-14",
+   "pregoes_ate_balanco": 10,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "PEP",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 142.07,
+   "fundo": 132.44,
+   "inicio_caixa": "2026-11-25",
+   "candles_caixa": 25,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-11-25",
+       "preco": 145.42
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 142.49
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 142.0714
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.1,
+    "dist_pct": 2.02,
+    "fechamento": 139.26,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 2.0% (1.10 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "BSX",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 46.83,
+   "fundo": 39.57,
+   "inicio_caixa": "2026-03-26",
+   "candles_caixa": 194,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-03-26",
+       "preco": 71.2
+      },
+      {
+       "data": "2026-12-28",
+       "preco": 47.21
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 46.8312
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.79,
+    "dist_pct": 2.03,
+    "fechamento": 45.9,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": false
+   },
+   "observacoes": "LTB a 2.0% (0.79 ATR) do rompimento; volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "VLTO",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 118.31,
+   "fundo": 113.61,
+   "inicio_caixa": "2026-12-09",
+   "candles_caixa": 15,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-09",
+       "ate": "2026-12-30",
+       "topo": 118.31,
+       "fundo": 113.61
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.4,
+    "dist_pct": 2.03,
+    "fechamento": 115.96,
+    "volume_secando": true,
+    "deriva": 0.36,
+    "altura_pct": 4.1,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 2.0% (1.40 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-02",
+   "pregoes_ate_balanco": 23,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "STE",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 250.6,
+   "fundo": 244.69,
+   "inicio_caixa": "2026-12-07",
+   "candles_caixa": 18,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-12-07",
+       "preco": 263.01
+      },
+      {
+       "data": "2026-12-22",
+       "preco": 254.98
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 250.6
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.04,
+    "dist_pct": 2.04,
+    "fechamento": 245.59,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 2.0% (1.04 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-03",
+   "pregoes_ate_balanco": 24,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WAT",
+   "setup": "radar_caixona_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 487.0,
+   "fundo": 460.6,
+   "inicio_caixa": "2026-12-15",
+   "candles_caixa": 11,
+   "tipo_caixa": "caixona + caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixona + caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-10-23",
+       "ate": "2026-12-30",
+       "topo": 487.0,
+       "fundo": 440.45
+      },
+      {
+       "de": "2026-12-15",
+       "ate": "2026-12-30",
+       "topo": 487.0,
+       "fundo": 460.6
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 1.04,
+    "dist_pct": 2.04,
+    "fechamento": 477.26,
+    "volume_secando": true,
+    "deriva": 0.41,
+    "altura_pct": 5.7,
+    "caixona_topo": 487.0,
+    "caixona_candles": 47,
+    "obv_lidera": false,
+    "acima_mm200": true,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixona + caixinha a 2.0% (1.04 ATR) do rompimento; acima da MM200, MM200 subindo, volume secando",
+   "proximo_balanco": "2027-02-10",
+   "pregoes_ate_balanco": 29,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "STX",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 612.63,
+   "fundo": 432.04,
+   "inicio_caixa": "2026-10-29",
+   "candles_caixa": 44,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-10-29",
+       "preco": 718.65
+      },
+      {
+       "data": "2026-12-17",
+       "preco": 634.82
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 612.6297
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.41,
+    "dist_pct": 2.12,
+    "fechamento": 599.93,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 2.1% (0.41 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "WDC",
+   "setup": "radar_ltb",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 353.81,
+   "fundo": 244.77,
+   "inicio_caixa": "2026-06-18",
+   "candles_caixa": 136,
+   "tipo_caixa": "LTB",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "LTB",
+    "geo": {
+     "linha": [
+      {
+       "data": "2026-06-18",
+       "preco": 799.87
+      },
+      {
+       "data": "2026-12-17",
+       "preco": 383.55
+      },
+      {
+       "data": "2026-12-31",
+       "preco": 353.8128
+      }
+     ]
+    },
+    "toques": 2,
+    "dist_atr": 0.42,
+    "dist_pct": 2.24,
+    "fechamento": 346.05,
+    "volume_secando": true,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "LTB a 2.2% (0.42 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-28",
+   "pregoes_ate_balanco": 20,
+   "vetado_balanco": false
+  },
+  {
+   "simbolo": "STX",
+   "setup": "radar_caixinha",
+   "data": "2026-12-31",
+   "fase": "armando",
+   "topo": 613.57,
+   "fundo": 588.95,
+   "inicio_caixa": "2026-12-18",
+   "candles_caixa": 8,
+   "tipo_caixa": "caixinha",
+   "classe_trade": null,
+   "entrada": null,
+   "stop": null,
+   "risco_por_acao": null,
+   "itens": {
+    "figura": "caixinha",
+    "geo": {
+     "caixas": [
+      {
+       "de": "2026-12-18",
+       "ate": "2026-12-30",
+       "topo": 613.57,
+       "fundo": 588.95
+      }
+     ]
+    },
+    "toques": 3,
+    "dist_atr": 0.44,
+    "dist_pct": 2.27,
+    "fechamento": 599.93,
+    "volume_secando": true,
+    "deriva": 0.16,
+    "altura_pct": 4.2,
+    "obv_lidera": false,
+    "acima_mm200": false,
+    "mm200_subindo": true
+   },
+   "observacoes": "caixinha a 2.3% (0.44 ATR) do rompimento; MM200 subindo, volume secando",
+   "proximo_balanco": "2027-01-26",
+   "pregoes_ate_balanco": 18,
+   "vetado_balanco": false
+  }
+ ]
+}
